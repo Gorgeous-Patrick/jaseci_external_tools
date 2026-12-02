@@ -1,5 +1,43 @@
 # TTG Explorer
 
+## RecipePantry: recorded Access → SQLBlock outcomes
+
+Open `http://127.0.0.1:8765/?app=recipe` or select **Recipe · Access map**
+from the existing Jac interface. Rendering and selection state remain in
+`main.jac`; `access_map.js` validates and selects the recorded evidence.
+
+This view contains one current Conservative diagnostic, with 19 business HTTP
+requests, 66 ordinary and 21 visit-driven graph lookups. Each source statement
+links to its actual region/demand SQL descriptors. Select an individual execution
+to distinguish exact eligible targets from source-level correspondence, and
+inspect SQL, binding slots, batch Ready, worker return, and cache publication.
+The current capture has 46 exact-target lookups whose Future remained pending,
+41 without an eligible exact pre-lookup target, and zero background cache hits.
+Of those 46, five already had a completed matching SQL batch before lookup;
+they must not be described as slow SQL execution. Batch Ready is a shared batch
+boundary, not a per-statement latency.
+
+Recipe's observed finite executor uses one SQL statement per demand. B IDs in
+this view label these descriptors; they do not label network batches or imply
+cross-demand fusion. The existing historical fused JDrive/LittleX region views
+remain separate. Eleven `jobj` payload calls are also listed separately, with
+zero observed background payload hits; graph-key coverage labels are not
+silently applied to payload calls. Diagnostic observation affects scheduling;
+these timings are not the uninstrumented performance measurements.
+
+Rebuild the versioned data from the sealed derived capture:
+
+```bash
+python3 tools/export_access_map.py \
+  --input /home/baichuan/jaseci/project-notes/measurements/ttg-recipe-access-map-20261201/access-map-data-v2.json \
+  --output public/data/recipe-access-map.json
+node tests/access_map.test.mjs
+```
+
+The exporter checks source, analysis, index and trace hashes; it does not run Jac,
+SQL, or application workflows. The JSON retains per-occurrence exact keys,
+job/epoch/lease witnesses and sealed source references.
+
 A Jac client for inspecting **real compiler hooks, ability dependency graphs,
 SQL access regions, and captured queries**. Rendering/state is in `main.jac`;
 `model.js` provides data validation and graph layout. The viewer needs no database.

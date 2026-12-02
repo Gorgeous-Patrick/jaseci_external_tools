@@ -7,9 +7,78 @@ import from "./model.js" {
 }
 
 import from "./sql_explainer.js" { explainQuery, walkthroughStep, walkthroughFragment, highlightedSQL, symbolInfo }
+import from "./access_map.js" { initialView, loadAccessMap, accessView, statusLabel }
+
+def AccessMap -> JsxElement {
+    has data: any = None, failure: str = "", selectedWalker: str = "PantryBoard",
+        siteId: str = "", occurrenceId: str = "", blockId: str = "";
+    async can with entry {
+        try { data = await loadAccessMap(); }
+        except Exception as e { failure = str(e); }
+    }
+    if not data {
+        return <main className="loading"><h1>RecipePantry Access map</h1><p>{failure or "Loading recorded Access evidence…"}</p></main>;
+    }
+    v = accessView(data, selectedWalker, siteId, occurrenceId, blockId);
+    return <div className="shell access-shell">
+        <header><div className="brand">TTG / EXPLORER</div><span className="header-sep"></span>
+            <span className="capture-title">RecipePantry · Access to SQLBlock</span><span className="grow"></span>
+            <a className="button" href="?app=jdrive">JDrive</a><a className="button" href="?app=littlex">LittleX</a>
+        </header>
+        <div className="intro"><div><div className="eyebrow">JAC STATEMENT → SQLBLOCK → OBSERVED LOOKUP</div>
+            <h1>Did the prefetch arrive in time?</h1>
+            <p>One current Conservative diagnostic · 19 HTTP requests · 66 ordinary + 21 visit-driven graph lookups.</p>
+        </div><div className="stats">
+            <div><strong>{v.hits}</strong><span>prefetch hits</span></div>
+            <div><strong>{v.late}</strong><span>late / not ready</span></div>
+            <div><strong>{v.uncovered}</strong><span>not covered</span></div>
+        </div></div>
+        <div className="access-controls"><label>Walker <select aria-label="Access walker" value={v.selectedWalker} onChange={lambda(e: any) { selectedWalker = e.target.value; siteId = ""; occurrenceId = ""; blockId = ""; }}>
+            {for w in v.walkers { <option key={w} value={w}>{w}</option> }}
+        </select></label><span className="muted">Each row is a source statement; counts retain every invocation.</span></div>
+        <div className="access-map-table"><table><thead><tr><th>Jac Access statement</th><th>Corresponding SQLBlock</th><th>Hit / late / uncovered</th></tr></thead><tbody>
+            {for s in v.sites { <tr key={s.id} className={"chosen" if s.id == v.site.id else ""}>
+                <td><button className="access-source-button" onClick={lambda { siteId = s.id; occurrenceId = ""; blockId = ""; }}><span className="muted">server.jac:{s.line} · {s.function}</span><code>{s.code}</code></button></td>
+                <td>{s.blocks}</td><td><span className="access-hit">{s.hits} hit</span> / <span className="access-late">{s.late} late</span> / <span className="access-uncovered">{s.uncovered} uncovered</span></td>
+            </tr> }}
+        </tbody></table></div>
+        <div className="access-detail" aria-live="polite">
+            <section className="panel"><div className="panel-title">JAC SOURCE · server.jac:{v.site.line}</div>
+                <div className="source-code">{for line in v.context { <div key={line.line} className={"source-line selected" if line.line == v.site.line else "source-line"}><span className="line-no">{line.line}</span><code>{line.text}</code></div> }}</div>
+                <div className="access-inner"><label>Execution <select aria-label="Access execution" value={v.current.id} onChange={lambda(e: any) { occurrenceId = e.target.value; blockId = ""; }}>
+                    {for o in v.occurrences { <option key={o.id} value={o.id}>{o.label}</option> }}
+                </select></label>
+                <h2 className={"access-" + v.current.status}>{statusLabel(v.current.status)}</h2><p>{v.reason}</p>
+                <div>Exact eligible blocks for this execution: {v.current.matched_blocks.join(", ") or "None"}</div>
+                <div className="muted">Request {v.current.request} · {"Visit-driven query" if v.current.from_visit else "Ordinary graph Access"}</div>
+                {for witness in v.witnesses { <div className="access-witness" key={witness.job}>
+                    <h3>{witness.block} · {witness.label}</h3>
+                    <table><tbody><tr><td>Job captured</td><td>{witness.submitted}</td></tr><tr><td>SQL batch send</td><td>{witness.sent}</td></tr><tr className="access-origin"><td>Access cache lookup</td><td>0.000 ms</td></tr><tr><td>SQL batch Ready</td><td>{witness.ready}</td></tr><tr><td>Worker returned</td><td>{witness.returned}</td></tr><tr><td>Cache published</td><td>{witness.published}</td></tr></tbody></table>
+                    <details><summary>Exact-key witness</summary><code>{witness.fullkey}</code><p>Job: {witness.job}</p><p>Target evidence: {witness.provenance}</p></details>
+                </div> }}
+                <details><summary>Actual foreground query key SQL</summary>{for sql in v.current.native_sql { <pre className="access-sql"><code>{sql}</code></pre> }}</details>
+                </div>
+            </section>
+            <section className="panel"><div className="panel-title">COMPILED SQLBLOCK</div><div className="access-inner">
+                {if len(v.candidates) { <label>Block / compilation region <select aria-label="Access SQLBlock" value={v.block.id} onChange={lambda(e: any) { blockId = e.target.value; }}>
+                    {for b in v.candidates { <option key={b.id} value={b.id}>{b.id} · {b.ability} · region {b.region}</option> }}
+                </select></label> }}
+                <h2>{v.blockText}</h2>
+                {if v.block { <pre className="access-sql"><code>{v.block.execute_sql}</code></pre><details><summary>Fixed parameters and runtime binding slots</summary><pre className="access-sql">{v.bindingText}</pre></details> }}
+                <p className="muted">B IDs identify actual region/demand SQL descriptors. RecipePantry's finite executor sends these as separate SQL statements; a network batch is not a fused SQLBlock.</p>
+            </div></section>
+        </div>
+        <details className="access-footnote"><summary>Payload jobj calls · {len(v.payload)} in this walker</summary>
+            <p>These read object payloads, separately from graph-query Access. No background payload hit was observed in the 11 jobj calls. Graph-key late/coverage labels above are not applied to these payload calls.</p>
+            <table><tbody>{for j in v.payload { <tr key={j.id}><td>{j.request}</td><td><code>server.jac:{j.line} {j.code}</code></td><td>{"Background hit" if j.hit else "No background hit"}</td></tr> }}</tbody></table>
+        </details>
+        <details className="access-footnote"><summary>Capture and classification scope</summary><p>Current diagnostic only; observation changes scheduling. These are not the uninstrumented performance measurements. “Late” means an exact eligible target existed but the worker Future was unfinished across lookup. SQL batch Ready is a shared batch boundary, not a per-statement latency. Five of the 46 pending lookups had a matching SQL batch already returned; task completion/publication was still pending. “Not covered” is relative to this invocation's eligible pre-lookup jobs.</p><p>Source: {data.app_source.sha256}</p><p>Evidence: {data.derived_input.sha256}</p></details>
+    </div>;
+}
 
 def:pub app -> JsxElement {
-    has bundle: any = None,
+    has view: str = initialView(),
+        bundle: any = None,
         error: str = "",
         example: str = "jdrive",
         focus: str = "",
@@ -48,7 +117,7 @@ def:pub app -> JsxElement {
     }
 
     async can with entry {
-        try { install(await loadDefault()); }
+        try { if view != "access" { install(await loadDefault()); } }
         except Exception as e { error = str(e); }
     }
 
@@ -88,6 +157,7 @@ def:pub app -> JsxElement {
         }
     }
 
+    if view == "access" { return <AccessMap />; }
     if not bundle {
         return <main className="loading"><div className="brand">TTG / EXPLORER</div>
             <h1>Loading compiler evidence</h1><p>{error or "Opening the recorded JDrive bundle…"}</p>
@@ -133,6 +203,7 @@ def:pub app -> JsxElement {
             </div>
         </div>
         <nav className="tabs">
+            <button onClick={lambda { view = "access"; }}>Recipe · Access map</button>
             <button className={"active" if tab == "graph" else ""} onClick={lambda { tab = "graph"; }}>01 · Graph & hooks</button>
             <button className={"active" if tab == "sql" else ""} onClick={lambda { tab = "sql"; }}>02 · SQL & timeline</button>
             <button className={"active" if tab == "walkthrough" else ""} onClick={lambda { tab = "walkthrough"; }}>03 · SQL walkthrough</button>

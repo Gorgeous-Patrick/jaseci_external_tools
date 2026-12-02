@@ -1,0 +1,41 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME || '/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']});
+ try {
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const base=process.env.VIEWER_URL || 'http://127.0.0.1:8765';
+  await page.goto(base+'/?app=recipe',{waitUntil:'networkidle'});
+  await page.getByRole('heading',{name:'Did the prefetch arrive in time?'}).waitFor();
+  assert.equal(await page.locator('.access-map-table tbody tr').count(),5);
+  assert.match(await page.locator('.access-inner').first().innerText(),/B01.*SQL batch returned after Access lookup/s);
+  await page.getByRole('button',{name:/server.jac:86/}).click();
+  assert.equal(await page.getByLabel('Access execution').locator('option').count(),15);
+  const options=await page.getByLabel('Access execution').locator('option').evaluateAll(es=>es.map(e=>({value:e.value,text:e.textContent})));
+  await page.getByLabel('Access execution').selectOption(options.find(o=>o.text.includes('Not covered')).value);
+  assert.equal(await page.locator('.access-witness').count(),0);
+  assert.match(await page.locator('.access-inner').first().innerText(),/Exact eligible blocks for this execution: None/);
+  await page.getByLabel('Access walker').selectOption('ShoppingList');
+  await page.getByRole('button',{name:/server.jac:36/}).click();
+  assert.equal(await page.getByLabel('Access SQLBlock').count(),0);
+  await page.getByLabel('Access walker').selectOption('CookMeal');
+  await page.getByRole('button',{name:/server.jac:31/}).click();
+  await page.getByLabel('Access SQLBlock').selectOption('B10');
+  assert.match(await page.locator('.access-detail section').nth(1).innerText(),/B10.*region 0/s);
+  fs.mkdirSync(path.join(__dirname,'../artifacts'),{recursive:true});
+  await page.screenshot({path:path.join(__dirname,'../artifacts/access-map-desktop.png'),fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.screenshot({path:path.join(__dirname,'../artifacts/access-map-mobile.png'),fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(base+'/?app=littlex',{waitUntil:'networkidle'});
+  await page.getByRole('heading',{name:'See where prefetch begins.'}).waitFor();
+  await page.getByRole('button',{name:'Recipe · Access map'}).click();
+  await page.getByRole('heading',{name:'Did the prefetch arrive in time?'}).waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('PASS: Jac rendering, source/execution/block navigation, no-cover detail, legacy navigation, mobile width, no browser errors.');
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
