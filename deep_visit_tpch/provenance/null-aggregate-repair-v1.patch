@@ -1,0 +1,86 @@
+--- inherited/queries.jac
++++ deep_visit_tpch/app/queries.jac
+@@ -667,6 +667,7 @@
+         discount: float = 0.06,
+         quantity: float = 24.0;
+     has revenue: float = 0.0;
++    has matched_row: bool = False;
+     has end_date: str = "";
+     has lo_disc: float = 0.0;
+     has hi_disc: float = 0.0;
+@@ -686,10 +687,11 @@
+             and here.l_discount <= self.hi_disc
+             and here.l_quantity < self.quantity) {
+             self.revenue += here.l_extendedprice * here.l_discount;
+-        }
+-    }
+-    can finish with Root exit {
+-        report {"revenue": self.revenue};
++            self.matched_row = True;
++        }
++    }
++    can finish with Root exit {
++        report {"revenue": self.revenue if self.matched_row else None};
+     }
+ }
+ 
+@@ -1075,7 +1077,7 @@
+         }
+     }
+     can finish with Root exit {
+-        result = 100.0 * self.promo_revenue / self.total_revenue if self.total_revenue > 0 else 0.0;
++        result = 100.0 * self.promo_revenue / self.total_revenue if self.total_revenue != 0 else None;
+         report {"promo_revenue": result};
+     }
+ }
+@@ -1164,7 +1166,7 @@
+         pk_helper = root spawn _BuildMatchingPartKeysQ17(brand=self.brand, container=self.container);
+         self.matching_partkeys = pk_helper.result;
+         if len(self.matching_partkeys) == 0 {
+-            report [];
++            report {"avg_yearly": None};
+             disengage;
+         }
+         for pk in self.matching_partkeys {
+@@ -1180,7 +1182,7 @@
+     }
+     can finish with Root exit {
+         if len(self.matching_partkeys) == 0 {
+-            report [];
++            report {"avg_yearly": None};
+             return;
+         }
+         part_avg: dict = {};
+@@ -1205,7 +1207,7 @@
+         if has_qualifying {
+             report {"avg_yearly": total_revenue / 7.0};
+         } else {
+-            report [];
++            report {"avg_yearly": None};
+         }
+     }
+ }
+@@ -1283,6 +1285,7 @@
+         quantity3: float = 20.0;
+     has part_info: dict = {};
+     has revenue: float = 0.0;
++    has matched_row: bool = False;
+ 
+     can on_root with Root entry {
+         pi_helper = root spawn _BuildPartInfoMap();
+@@ -1327,10 +1330,11 @@
+ 
+         if matched {
+             self.revenue += here.l_extendedprice * (1.0 - here.l_discount);
+-        }
+-    }
+-    can finish with Root exit {
+-        report {"revenue": self.revenue};
++            self.matched_row = True;
++        }
++    }
++    can finish with Root exit {
++        report {"revenue": self.revenue if self.matched_row else None};
+     }
+ }
+ 

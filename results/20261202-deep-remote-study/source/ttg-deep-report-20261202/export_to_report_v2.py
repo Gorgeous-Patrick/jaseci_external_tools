@@ -1,0 +1,265 @@
+"""Plan-v3 saved sweep indexes/metrics -> complete 192-cell report export.
+
+No Jac/DB/network/raw-SQL imports or reads. Execute only after explicit stopped
+quiet handoff. Plan-v3 and six correctness-only carries are explicitly bound.
+"""
+import argparse
+from collections import Counter
+import copy
+import csv
+import hashlib
+import json
+from pathlib import Path
+import statistics
+
+MODES=('off','conservative','four_removed')
+METRIC_FIELDS={
+ 'HTTP_response_sum_ms':'HTTP_sum_ms','business_requests':'HTTP_requests',
+ 'data_SQL':'sql_data','control_SQL':'sql_control','other_SQL':'sql_other',
+ 'total_SQL_SENT':'sql_statements_sent','send_ready_exchanges':'wait_cycles',
+ 'SQL_completed':'statements_completed','SQL_error':'statements_error','SQL_skipped':'statements_skipped',
+ 'first_HTTP_ms':'first_HTTP_ms','later_HTTP_sum_ms':'later_HTTP_sum_ms',
+ 'legacy_single_exchanges':'legacy_single_exchanges','batch_API_exchanges':'batch_API_exchanges',
+ 'multi_statement_batches':'multi_statement_batches','wire_sendall_calls':'wire_sendall_calls',
+ 'wire_sync_messages':'wire_sync_messages','wire_ready_messages':'wire_ready_messages',
+}
+ALL_METRICS=tuple(METRIC_FIELDS)+('DB_sum_ms','DB_union_ms','data_SQL_per_HTTP')
+
+
+def reference(path):
+    p=Path(path).resolve();return dict(path=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+
+
+def read(path_or_ref):
+    if isinstance(path_or_ref,dict):
+        p=Path(path_or_ref['path']);assert reference(p)['sha256']==path_or_ref['sha256'],'Saved artifact changed: '+str(p)
+    else:p=Path(path_or_ref)
+    return json.loads(p.read_text()),reference(p)
+
+
+def stats(values):
+    if not values:return None
+    # Not-applicable (e.g. later HTTP for single-query TPC-H) stays null.
+    if all(v is None for v in values):return None
+    assert all(type(v)in(int,float)for v in values),'Mixed/missing numeric observations'
+    return dict(n=len(values),values=values,median=statistics.median(values),min=min(values),max=max(values),
+                mean=statistics.mean(values),stdev=statistics.stdev(values)if len(values)>1 else None)
+
+
+def metric_values(primary):
+    values={key:primary[field]for key,field in METRIC_FIELDS.items()}
+    walls=primary['HTTP_ms']
+    assert len(walls)==primary['HTTP_requests']
+    assert primary['HTTP_sum_ms']==sum(walls) and primary['first_HTTP_ms']==walls[0]
+    later=sum(walls[1:])if len(walls)>1 else None
+    assert primary['later_HTTP_sum_ms']==later
+    assert primary['sql_data']+primary['sql_control']+primary['sql_other']==primary['sql_statements_sent']
+    assert primary['statements_completed']+primary['statements_error']+primary['statements_skipped']==primary['sql_statements_sent']
+    values['DB_sum_ms']=primary['protocol_sum_ns']/1e6
+    values['DB_union_ms']=primary['protocol_union_ns']/1e6
+    values['data_SQL_per_HTTP']=primary['sql_data']/primary['HTTP_requests']
+    return values
+
+
+def report_case(case,metadata_cases):
+    matches=[r for r in metadata_cases if r['family']==case['family']and r['scale']==case['scale']and
+             r['app']==(case['app']if case['family']=='deep'else case['case_id'])]
+    assert len(matches)==1,'Case metadata does not match final plan: '+case['key']
+    result=copy.deepcopy(matches[0]);result['case_key']=case['key']
+    result['expected_HTTP']=case['HTTP_requests'];result['plan_status']=case['status']
+    return result
+
+
+def stage(case_key,kind,entry):
+    value=entry.get(kind)
+    if value is None:return None,None
+    index,index_ref=read(value)
+    assert index['case']['key']==case_key and index['stage']==kind
+    return index,index_ref
+
+
+def sample_record(row,index_ref,case,phase):
+    assert row['case_key']==case['key'] and row['phase']==phase and row['variant']in MODES
+    summary,summary_ref=read(row['summary'])
+    assert summary['case']['key']==case['key'] and summary['variant']==row['variant']
+    assert summary['phase']==phase and summary['repeat']==row['repeat']
+    assert summary['status']==row['status'] and summary['passed']==row['passed']
+    result=dict(case_key=case['key'],variant=row['variant'],phase=phase,repeat=row['repeat'],
+        native_status=row['status'],passed=row['passed'],index=index_ref,summary=summary_ref,
+        plan=summary['plan'],runtime=summary['runtime'],run=summary['run'],
+        fixture_metadata=summary['fixture_metadata'],operations=summary.get('operations',[]),
+        source_after_scope='Per-case source_after_passed is retained in parent stage metadata',
+        error=summary.get('error'),failed_database_preserved=summary.get('failed_database_preserved',False),
+        metrics=None,primary=None,request_metrics=None,values=None)
+    if row.get('metrics')is not None:
+        metrics,metrics_ref=read(row['metrics']);assert metrics['passed']
+        result.update(metrics=metrics_ref,primary=metrics['primary'],request_metrics=metrics['request_metrics'],
+                      values=metric_values(metrics['primary']),definitions=metrics['definitions'])
+        workflow=[r for r in metrics['request_metrics']if r['phase']=='workflow']
+        assert len(workflow)==case['HTTP_requests']==metrics['primary']['HTTP_requests']
+        assert [r['http_e2e_ms']for r in workflow]==metrics['primary']['HTTP_ms']
+    if row['status']=='accepted':assert row['passed']and result['metrics']is not None
+    return result
+
+
+def terminal_status(correctness,primary_index,selected,n):
+    if correctness is None:
+        return 'not_run' if primary_index is None else 'failed_infrastructure'
+    raw=correctness['native_status']
+    if raw!='accepted':
+        return 'timeout'if raw=='timeout'else('failed_correctness'if raw=='failed_business'else'failed_infrastructure')
+    if primary_index is None:return 'not_run'
+    failed=[s for s in selected if s['native_status']!='accepted']
+    if failed:
+        if any(s['native_status']=='timeout'for s in failed):return 'timeout'
+        if any(s['native_status']=='failed_business'for s in failed):return 'failed_business'
+        return 'failed_infrastructure'
+    if primary_index['status']!='complete' or not primary_index.get('source_after_passed'):
+        return 'partial_primary'if n else'failed_infrastructure'
+    return 'complete'if n==5 else'partial_primary'
+
+
+def export(plan_path,inventory_path,sweep_path,metadata_path,output,quiet):
+    assert quiet,'Explicit stopped quiet handoff required; no live sweep reading'
+    plan,plan_ref=read(plan_path);inventory,inventory_ref=read(inventory_path)
+    sweep,map_ref=read(sweep_path);metadata,metadata_ref=read(metadata_path)
+    assert plan_ref['sha256']=='80c1bf41c6327e5a3532cbef6cf7279667639de546d9713543257682771f4b76'
+    assert sweep['status']!='running'and sweep['plan']['sha256']==plan_ref['sha256']
+    carry,carry_ref=read(plan['carry_verification'])
+    assert carry_ref['sha256']=='b38242d098e1d21111ecdef20e502344d5ad420b4608812efea50f11b6f89506'
+    assert carry['passed']and carry['timing_carry']is False and sum(v['samples']for v in carry['correctness_carry'].values())==6
+    assert carry['correctness_carry']==plan['correctness_carry']
+    mapping=dict(cases={})
+    # Only sweep-declared index refs and the exact approved carry indexes. No
+    # live directory glob and no implicit primary reuse from an older plan.
+    for key,binding in plan['correctness_carry'].items():
+        mapping['cases'][key]=dict(correctness=binding['index'],correctness_carry=carry_ref)
+    declared=set()
+    for item in sweep['stages']:
+        key=item['case'];kind=item['stage'];assert kind in ('correctness','primary')
+        assert (key,kind)not in declared;declared.add((key,kind))
+        if item.get('index')is None:continue # explicit stage failure before index exists
+        entry=mapping['cases'].setdefault(key,{})
+        if kind in entry:
+            assert entry[kind]['path']==item['index']['path']and entry[kind]['sha256']==item['index']['sha256']
+        entry[kind]=item['index']
+    assert plan['kind']=='deep-local-remote-v1'
+    cases=plan['cases'];assert len(cases)==64
+    assert len(inventory)==192 and len({(r['case_key'],r['variant'])for r in inventory})==192
+    assert {r['case_key']for r in inventory}=={c['key']for c in cases}
+    for case in cases:assert {r['variant']for r in inventory if r['case_key']==case['key']}==set(MODES)
+    by_inventory={(r['case_key'],r['variant']):r for r in inventory}
+    cells=[];samples=[];all_correctness=[];reports=[];parent_stages=[]
+    for case in cases:
+        report=report_case(case,metadata['cases']);reports.append(report)
+        entry=mapping.get('cases',{}).get(case['key'],{})
+        correct,correct_ref=stage(case['key'],'correctness',entry)
+        primary,primary_ref=stage(case['key'],'primary',entry)
+        for index,iref,kind in ((correct,correct_ref,'correctness'),(primary,primary_ref,'primary')):
+            if index is None:continue
+            parent_stages.append(dict(case_key=case['key'],stage=kind,index=iref,status=index['status'],
+                passed=index['passed'],source_after_passed=index.get('source_after_passed'),plan=index['plan'],
+                declared_carry=entry.get('correctness_carry')if kind=='correctness'else None))
+            if index['plan']['sha256']!=plan_ref['sha256']:
+                assert kind=='correctness'and entry.get('correctness_carry')is not None,'Undeclared prior correctness lineage'
+                # Carry evidence is coordinator-supplied; retain original plan,
+                # row/ref identities. Never pool prior measured timings.
+                read(entry['correctness_carry'])
+        correct_rows={}
+        if correct is not None:
+            for row in correct['rows']:
+                s=sample_record(row,correct_ref,case,'correctness')
+                assert s['variant']not in correct_rows;correct_rows[s['variant']]=s;all_correctness.append(s)
+        primary_rows=[]
+        if primary is not None:
+            for row in primary['rows']:
+                assert row['phase']in('excluded_warmup','measured')
+                s=sample_record(row,primary_ref,case,row['phase']);primary_rows.append(s);samples.append(s)
+        for mode in MODES:
+            inv=by_inventory[case['key'],mode]
+            invalid=inv['status']=='invalid_fixture'or case['status']=='invalid_fixture'
+            selected=[s for s in primary_rows if s['variant']==mode]
+            measured=[s for s in selected if s['phase']=='measured']
+            assert len({s['repeat']for s in measured})==len(measured)
+            accepted=[s for s in measured if s['native_status']=='accepted'and s['metrics']is not None]
+            n=len(accepted)
+            metrics={key:stats([s['values'][key]for s in accepted])for key in ALL_METRICS}
+            status='invalid_fixture'if invalid else terminal_status(correct_rows.get(mode),primary,selected,n)
+            if status=='not_run'and inv['status']not in('planned','pending'):
+                status=inv['status'] # Controller-declared reason, never invented.
+            if invalid:
+                assert not selected and mode not in correct_rows,'Invalid fixture cannot acquire native/timing samples'
+                n=0;metrics={key:None for key in ALL_METRICS}
+            cells.append(dict(case_id=report['case_id'],case_key=case['key'],variant=mode,status=status,n=n,
+                metrics=metrics,attempted_measured=len(measured),failed_measured=sum(s['native_status']!='accepted'for s in measured),
+                failed_warmups=sum(s['native_status']!='accepted'for s in selected if s['phase']=='excluded_warmup'),
+                observed_metrics_n=sum(s['metrics']is not None for s in measured),
+                excluded_warmups=[dict(repeat=s['repeat'],status=s['native_status'],summary=s['summary'],metrics=s['metrics'])for s in selected if s['phase']=='excluded_warmup'],
+                measured_samples=[dict(repeat=s['repeat'],status=s['native_status'],summary=s['summary'],metrics=s['metrics'])for s in measured],
+                correctness=correct_rows.get(mode),inventory_status=inv['status'],
+                primary_stage_status=None if primary is None else primary['status'],
+                indexed_attempt_count_complete=primary is not None and primary['status']=='complete',
+                attempt_count_note='Counts are saved indexed attempts; failed stages may have an unindexed failing attempt. Parent sweep/stage errors retained, no invented per-variant attribution.',
+                refs=[v for v in (correct_ref,primary_ref)if v is not None]))
+    assert len(cells)==192
+    invalid=[c for c in cells if c['status']=='invalid_fixture'];assert len(invalid)==66
+    result=copy.deepcopy(metadata)
+    result.update(accepted=True,frozen=True,quiet=True,cases=reports,cells=cells,samples=samples,
+        execution_date=sweep['started_utc'][:10],execution_started_utc=sweep['started_utc'],
+        execution_finished_utc=sweep.get('finished_utc'),export_definitions=dict(
+            n='Actual accepted measured rows with saved metrics; partial n retained, failed attempts separately retained, never success-only n5.',
+            status='Per-variant correctness and primary outcome. failed_business preserves runner status; invalid_fixture is never a query failure.',
+            SQL='data + control + other = TOTAL SENT per sample; completed/error/skipped separate. wait_cycles is actual send/Ready exchanges.',
+            DB='protocol_sum_ns/union_ns from unique legacy/batch units; no duplicated per-statement batch wall or pure RTT/CPU claim.',
+            timing='Saved primary.HTTP_sum_ms/HTTP_ms. First/later from saved fields checked against actual workflow request metrics; one-query later is null.'),
+        correctness=all_correctness,parent_stages=parent_stages,stage_map=map_ref,
+        sweep_status=sweep['status'],sweep_error=sweep.get('error'),sweep_stages=sweep['stages'])
+    result['evidence'].update(final_plan=plan_ref,final_inventory=inventory_ref,sweep_index=map_ref,correctness_carry=carry_ref)
+    result['diagnostics']=[] # separate accepted diagnostic inputs may be added later, never synthesized
+    for variant in result['variants']:
+        variant['runtime']=plan['runtimes'][variant['id']]
+        actual=[s['run']for s in samples+all_correctness if s['variant']==variant['id']]
+        variant['config']=actual[0]if actual else None
+        if actual:assert all(r==actual[0]for r in actual)
+    for app in result['apps']:
+        for scale,info in app['scales'].items():
+            accepted_depth=[]
+            for c in all_correctness:
+                if c['passed']and c['fixture_metadata'].get('depth')and c['case_key']==app['app']+'-'+scale:
+                    proofs=[o['proof']for o in c['operations']if o['passed']]
+                    if proofs:
+                        accepted_depth.append(dict(variant=c['variant'],operations=len(proofs),
+                            proofs=proofs,evidence=c['summary'],scope='Actual correctness, not primary timing'))
+            info['native_depth_proofs']=accepted_depth
+            if accepted_depth:
+                chosen=next((r for r in accepted_depth if r['variant']=='off'),accepted_depth[0])
+                info['native_depth']=dict(chosen['proofs'][0],variant=chosen['variant'],evidence=chosen['evidence'],scope=chosen['scope'])
+    output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    p=output/'report-inputs.json';p.write_text(json.dumps(result,indent=2)+'\n')
+    results=dict(passed=True,plan=plan_ref,inventory=inventory_ref,stage_map=map_ref,
+        metadata_template=metadata_ref,cells=cells,correctness=all_correctness,samples=samples,
+        parent_stages=parent_stages,sweep_status=sweep['status'],sweep_error=sweep.get('error'),counts=dict(cells=192,invalid_fixture=66,
+            statuses=dict(Counter(c['status']for c in cells)),measured_accepted=sum(c['n']for c in cells),
+            measured_attempted=sum(c['attempted_measured']for c in cells),primary_rows=len(samples)))
+    q=output/'results.json';q.write_text(json.dumps(results,indent=2)+'\n')
+    csv_path=output/'table.csv'
+    with csv_path.open('w',newline='')as file:
+        fields=['case_id','case_key','variant','status','n','attempted_measured','failed_measured','failed_warmups']+[k+'_'+s for k in ALL_METRICS for s in ('median','min','max','values')]
+        writer=csv.DictWriter(file,fieldnames=fields);writer.writeheader()
+        for c in cells:
+            row={k:c[k]for k in fields if k in c}
+            for key in ALL_METRICS:
+                for field in ('median','min','max'):row[key+'_'+field]=None if c['metrics'][key]is None else c['metrics'][key][field]
+                row[key+'_values']=json.dumps(None if c['metrics'][key]is None else c['metrics'][key]['values'])
+            writer.writerow(row)
+    manifest=dict(passed=True,producer=reference(__file__),inputs=[plan_ref,inventory_ref,map_ref,metadata_ref],
+        report=reference(p),results=reference(q),csv=reference(csv_path),counts=results['counts'],
+        raw_SQL_read=False,independent_benchmark=False)
+    m=output/'manifest.json';m.write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps(reference(m)))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--plan',required=True);p.add_argument('--inventory',required=True)
+    p.add_argument('--sweep-index',required=True);p.add_argument('--metadata',required=True)
+    p.add_argument('--output',required=True);p.add_argument('--quiet',action='store_true')
+    a=p.parse_args();export(a.plan,a.inventory,a.sweep_index,a.metadata,a.output,a.quiet)

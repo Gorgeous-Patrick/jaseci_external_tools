@@ -1,0 +1,758 @@
+--- upstream/queries.jac
++++ adapter/queries.jac
+@@ -8,10 +8,10 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+-        for supp in [->:nation_has_supplier:->](?:Supplier) {
++        for supp in [->:nation_has_supplier:->][?:Supplier] {
+             self.result[supp.s_suppkey] = here.n_name;
+         }
+     }
+@@ -22,11 +22,11 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+         if len(self.target_nations) == 0 or here.n_name in self.target_nations {
+-            for cust in [->:nation_has_customer:->](?:Customer) {
++            for cust in [->:nation_has_customer:->][?:Customer] {
+                 self.result[cust.c_custkey] = here.n_name;
+             }
+         }
+@@ -38,18 +38,18 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)];
++        visit [-->[?:Region]];
+     }
+     can on_region with Region entry {
+         if here.r_name == self.region_name {
+-            visit [->:region_has_nation:->(?:Nation)];
++            visit [->:region_has_nation:->[?:Nation]];
+         }
+     }
+     can on_nation with Nation entry {
+         if here.n_name not in self.result {
+             self.result[here.n_name] = [];
+         }
+-        for supp in [->:nation_has_supplier:->](?:Supplier) {
++        for supp in [->:nation_has_supplier:->][?:Supplier] {
+             self.result[here.n_name].append(supp.s_suppkey);
+         }
+     }
+@@ -60,11 +60,11 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+         if here.n_name == self.nation_name {
+-            for supp in [->:nation_has_supplier:->](?:Supplier) {
++            for supp in [->:nation_has_supplier:->][?:Supplier] {
+                 self.result[supp.s_suppkey] = supp;
+             }
+         }
+@@ -77,12 +77,12 @@
+     has ps_cost: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Part)];
++        visit [-->[?:Part]];
+     }
+     can on_part with Part entry {
+         if self.color in here.p_name {
+             self.matching_parts[here.p_partkey] = True;
+-            for ps in [->:part_supplied_by:->](?:PartSupp) {
++            for ps in [->:part_supplied_by:->][?:PartSupp] {
+                 self.ps_cost[f"{ps.ps_partkey}_{ps.ps_suppkey}"] = ps.ps_supplycost;
+             }
+         }
+@@ -93,7 +93,7 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for part in [-->(?:Part)] {
++        for part in [-->[?:Part]] {
+             self.result[part.p_partkey] = part.p_type;
+         }
+     }
+@@ -103,7 +103,7 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for part in [-->(?:Part)] {
++        for part in [-->[?:Part]] {
+             self.result[part.p_partkey] = {
+                 "brand": part.p_brand,
+                 "container": part.p_container,
+@@ -118,11 +118,11 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+         if here.n_name == self.nation_name {
+-            for supp in [->:nation_has_supplier:->](?:Supplier) {
++            for supp in [->:nation_has_supplier:->][?:Supplier] {
+                 self.result[supp.s_suppkey] = True;
+             }
+         }
+@@ -134,11 +134,11 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+         if here.n_name == self.nation_name {
+-            for supp in [->:nation_has_supplier:->](?:Supplier) {
++            for supp in [->:nation_has_supplier:->][?:Supplier] {
+                 self.result[supp.s_suppkey] = supp.s_name;
+             }
+         }
+@@ -149,8 +149,8 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for supp in [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_supplier:->(?:Supplier)] {
+-            if "Customer" in supp.s_comment and "Complaints" in supp.s_comment {
++        for supp in [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_supplier:->[?:Supplier]] {
++            if "Customer" in supp.s_comment and "Complaints" in supp.s_comment.split("Customer", 1)[1] {
+                 self.result[supp.s_suppkey] = True;
+             }
+         }
+@@ -161,7 +161,7 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for supp in [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_supplier:->(?:Supplier)] {
++        for supp in [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_supplier:->[?:Supplier]] {
+             self.result[supp.s_suppkey] = {
+                 "s_suppkey": supp.s_suppkey,
+                 "s_name": supp.s_name,
+@@ -177,7 +177,7 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for part in [-->(?:Part)] {
++        for part in [-->[?:Part]] {
+             if part.p_name.startswith(self.color) {
+                 self.result[part.p_partkey] = True;
+             }
+@@ -190,7 +190,7 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for part in [-->(?:Part)] {
++        for part in [-->[?:Part]] {
+             if part.p_type == self.p_type {
+                 self.result[part.p_partkey] = True;
+             }
+@@ -204,7 +204,7 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        for part in [-->(?:Part)] {
++        for part in [-->[?:Part]] {
+             if part.p_brand == self.brand and part.p_container == self.container {
+                 self.result[part.p_partkey] = True;
+             }
+@@ -217,15 +217,15 @@
+     has result: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)];
++        visit [-->[?:Region]];
+     }
+     can on_region with Region entry {
+         if here.r_name == self.region_name {
+-            visit [->:region_has_nation:->(?:Nation)];
++            visit [->:region_has_nation:->[?:Nation]];
+         }
+     }
+     can on_nation with Nation entry {
+-        for supp in [->:nation_has_supplier:->](?:Supplier) {
++        for supp in [->:nation_has_supplier:->][?:Supplier] {
+             self.result[supp.s_suppkey] = {
+                 "s_acctbal": supp.s_acctbal,
+                 "s_name": supp.s_name,
+@@ -248,7 +248,7 @@
+     has results: list = [];
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Part)];
++        visit [-->[?:Part]];
+     }
+     can on_part with Part entry {
+         if here.p_size == self.p_size and here.p_type.endswith(self.p_type_suffix) {
+@@ -258,7 +258,7 @@
+             };
+             self.part_min_cost[here.p_partkey] = 1e18;
+             self.part_min_supps[here.p_partkey] = {};
+-            visit [->:part_supplied_by:->(?:PartSupp)];
++            visit [->:part_supplied_by:->[?:PartSupp]];
+         }
+     }
+     can on_partsupp with PartSupp entry {
+@@ -294,7 +294,7 @@
+                 });
+             }
+         }
+-        self.results.sort(key=lambda x: dict : (-x["s_acctbal"], x["n_name"], x["s_name"], x["p_partkey"]));
++        self.results.sort(key=lambda (x: dict) { (-x["s_acctbal"], x["n_name"], x["s_name"], x["p_partkey"]); });
+         self.results = self.results[:100];
+     }
+ }
+@@ -305,10 +305,10 @@
+     has total_value: float = 0.0;
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Part)];
++        visit [-->[?:Part]];
+     }
+     can on_part with Part entry {
+-        visit [->:part_supplied_by:->(?:PartSupp)];
++        visit [->:part_supplied_by:->[?:PartSupp]];
+     }
+     can on_partsupp with PartSupp entry {
+         if here.ps_suppkey in self.target_suppkeys {
+@@ -332,7 +332,7 @@
+     has result: list = [];
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Part)];
++        visit [-->[?:Part]];
+     }
+     can on_part with Part entry {
+         if (here.p_brand != self.brand
+@@ -348,7 +348,7 @@
+                     "suppkeys": {}
+                 };
+             }
+-            visit [->:part_supplied_by:->(?:PartSupp)];
++            visit [->:part_supplied_by:->[?:PartSupp]];
+         }
+     }
+     can on_partsupp with PartSupp entry {
+@@ -370,9 +370,9 @@
+                 "p_size": v["p_size"],
+                 "supplier_cnt": len(v["suppkeys"])
+             }
+-            for (k, v) in self.agg.items()
++            for (k, v) in self.agg.items() if len(v["suppkeys"]) > 0
+         ];
+-        self.result.sort(key=lambda x: dict : (-x["supplier_cnt"], x["p_brand"], x["p_type"], x["p_size"]));
++        self.result.sort(key=lambda (x: dict) { (-x["supplier_cnt"], x["p_brand"], x["p_type"], x["p_size"]); });
+     }
+ }
+ 
+@@ -385,16 +385,16 @@
+     has result: list = [];
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+         if here.n_name == self.nation_name {
+-            visit [->:nation_has_supplier:->(?:Supplier)];
++            visit [->:nation_has_supplier:->[?:Supplier]];
+         }
+     }
+     can on_supplier with Supplier entry {
+         self.supplier_map[here.s_suppkey] = here;
+-        visit [->:supplier_supplies:->(?:PartSupp)];
++        visit [->:supplier_supplies:->[?:PartSupp]];
+     }
+     can on_partsupp with PartSupp entry {
+         if here.ps_partkey not in self.matching_partkeys {
+@@ -414,7 +414,7 @@
+             {"s_name": s.s_name, "s_address": s.s_address}
+             for s in self.qualifying.values()
+         ];
+-        self.result.sort(key=lambda x: dict : x["s_name"]);
++        self.result.sort(key=lambda (x: dict) { x["s_name"]; });
+     }
+ }
+ 
+@@ -422,7 +422,7 @@
+     has result: bool = False;
+ 
+     can on_customer with Customer entry {
+-        self.result = len([->:customer_ordered:->](?:Order)) > 0;
++        self.result = len([->:customer_ordered:->][?:Order]) > 0;
+     }
+ }
+ 
+@@ -439,7 +439,7 @@
+     can on_root with Root entry {
+         import datetime;
+         self.cutoff = (datetime.date(1998, 12, 1) - datetime.timedelta(days=self.delta)).isoformat();
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if here.l_shipdate <= self.cutoff {
+@@ -483,7 +483,7 @@
+                 "count_order": cnt
+             });
+         }
+-        results.sort(key=lambda x: dict : (x["l_returnflag"], x["l_linestatus"]));
++        results.sort(key=lambda (x: dict) { (x["l_returnflag"], x["l_linestatus"]); });
+         report results;
+     }
+ }
+@@ -514,11 +514,11 @@
+     has agg: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]];
+     }
+     can on_customer with Customer entry {
+         if here.c_mktsegment == self.segment {
+-            visit [->:customer_ordered:->(?:Order)];
++            visit [->:customer_ordered:->[?:Order]];
+         }
+     }
+     can on_order with Order entry {
+@@ -527,7 +527,7 @@
+                 "o_orderdate": here.o_orderdate,
+                 "o_shippriority": here.o_shippriority
+             };
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -551,7 +551,7 @@
+     }
+     can finish with Root exit {
+         results = list(self.agg.values());
+-        results.sort(key=lambda x: dict : (-x["revenue"], x["o_orderdate"]));
++        results.sort(key=lambda (x: dict) { (-x["revenue"], x["o_orderdate"]); });
+         report results[:10];
+     }
+ }
+@@ -567,13 +567,13 @@
+         import datetime;
+         start = datetime.date.fromisoformat(self.date);
+         self.end_date = (start + datetime.timedelta(days=92)).isoformat();
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         if here.o_orderdate >= self.date and here.o_orderdate < self.end_date {
+             self.order_prio[here.o_orderkey] = here.o_orderpriority;
+             self.order_has_late[here.o_orderkey] = False;
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -594,7 +594,7 @@
+             agg[prio] += 1;
+         }
+         results = [{"o_orderpriority": k, "order_count": v} for (k, v) in agg.items()];
+-        results.sort(key=lambda x: dict : x["o_orderpriority"]);
++        results.sort(key=lambda (x: dict) { x["o_orderpriority"]; });
+         report results;
+     }
+ }
+@@ -628,12 +628,12 @@
+         cn_helper = root spawn _BuildCustNationMap(target_nations=target_nations);
+         self.cust_nation = cn_helper.result;
+ 
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         if here.o_orderdate >= self.date and here.o_orderdate < self.end_date {
+             self.order_cust[here.o_orderkey] = here.o_custkey;
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -656,7 +656,7 @@
+     }
+     can finish with Root exit {
+         results = [{"n_name": k, "revenue": v} for (k, v) in self.agg.items()];
+-        results.sort(key=lambda x: dict : -x["revenue"]);
++        results.sort(key=lambda (x: dict) { -x["revenue"]; });
+         report results;
+     }
+ }
+@@ -677,7 +677,7 @@
+         self.end_date = (start.replace(year=start.year + 1)).isoformat();
+         self.lo_disc = self.discount - 0.01;
+         self.hi_disc = self.discount + 0.01;
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if (here.l_shipdate >= self.date
+@@ -709,18 +709,18 @@
+         cn_helper = root spawn _BuildCustNationMap(target_nations=[self.nation1, self.nation2]);
+         self.cust_nation = cn_helper.result;
+ 
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]];
+     }
+     can on_nation with Nation entry {
+         if here.n_name == self.nation1 or here.n_name == self.nation2 {
+-            visit [->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++            visit [->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+         }
+     }
+     can on_order with Order entry {
+         c_nat = self.cust_nation.get(here.o_custkey, "");
+         if c_nat != "" {
+             self.order_cust_nation[here.o_orderkey] = c_nat;
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -740,7 +740,7 @@
+                 self.agg[key] = {
+                     "supp_nation": s_nat,
+                     "cust_nation": c_nat,
+-                    "l_year": l_year,
++                    "l_year": int(l_year),
+                     "revenue": 0.0
+                 };
+             }
+@@ -749,7 +749,7 @@
+     }
+     can finish with Root exit {
+         results = list(self.agg.values());
+-        results.sort(key=lambda x: dict : (x["supp_nation"], x["cust_nation"], x["l_year"]));
++        results.sort(key=lambda (x: dict) { (x["supp_nation"], x["cust_nation"], x["l_year"]); });
+         report results;
+     }
+ }
+@@ -771,17 +771,17 @@
+         pt_helper = root spawn _BuildMatchingPartKeysType(p_type=self.p_type);
+         self.matching_parts = pt_helper.result;
+ 
+-        visit [-->(?:Region)];
++        visit [-->[?:Region]];
+     }
+     can on_region with Region entry {
+         if here.r_name == self.region_name {
+-            visit [->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++            visit [->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+         }
+     }
+     can on_order with Order entry {
+         if here.o_orderdate >= "1995-01-01" and here.o_orderdate <= "1996-12-31" {
+             self.order_year[here.o_orderkey] = here.o_orderdate[:4];
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -805,7 +805,7 @@
+         results: list = [];
+         for (year, val) in sorted(self.agg.items()) {
+             mkt_share = val["nation"] / val["total"] if val["total"] > 0 else 0.0;
+-            results.append({"o_year": year, "mkt_share": mkt_share});
++            results.append({"o_year": int(year), "mkt_share": mkt_share});
+         }
+         report results;
+     }
+@@ -828,11 +828,11 @@
+         self.matching_parts = pc_helper.matching_parts;
+         self.ps_cost = pc_helper.ps_cost;
+ 
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         self.order_year[here.o_orderkey] = here.o_orderdate[:4];
+-        visit [->:order_has_lineitem:->(?:LineItem)];
++        visit [->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if here.l_partkey not in self.matching_parts {
+@@ -851,13 +851,13 @@
+         amount = here.l_extendedprice * (1.0 - here.l_discount) - supplycost * here.l_quantity;
+         key = f"{s_nat}|{o_year}";
+         if key not in self.agg {
+-            self.agg[key] = {"nation": s_nat, "o_year": o_year, "sum_profit": 0.0};
++            self.agg[key] = {"nation": s_nat, "o_year": int(o_year), "sum_profit": 0.0};
+         }
+         self.agg[key]["sum_profit"] += amount;
+     }
+     can finish with Root exit {
+         results = list(self.agg.values());
+-        results.sort(key=lambda x: dict : (x["nation"], -int(x["o_year"]) if x["o_year"].lstrip("-").isdigit() else 0));
++        results.sort(key=lambda (x: dict) { (x["nation"], -x["o_year"]); });
+         report results;
+     }
+ }
+@@ -879,7 +879,7 @@
+         cn_helper = root spawn _BuildCustNationMap();
+         self.cust_nation = cn_helper.result;
+ 
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]];
+     }
+     can on_customer with Customer entry {
+         self.cust_info[here.c_custkey] = {
+@@ -891,12 +891,12 @@
+             "c_comment": here.c_comment,
+             "n_name": self.cust_nation.get(here.c_custkey, "")
+         };
+-        visit [->:customer_ordered:->(?:Order)];
++        visit [->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         if here.o_orderdate >= self.date and here.o_orderdate < self.end_date {
+             self.order_cust[here.o_orderkey] = here.o_custkey;
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -930,7 +930,7 @@
+                 "c_comment": ci["c_comment"]
+             });
+         }
+-        results.sort(key=lambda x: dict : -x["revenue"]);
++        results.sort(key=lambda (x: dict) { -x["revenue"]; });
+         report results[:20];
+     }
+ }
+@@ -950,7 +950,7 @@
+             for (k, v) in ps_helper.ps_values.items()
+             if v > threshold
+         ];
+-        results.sort(key=lambda x: dict : -x["value"]);
++        results.sort(key=lambda (x: dict) { -x["value"]; });
+         report results;
+     }
+ }
+@@ -968,11 +968,11 @@
+         import datetime;
+         start = datetime.date.fromisoformat(self.date);
+         self.end_date = (start.replace(year=start.year + 1)).isoformat();
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         self.order_prio[here.o_orderkey] = here.o_orderpriority;
+-        visit [->:order_has_lineitem:->(?:LineItem)];
++        visit [->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if ((here.l_shipmode == self.shipmode1 or here.l_shipmode == self.shipmode2)
+@@ -997,7 +997,7 @@
+             {"l_shipmode": k, "high_line_count": v["high_line_count"], "low_line_count": v["low_line_count"]}
+             for (k, v) in self.agg.items()
+         ];
+-        results.sort(key=lambda x: dict : x["l_shipmode"]);
++        results.sort(key=lambda (x: dict) { x["l_shipmode"]; });
+         report results;
+     }
+ }
+@@ -1009,13 +1009,13 @@
+     has cust_order_count: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]];
+     }
+     can on_customer with Customer entry {
+         if here.c_custkey not in self.cust_order_count {
+             self.cust_order_count[here.c_custkey] = 0;
+         }
+-        visit [->:customer_ordered:->(?:Order)];
++        visit [->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         comment = here.o_comment;
+@@ -1037,7 +1037,7 @@
+             dist[cnt] += 1;
+         }
+         results = [{"c_count": k, "custdist": v} for (k, v) in dist.items()];
+-        results.sort(key=lambda x: dict : (-x["custdist"], -x["c_count"]));
++        results.sort(key=lambda (x: dict) { (-x["custdist"], -x["c_count"]); });
+         report results;
+     }
+ }
+@@ -1062,7 +1062,7 @@
+         pt_helper = root spawn _BuildPartTypeMap();
+         self.part_types = pt_helper.result;
+ 
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if here.l_shipdate >= self.date and here.l_shipdate < self.end_date {
+@@ -1096,7 +1096,7 @@
+             end_year += 1;
+         }
+         self.end_date = datetime.date(end_year, end_month, 1).isoformat();
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if here.l_shipdate >= self.date and here.l_shipdate < self.end_date {
+@@ -1129,7 +1129,7 @@
+                 });
+             }
+         }
+-        results.sort(key=lambda x: dict : x["s_suppkey"]);
++        results.sort(key=lambda (x: dict) { x["s_suppkey"]; });
+         report results;
+     }
+ }
+@@ -1170,7 +1170,7 @@
+         for pk in self.matching_partkeys {
+             self.part_qtys[pk] = [];
+         }
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if here.l_partkey in self.matching_partkeys {
+@@ -1218,14 +1218,14 @@
+     has order_qty: dict = {};
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]];
+     }
+     can on_customer with Customer entry {
+         self.cust_info[here.c_custkey] = {
+             "c_name": here.c_name,
+             "c_custkey": here.c_custkey
+         };
+-        visit [->:customer_ordered:->(?:Order)];
++        visit [->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         self.order_info[here.o_orderkey] = {
+@@ -1237,7 +1237,7 @@
+         if here.o_orderkey not in self.order_qty {
+             self.order_qty[here.o_orderkey] = 0.0;
+         }
+-        visit [->:order_has_lineitem:->(?:LineItem)];
++        visit [->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if here.l_orderkey not in self.order_qty {
+@@ -1268,7 +1268,7 @@
+                 "sum_quantity": qty
+             });
+         }
+-        results.sort(key=lambda x: dict : (-x["o_totalprice"], x["o_orderdate"]));
++        results.sort(key=lambda (x: dict) { (-x["o_totalprice"], x["o_orderdate"]); });
+         report results[:100];
+     }
+ }
+@@ -1287,7 +1287,7 @@
+     can on_root with Root entry {
+         pi_helper = root spawn _BuildPartInfoMap();
+         self.part_info = pi_helper.result;
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if (here.l_shipmode not in ["AIR", "AIR REG"]
+@@ -1351,7 +1351,7 @@
+         pk_helper = root spawn _BuildMatchingPartKeys(color=self.color);
+         self.matching_partkeys = pk_helper.result;
+ 
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)->:order_has_lineitem:->(?:LineItem)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]->:order_has_lineitem:->[?:LineItem]];
+     }
+     can on_lineitem with LineItem entry {
+         if (here.l_partkey in self.matching_partkeys
+@@ -1385,13 +1385,13 @@
+     can on_root with Root entry {
+         ts_helper = root spawn _BuildNationSuppNames(nation_name=self.nation_name);
+         self.target_suppliers = ts_helper.result;
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)->:customer_ordered:->(?:Order)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]->:customer_ordered:->[?:Order]];
+     }
+     can on_order with Order entry {
+         if here.o_orderstatus == "F" {
+             self.order_final[here.o_orderkey] = True;
+             self.order_lineitems[here.o_orderkey] = [];
+-            visit [->:order_has_lineitem:->(?:LineItem)];
++            visit [->:order_has_lineitem:->[?:LineItem]];
+         }
+     }
+     can on_lineitem with LineItem entry {
+@@ -1411,7 +1411,7 @@
+                 sk = li_info["l_suppkey"];
+                 all_suppkeys[sk] = True;
+                 if li_info["late"] {
+-                    late_suppkeys[sk] = True;
++                    late_suppkeys[sk] = late_suppkeys.get(sk, 0) + 1;
+                 }
+             }
+ 
+@@ -1445,7 +1445,7 @@
+                 if sk not in self.supp_counts {
+                     self.supp_counts[sk] = 0;
+                 }
+-                self.supp_counts[sk] += 1;
++                self.supp_counts[sk] += late_suppkeys[sk];
+             }
+         }
+ 
+@@ -1453,7 +1453,7 @@
+             {"s_name": self.target_suppliers[sk], "numwait": cnt}
+             for (sk, cnt) in self.supp_counts.items()
+         ];
+-        results.sort(key=lambda x: dict : (-x["numwait"], x["s_name"]));
++        results.sort(key=lambda (x: dict) { (-x["numwait"], x["s_name"]); });
+         report results[:100];
+     }
+ }
+@@ -1466,7 +1466,7 @@
+     has matching_customers: list = [];
+ 
+     can on_root with Root entry {
+-        visit [-->(?:Region)->:region_has_nation:->(?:Nation)->:nation_has_customer:->(?:Customer)];
++        visit [-->[?:Region]->:region_has_nation:->[?:Nation]->:nation_has_customer:->[?:Customer]];
+     }
+     can on_customer with Customer entry {
+         cntrycode = here.c_phone[:2];
+@@ -1486,7 +1486,8 @@
+             if cust.c_acctbal <= avg_bal {
+                 continue;
+             }
+-            order_check = cust spawn _HasOrders();
++            order_check = _HasOrders();
++            cust spawn order_check;
+             if order_check.result {
+                 continue;
+             }
+@@ -1503,7 +1504,7 @@
+             {"cntrycode": k, "numcust": v["numcust"], "totacctbal": v["totacctbal"]}
+             for (k, v) in agg.items()
+         ];
+-        results.sort(key=lambda x: dict : x["cntrycode"]);
++        results.sort(key=lambda (x: dict) { x["cntrycode"]; });
+         report results;
+     }
+ }
