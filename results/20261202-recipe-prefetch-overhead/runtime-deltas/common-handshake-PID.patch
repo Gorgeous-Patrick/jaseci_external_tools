@@ -1,0 +1,22 @@
+--- a/jac/jaclang/data/pgwire.jac
++++ b/jac/jaclang/data/pgwire.jac
+@@ -46,7 +46,8 @@
+         _closed: bool postinit,
+         _batch_sequence: int = 0,
+         _batch_ready_sequence: int = 0,
+-        _batch_status: str = '';
++        _batch_status: str = '',
++        backend_pid: int = 0;
+ 
+     def postinit -> None;
+     def run(sql: str, **params: any) -> list;
+--- a/jac/jaclang/data/impl/pgwire.impl.jac
++++ b/jac/jaclang/data/impl/pgwire.impl.jac
+@@ -470,6 +470,7 @@
+             code = struct.unpack(_INT32, payload[:4])[0];
+             self._authenticate(code, payload);
+         } elif mtype == 'K' {
++            self.backend_pid = struct.unpack(_INT32, payload[:4])[0];
+             continue;
+         } elif mtype == 'E' {
+             raise PgWireError(_parse_error_fields(payload));

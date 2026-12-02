@@ -1,0 +1,50 @@
+--- a/jac/jaclang/runtime/ttg_access_plan.py
++++ b/jac/jaclang/runtime/ttg_access_plan.py
+@@ -1225,39 +1225,21 @@
+         import re
+         if re.fullmatch(r'[0-9A-Fa-f]+-[0-9A-Fa-f]+-[0-9]+', job['snapshot']) is None:
+             raise Unresolved('Invalid exported snapshot token')
+-        setup = [(f'BEGIN {isolation.value}', {}), ("SET LOCAL lock_timeout = '10s'", {})]
+-        if job['isolation'] == 'serializable':
+-            setup.append(('SET TRANSACTION READ ONLY', {}))
+-        snapshot_index = len(setup)
+-        # PostgreSQL requires a string literal for this control command. Keep
+-        # the pre-existing strict token check; all query values use Bind.
+-        setup.append(("SET TRANSACTION SNAPSHOT '" + job['snapshot'] + "'", {}))
+-        backend_index = len(setup)
+-        setup.append(('SELECT pg_backend_pid()', {}))
++        # EXPERIMENT ONLY: omit timeout, READ ONLY, snapshot import and PID SELECT.
++        setup = [(f'BEGIN {isolation.value}', {})]
+         if len(setup) + len(queries) > 64:
+             return dict(declined='Static batch statement limit')
+         # No foreground Store/Session or inherited ExecutionContext is used.
+         # The Store/transaction stays job-local; the underlying connection is
+         # exclusively checked out and reset by Store.close before reuse.
+         reader = PgStore(conninfo=ConnInfo(**job['connection']), use_pool=True)
+-        try:
+-            first = reader.rows_batch(setup + [(q.sql, q.params) for q in queries], isolation=isolation)
+-        except PgWireError as exc:
+-            fields = next((a for a in exc.args if type(a) is dict), {})
+-            expired = (fields.get('C') == '42704' and fields.get('M') ==
+-                       'snapshot "' + job['snapshot'] + '" does not exist')
+-            source_exited = (fields.get('C') == '55000'
+-                and fields.get('M') == 'could not import the requested snapshot'
+-                and re.fullmatch(r'The source process with PID [1-9][0-9]* is not running anymore\.', fields.get('D', '')) is not None)
+-            batch = next((a for a in exc.args if type(a) is dict and 'statement_index' in a), {})
+-            if batch.get('statement_index') == snapshot_index and job['cancel'].is_set() and (expired or source_exited):
+-                background_job_event(dict(event, phase='cancelled', reason='expired_snapshot'))
+-                return dict(cancelled=True, reason='expired_snapshot_after_owner_cancel')
+-            raise
+-        backend = first[backend_index][0][0]
++        first = reader.rows_batch(setup + [(q.sql, q.params) for q in queries], isolation=isolation)
++        backend = reader._main().backend_pid
++        if not backend:
++            raise RuntimeError('Missing handshake backend PID')
+         path_rows = first[len(setup):]
+-        background_job_event(dict(event, phase='imported', backend_pid=int(backend),
+-                                  observation='after_setup_and_path_batch'))
++        background_job_event(dict(event, phase='setup_complete', backend_pid=int(backend),
++                                  observation='EXPERIMENT_NO_SNAPSHOT_IMPORT'))
+         puts, ids, coverage = [], [], []
+         seen = set(job['excluded'])
+         root = SimpleNamespace(id=UUID(job['root'])) if job['root'] else None

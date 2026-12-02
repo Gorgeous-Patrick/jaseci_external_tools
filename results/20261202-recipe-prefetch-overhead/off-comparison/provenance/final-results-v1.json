@@ -1,0 +1,190 @@
+{
+  "passed": true,
+  "scope": "Fresh same-window RecipePantry three-way n5;19 business HTTP each;3 correctness+3 excluded warmups+15 measured. No historical timing pooled.",
+  "rows": [
+    {
+      "variant": "off",
+      "HTTP_ms": {
+        "n": 5,
+        "values": [
+          203.270427,
+          190.872503,
+          219.766886,
+          190.665808,
+          282.47932199999997
+        ],
+        "median": 203.270427,
+        "min": 190.665808,
+        "max": 282.47932199999997
+      },
+      "SQL_SENT": {
+        "n": 5,
+        "values": [
+          364,
+          364,
+          364,
+          364,
+          364
+        ],
+        "median": 364,
+        "min": 364,
+        "max": 364
+      },
+      "wire_exchanges": {
+        "n": 5,
+        "values": [
+          364,
+          364,
+          364,
+          364,
+          364
+        ],
+        "median": 364,
+        "min": 364,
+        "max": 364
+      },
+      "HTTP_median_vsOff_percent": 0.0,
+      "wire_exchanges_vsOff_percent": 0.0
+    },
+    {
+      "variant": "before",
+      "HTTP_ms": {
+        "n": 5,
+        "values": [
+          212.642326,
+          216.600291,
+          214.540422,
+          214.232947,
+          213.547739
+        ],
+        "median": 214.232947,
+        "min": 212.642326,
+        "max": 216.600291
+      },
+      "SQL_SENT": {
+        "n": 5,
+        "values": [
+          829,
+          822,
+          822,
+          828,
+          829
+        ],
+        "median": 828,
+        "min": 822,
+        "max": 829
+      },
+      "wire_exchanges": {
+        "n": 5,
+        "values": [
+          485,
+          478,
+          478,
+          485,
+          485
+        ],
+        "median": 485,
+        "min": 478,
+        "max": 485
+      },
+      "HTTP_median_vsOff_percent": 5.393071762475299,
+      "wire_exchanges_vsOff_percent": 33.241758241758234
+    },
+    {
+      "variant": "fixed",
+      "HTTP_ms": {
+        "n": 5,
+        "values": [
+          218.146817,
+          208.699201,
+          215.421847,
+          214.607156,
+          217.019202
+        ],
+        "median": 215.421847,
+        "min": 208.699201,
+        "max": 218.146817
+      },
+      "SQL_SENT": {
+        "n": 5,
+        "values": [
+          621,
+          618,
+          618,
+          618,
+          618
+        ],
+        "median": 618,
+        "min": 618,
+        "max": 621
+      },
+      "wire_exchanges": {
+        "n": 5,
+        "values": [
+          479,
+          478,
+          478,
+          478,
+          478
+        ],
+        "median": 478,
+        "min": 478,
+        "max": 479
+      },
+      "HTTP_median_vsOff_percent": 5.977957629813013,
+      "wire_exchanges_vsOff_percent": 31.318681318681318
+    }
+  ],
+  "limitations": [
+    "Off HTTP range190.665808..282.479322ms; all five samples and outliers retained. Median comparisons are descriptive, not a statistical significance claim.",
+    "Removed variant has no imported foreground snapshot and is not production-equivalent under concurrent writes.",
+    "SQL SENT includes data/control/error/skipped. Wire counts are actual SQL send-to-Ready exchanges, not TCP packets.",
+    "Same frozen before/fixed runtimes as preceding experiment; Off uses before runtime with accepted Off config. Same common SQL/GIL/semantic instrumentation, no heavy/stage observer."
+  ],
+  "runtime_changes": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/final-results-v1.json",
+    "sha256": "984473efa369ee6033a53c2e113c2b64832bb9224ae453729593c9237d2421cb"
+  },
+  "references": [
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/plan.json",
+      "sha256": "e5f8a91cc99dfe7a644406caf401a0324efaa0a9290e99c3c8b3b6665dc74b46"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/source-v1/manifest.json",
+      "sha256": "e7fc9244606672f73ba9e04c62d0e3f4e23b53b45f9b78d09d01da5e06b838b3"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/correctness-v1/index.json",
+      "sha256": "24f78d37665db2d7d6f6c0a0ca4052cd78af78b74b324b5c68256d726561c983"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/correctness-v1/lifecycle.json",
+      "sha256": "ffe5b55dd856a04da0f86095b9e8143f1dc2ba0d01b1130e5d3917d609fa900c"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/correctness-statements-v1.json",
+      "sha256": "3d49bb601a10be1018d94f00ec189c1525788f55f854682227d4fff1cc8ae4de"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/primary-v1/index.json",
+      "sha256": "c5425ef75bd0eb22dd58f1d10ea20fb770f60f9a450210dc4369f89b73171ce3"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/primary-v1/lifecycle.json",
+      "sha256": "bd051271dbfc2b70ca150b6c4d6c4869262333e59717e4041a038e2d3732758b"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/primary-statements-v1.json",
+      "sha256": "a9fe3de5828f8d00f9952b381941cc9fd9c8a1a8eeb48a00053a289bc06065ba"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/export-v1/results.json",
+      "sha256": "145a3f0a8b3a2910632ecba6c19ea1845cea5a25d6477b694c4a4f43a0398745"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-off-20261202/export-v1/table.csv",
+      "sha256": "e2ec0c6f93e433c10399cb2acd8ad262e800ce75e5ac43c9cb81d0eda3464803"
+    }
+  ]
+}

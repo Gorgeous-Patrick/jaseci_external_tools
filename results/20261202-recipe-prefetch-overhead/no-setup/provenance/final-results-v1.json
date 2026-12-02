@@ -1,0 +1,120 @@
+{
+  "passed": true,
+  "scope": "RecipePantry,19businessHTTP,2fresh correctness +2excluded warmups +10fresh measured (5 per variant), no full timeliness observer.",
+  "authority": "User requested removal of four background commands to understand performance. BEGIN retained; no production code edited.",
+  "changes": {
+    "removed": [
+      "SET LOCAL lock_timeout",
+      "SET TRANSACTION READ ONLY",
+      "SET TRANSACTION SNAPSHOT",
+      "SELECT pg_backend_pid()"
+    ],
+    "retained": [
+      "BEGIN ISOLATION LEVEL SERIALIZABLE",
+      "foreground snapshot export",
+      "original query/payload algorithm",
+      "thread pool prestart",
+      "connection pool",
+      "ROLLBACK+DISCARD ALL cleanup",
+      "epoch/cancel guards",
+      "owner-only complete-result publication"
+    ],
+    "common_driver_change": "Both variants record true backend PID from startup BackendKeyData; only removed variant uses it instead of PID SELECT."
+  },
+  "HTTP_median_ms": {
+    "before": 219.530785,
+    "removed": 218.277724,
+    "change_percent": -0.5707905613328901
+  },
+  "first_PantryBoard_batch": {
+    "before": {
+      "values_ms": [
+        2.041168,
+        1.967565,
+        2.138209,
+        2.119676,
+        1.927939
+      ],
+      "median_ms": 2.041168,
+      "statement_count": 8
+    },
+    "fixed": {
+      "values_ms": [
+        1.86944,
+        1.843485,
+        1.825598,
+        1.931285,
+        1.840672
+      ],
+      "median_ms": 1.843485,
+      "statement_count": 4
+    }
+  },
+  "actual_effective_instrumentation_bindings": [
+    {
+      "variant": "before",
+      "effective_driver_instrumentation": {
+        "path": "jac/jaclang/data/impl/pgwire.impl.jac",
+        "base_sha256": "13ca16beb79c3f4fc6b18890dba827a80ee9d22763c4a45757748387ae867acb",
+        "effective_sha256": "74cd1c96ae54bd74820156a31e54ff68fc5a87d8482d32d551fd36fc69cc0c0c"
+      }
+    },
+    {
+      "variant": "fixed",
+      "effective_driver_instrumentation": {
+        "path": "jac/jaclang/data/impl/pgwire.impl.jac",
+        "base_sha256": "13ca16beb79c3f4fc6b18890dba827a80ee9d22763c4a45757748387ae867acb",
+        "effective_sha256": "74cd1c96ae54bd74820156a31e54ff68fc5a87d8482d32d551fd36fc69cc0c0c"
+      }
+    }
+  ],
+  "metadata_qualification": "Runtime manifest instrumentation descriptions are inherited parent descriptions; complete files maps and this explicit actual base/effective driver binding are authoritative for changed handshake code.",
+  "limitations": [
+    "Removed variant does not import foreground snapshot; passing single-user fixture does not establish concurrent-write consistency.",
+    "Whole-workflow median improvement0.57% in n5 does not establish a meaningful latency benefit. All values and outliers retained.",
+    "Background path count/job scheduling and cancellation can change; aggregate SQL difference is not solely four multiplied by a fixed job count.",
+    "First batch send-to-Ready includes DB execution/client decoding, not isolated setup-statement timing."
+  ],
+  "references": [
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/plan.json",
+      "sha256": "b8dbaa5046461051b71f6bf334c027eeda7e4a6f76e9c97f7eed11c721f96eac"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/source-v1/manifest.json",
+      "sha256": "e4e02e8b2ab025640afe8adf485df1484cc3bdf788c48302ec6b315c0ccad59a"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/correctness-v1/index.json",
+      "sha256": "a02952bbe686197b2f50355b2b727cda1bb172828a64cbb3c75ebce6422caf5c"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/correctness-v1/lifecycle.json",
+      "sha256": "50168d1f0875dc3bfa49777aa3d99ce9d4c9afcaad3d262fc1406a7652f35dca"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/correctness-statements-v1.json",
+      "sha256": "964f1be41eb744ce22ac917227aeea41fa6268a0744c32a366d908bec46fb592"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/index.json",
+      "sha256": "2dc1299c5faa5aa0d81a404d8f708bf7b3e597c493eb35ca3bf9ed8eaa4b2833"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/lifecycle.json",
+      "sha256": "2f7d73fdcc0a6d7faa572b52a23569f442208094dd5b9724451010819524a3af"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-statements-v1.json",
+      "sha256": "73a285a80fcbbc7d67b2610a0a57b700699bc9236a09353bf274524be7084c66"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/export-v1/results.json",
+      "sha256": "9ab9a0ee345ba07b221f8ccf65d75674cdb89e4f51904cdbea2b2c8e873df656"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/export-v1/table.csv",
+      "sha256": "dd5265e2192f44c26b46a46293afcb9e9e1bf6d90aaee6861826ee481740a8d7"
+    }
+  ]
+}

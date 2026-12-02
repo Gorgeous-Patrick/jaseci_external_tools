@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "files": [
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/analysis-v1/summary.json",
+      "sha256": "8057d5e85ed5b6e2641de60addf664e4f0f1c18aee9d8872dc1de99506202777"
+    },
+    {
+      "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/analysis-v1/jobs.json",
+      "sha256": "ca67b5f1c938b1767467410a5e9786a3b612df3b5487eb814828683ae0c7480a"
+    },
+    {
+      "path": "/home/baichuan/jaseci/reproduction/ttg-recipe-stage-cost-20261202/analyze.py",
+      "sha256": "03d4e8c21719cdaa8f086a32f675e206c262a2c791137ad3e16006151040aedd"
+    }
+  ],
+  "scope": "9 fresh diagnostics, three repetitions per instrumentation regime; original runtime unchanged; no primary benchmark pooling",
+  "checks": [
+    "All six instrumented first PantryBoard jobs reuse a connection, open zero sockets, execute two batches of 8 and 3 statements, and start cache publication after the foreground Meal SQL starts.",
+    "First three visits execute five path/payload SQL calls through Meal in each instrumented first PantryBoard request."
+  ],
+  "publication_qualification": "Summary publication time is the FIRST path cache put completion for the job, not specifically Meal key. Meal publication is no earlier; approximately 0.6ms lateness in stages is a lower bound relative to Meal SQL start, not exact Access lookup.",
+  "exchange_qualification": "Send-to-Ready includes SQL execution, transport, client decoding and observer callbacks; it is not pure network RTT.",
+  "validation_note": "First supplementary assertion mistakenly counted all path/payload SQL in PantryBoard, including later Purchase/Consumption visits. Corrected check restricts to first Ingredient/Recipe/Meal sequence; no data/analyzer/runtime changes."
+}

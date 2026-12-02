@@ -1,0 +1,4205 @@
+{
+  "passed": true,
+  "index": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/index.json",
+    "sha256": "5f0689cbda0655925862582d660b38c657f8211f3cebbb422a7ccb29f5494b36"
+  },
+  "lifecycle": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/lifecycle.json",
+    "sha256": "5e0e45f513296f049e2e44d4ab90e5623b563c9cafd1352ca30de8ca66ff1d46"
+  },
+  "plan": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/plan.json",
+    "sha256": "9d537f0a0a8769094feb036230dbdbf5d59b927fb19141eb167dacb892d3416d"
+  },
+  "source": {
+    "path": "/home/baichuan/jaseci/reproduction/ttg-recipe-stage-cost-20261202/analyze.py",
+    "sha256": "03d4e8c21719cdaa8f086a32f675e206c262a2c791137ad3e16006151040aedd"
+  },
+  "trials": [
+    {
+      "trial": "recipe_pantry-smoke-control-0",
+      "regime": "control",
+      "repeat": 0,
+      "HTTP_ms": 217.881501,
+      "SQL_SENT": 826,
+      "wire_exchanges": 482,
+      "first_PantryBoard_job": null,
+      "all_business_jobs": 0,
+      "connection_reuses": 0,
+      "connection_checkouts": 0,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": null,
+        "store._connect": null,
+        "wire.prepare": null,
+        "wire.exchange": null
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-control-0/artifacts.json",
+          "sha256": "5f1aa54ec6abc8a0059083aa95fb56fe97f653da15bb6d6c3e1c9b0ea5455c38"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-control-0.json",
+          "sha256": "4146ae8148216d7d506302f5eafac1f3028150592307211aef219abcfb550895"
+        },
+        "stage_traces": []
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-stages-0",
+      "regime": "stages",
+      "repeat": 0,
+      "HTTP_ms": 226.754358,
+      "SQL_SENT": 821,
+      "wire_exchanges": 482,
+      "first_PantryBoard_job": {
+        "trial": "recipe_pantry-smoke-stages-0",
+        "regime": "stages",
+        "repeat": 0,
+        "pid": 1969987,
+        "job": "5e169a57-9049-4cc7-9ced-bff32269521c:0",
+        "request": "1:3",
+        "walker": "/walker/PantryBoard",
+        "start_ns": 4724370300834381,
+        "submit_to_worker_ms": 0.102831,
+        "worker_wall_ms": 3.718779,
+        "worker_thread_cpu_ms": 1.567563,
+        "binding_ms": 0.09013,
+        "binding_thread_cpu_ms": 0.089955,
+        "connect_ms": 0.040329,
+        "pool_reused": [
+          true
+        ],
+        "socket_connects": 0,
+        "socket_connect_ms": 0,
+        "startup_ms": 0,
+        "protocol_prepare_ms": [
+          0.283726,
+          0.071341
+        ],
+        "protocol_prepare_thread_cpu_ms": [
+          0.287304,
+          0.073207
+        ],
+        "exchange_ms": [
+          2.015343,
+          0.505683
+        ],
+        "statement_counts": [
+          8,
+          3
+        ],
+        "statement_rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ]
+        ],
+        "batch_statuses": [
+          [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        ],
+        "batch_collector_wall_ms": 0.314056,
+        "submit_to_publication_ms": 4.033291,
+        "worker_end_to_publication_ms": 0.211681,
+        "publication_count": 6,
+        "timeline": [
+          {
+            "stage": "submit",
+            "n": 0,
+            "start_ms": 0.0,
+            "end_ms": 0.014048,
+            "thread_cpu_ms": 0.013866
+          },
+          {
+            "stage": "worker",
+            "n": 0,
+            "start_ms": 0.102831,
+            "end_ms": 3.82161,
+            "thread_cpu_ms": 1.567563
+          },
+          {
+            "stage": "binding",
+            "n": 0,
+            "start_ms": 0.15107,
+            "end_ms": 0.2412,
+            "thread_cpu_ms": 0.089955
+          },
+          {
+            "stage": "connection",
+            "n": 0,
+            "start_ms": 0.286479,
+            "end_ms": 0.326808,
+            "thread_cpu_ms": 0.040317
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 0,
+            "start_ms": 0.333167,
+            "end_ms": 0.616893,
+            "thread_cpu_ms": 0.287304
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 1,
+            "start_ms": 2.963191,
+            "end_ms": 3.034532,
+            "thread_cpu_ms": 0.073207
+          },
+          {
+            "stage": "database_exchange",
+            "n": 0,
+            "start_ms": 0.674276,
+            "end_ms": 2.689619,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "database_exchange",
+            "n": 1,
+            "start_ms": 3.068836,
+            "end_ms": 3.574519,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "payload_load",
+            "n": 0,
+            "start_ms": 2.935194,
+            "end_ms": 3.759428,
+            "thread_cpu_ms": 0.455533
+          },
+          {
+            "stage": "publication",
+            "n": 0,
+            "start_ms": 4.025923,
+            "end_ms": 4.033291,
+            "thread_cpu_ms": 0.006952
+          },
+          {
+            "stage": "publication",
+            "n": 1,
+            "start_ms": 4.039937,
+            "end_ms": 4.043936,
+            "thread_cpu_ms": 0.003926
+          },
+          {
+            "stage": "publication",
+            "n": 2,
+            "start_ms": 4.047927,
+            "end_ms": 4.051228,
+            "thread_cpu_ms": 0.003315
+          },
+          {
+            "stage": "publication",
+            "n": 3,
+            "start_ms": 4.054025,
+            "end_ms": 4.056276,
+            "thread_cpu_ms": 0.00228
+          },
+          {
+            "stage": "publication",
+            "n": 4,
+            "start_ms": 4.058773,
+            "end_ms": 4.061485,
+            "thread_cpu_ms": 0.002781
+          },
+          {
+            "stage": "publication",
+            "n": 5,
+            "start_ms": 4.063896,
+            "end_ms": 4.06618,
+            "thread_cpu_ms": 0.002315
+          }
+        ],
+        "first_ready_to_payload_start_ms": 0.245575,
+        "last_ready_to_publication_ms": 0.458772,
+        "foreground_queries": [
+          {
+            "kind": "path",
+            "target": "Ingredient",
+            "start_ms": 0.193487,
+            "end_ms": 0.872581
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 0.958756,
+            "end_ms": 1.284924
+          },
+          {
+            "kind": "path",
+            "target": "Recipe",
+            "start_ms": 2.057345,
+            "end_ms": 2.613894
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 2.668033,
+            "end_ms": 2.961474
+          },
+          {
+            "kind": "path",
+            "target": "Meal",
+            "start_ms": 3.427205,
+            "end_ms": 3.964551
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 4.388769,
+            "end_ms": 4.971803
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 5.077634,
+            "end_ms": 5.66309
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 5.97196,
+            "end_ms": 6.573984
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 6.677328,
+            "end_ms": 7.28345
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 7.448827,
+            "end_ms": 8.031769
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 8.133269,
+            "end_ms": 8.735251
+          },
+          {
+            "kind": "other",
+            "target": null,
+            "start_ms": 9.150426,
+            "end_ms": 9.268316
+          }
+        ],
+        "foreground_Meal_SQL_start_ms": 3.427205,
+        "publication_after_Meal_SQL_ms": 0.6060860000000003
+      },
+      "all_business_jobs": 50,
+      "connection_reuses": 50,
+      "connection_checkouts": 50,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": {
+          "values": [
+            0.09013,
+            0.029423,
+            0.029369,
+            0.047486,
+            0.065776,
+            0.029994,
+            0.02942,
+            0.046111,
+            0.055936,
+            0.057065,
+            0.033294,
+            0.04944,
+            0.065637,
+            0.029894,
+            0.030691,
+            0.04729,
+            0.030139,
+            0.048261,
+            0.029892,
+            0.064043,
+            0.029224,
+            0.030793,
+            0.054366,
+            0.034747,
+            0.02941,
+            0.024596,
+            0.031333,
+            0.049881,
+            0.031457,
+            0.048373,
+            0.029567,
+            0.052242,
+            0.032613,
+            0.05175,
+            0.031415,
+            0.030445,
+            0.051811,
+            0.035209,
+            0.033481,
+            0.034351,
+            0.049802,
+            0.029995,
+            0.0328,
+            0.079251,
+            0.036358,
+            0.066899,
+            0.030551,
+            0.030098,
+            0.054204,
+            0.038965
+          ],
+          "median": 0.034548999999999996,
+          "min": 0.024596,
+          "max": 0.09013
+        },
+        "store._connect": {
+          "values": [
+            0.040329,
+            0.025654,
+            0.019909,
+            0.020936,
+            0.023376,
+            0.020789,
+            0.019579,
+            0.019681,
+            0.025871,
+            0.028056,
+            0.023752,
+            0.02083,
+            0.02349,
+            0.021234,
+            0.02057,
+            0.020151,
+            0.022622,
+            0.020523,
+            0.020644,
+            0.023708,
+            0.020561,
+            0.019926,
+            0.026052,
+            0.027264,
+            0.020231,
+            0.022864,
+            0.023955,
+            0.020435,
+            0.02295,
+            0.025665,
+            0.023239,
+            0.021783,
+            0.024392,
+            0.021444,
+            0.021642,
+            0.023337,
+            0.021182,
+            0.02411,
+            0.022887,
+            0.023911,
+            0.02082,
+            0.02051,
+            0.022816,
+            0.027903,
+            0.024316,
+            0.023266,
+            0.021393,
+            0.021359,
+            0.021766,
+            0.022398
+          ],
+          "median": 0.022510000000000002,
+          "min": 0.019579,
+          "max": 0.040329
+        },
+        "wire.prepare": {
+          "values": [
+            0.283726,
+            0.071341,
+            0.118383,
+            0.023699,
+            0.118845,
+            0.021104,
+            0.218061,
+            0.020706,
+            0.264953,
+            0.063946,
+            0.116265,
+            0.020651,
+            0.1199,
+            0.020432,
+            0.212631,
+            0.020824,
+            0.046507,
+            0.068418,
+            0.116027,
+            0.06813,
+            0.040457,
+            0.063819,
+            0.118572,
+            0.06432,
+            0.260749,
+            0.064096,
+            0.115733,
+            0.021053,
+            0.122063,
+            0.020668,
+            0.212526,
+            0.021339,
+            0.039687,
+            0.063563,
+            0.105453,
+            0.067068,
+            0.136305,
+            0.021114,
+            0.259321,
+            0.064378,
+            0.115764,
+            0.020568,
+            0.118555,
+            0.020721,
+            0.217923,
+            0.020052,
+            0.123745,
+            0.063718,
+            0.133929,
+            0.062212,
+            0.137051,
+            0.06335,
+            0.041122,
+            0.065222,
+            0.10555,
+            0.064168,
+            0.040388,
+            0.064085,
+            0.106234,
+            0.06489,
+            0.040565,
+            0.06846,
+            0.112536,
+            0.065219,
+            0.043459,
+            0.067827,
+            0.111658,
+            0.068125,
+            0.133636,
+            0.021596,
+            0.041082,
+            0.066945,
+            0.11337,
+            0.067948,
+            0.132498,
+            0.071618,
+            0.14209,
+            0.071062,
+            0.042413,
+            0.063968,
+            0.105368,
+            0.065563,
+            0.132396,
+            0.020435,
+            0.124556,
+            0.021586,
+            0.298521,
+            0.021051,
+            0.042178,
+            0.065162,
+            0.262307,
+            0.066351,
+            0.116858,
+            0.020627,
+            0.117911,
+            0.021091,
+            0.224714,
+            0.064954,
+            0.214593,
+            0.065047
+          ],
+          "median": 0.0670065,
+          "min": 0.020052,
+          "max": 0.298521
+        },
+        "wire.exchange": {
+          "values": [
+            2.015343,
+            0.505683,
+            0.723018,
+            0.156429,
+            0.688133,
+            0.120031,
+            1.228608,
+            0.151124,
+            1.658209,
+            0.416849,
+            0.678588,
+            0.148415,
+            0.674924,
+            0.151015,
+            1.2128,
+            0.149861,
+            0.265355,
+            0.376375,
+            0.683731,
+            0.415735,
+            0.281875,
+            0.348787,
+            0.650341,
+            0.468272,
+            1.685098,
+            0.457124,
+            0.691999,
+            0.148573,
+            0.680406,
+            0.164699,
+            1.201439,
+            0.113476,
+            0.272422,
+            0.359946,
+            0.682047,
+            0.437897,
+            0.72423,
+            0.149824,
+            1.677303,
+            0.499319,
+            0.742603,
+            0.149768,
+            0.678739,
+            0.118446,
+            1.156675,
+            0.147314,
+            0.842027,
+            0.373814,
+            0.71968,
+            0.350724,
+            0.775319,
+            0.350369,
+            0.243419,
+            0.350108,
+            0.697121,
+            0.429879,
+            0.272723,
+            0.356867,
+            0.657715,
+            0.432644,
+            0.270925,
+            0.377689,
+            0.672194,
+            0.436852,
+            0.285567,
+            0.375149,
+            0.687876,
+            0.463284,
+            0.768516,
+            0.157061,
+            0.271224,
+            0.421875,
+            0.737225,
+            0.512827,
+            0.883596,
+            0.400413,
+            0.816159,
+            0.356279,
+            0.27423,
+            0.39409,
+            0.654853,
+            0.436493,
+            0.68088,
+            0.111454,
+            0.775398,
+            0.160719,
+            1.615018,
+            0.148494,
+            0.281346,
+            0.365903,
+            1.715171,
+            0.491378,
+            0.695075,
+            0.146795,
+            0.691561,
+            0.113005,
+            1.23317,
+            0.370029,
+            1.190766,
+            0.31626
+          ],
+          "median": 0.4345685,
+          "min": 0.111454,
+          "max": 2.015343
+        }
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-0/artifacts.json",
+          "sha256": "598b3dfdcb53b99afb88093127ea199791f0371e348c0d5029682cc331d6c8be"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-stages-0.json",
+          "sha256": "48688a96e5eaf6a55f4a9e1f4d440f66a499b7cb1395aaeeb87aa594a4b82982"
+        },
+        "stage_traces": [
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-0/stage-cost-1969987.jsonl",
+            "sha256": "fd3b502fbc1adcd0a9158d654de1640696df2d146c4088618cbb9b26e261cb17"
+          },
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-0/stage-cost-1970097.jsonl",
+            "sha256": "921db973ba090e57d372156d6b44e263ae7d6b5292530b9bc5d74117fe2d3296"
+          }
+        ]
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-heavy-0",
+      "regime": "heavy",
+      "repeat": 0,
+      "HTTP_ms": 326.417088,
+      "SQL_SENT": 766,
+      "wire_exchanges": 471,
+      "first_PantryBoard_job": {
+        "trial": "recipe_pantry-smoke-heavy-0",
+        "regime": "heavy",
+        "repeat": 0,
+        "pid": 1970426,
+        "job": "bf849c3a-e47d-409a-a25e-785ca7ee55f1:0",
+        "request": "1:3",
+        "walker": "/walker/PantryBoard",
+        "start_ns": 4724379203062131,
+        "submit_to_worker_ms": 0.265128,
+        "worker_wall_ms": 7.856407,
+        "worker_thread_cpu_ms": 5.661568,
+        "binding_ms": 0.31154,
+        "binding_thread_cpu_ms": 0.311833,
+        "connect_ms": 0.066152,
+        "pool_reused": [
+          true
+        ],
+        "socket_connects": 0,
+        "socket_connect_ms": 0,
+        "startup_ms": 0,
+        "protocol_prepare_ms": [
+          1.137828,
+          0.254663
+        ],
+        "protocol_prepare_thread_cpu_ms": [
+          1.142623,
+          0.257738
+        ],
+        "exchange_ms": [
+          2.541988,
+          0.915845
+        ],
+        "statement_counts": [
+          8,
+          3
+        ],
+        "statement_rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ]
+        ],
+        "batch_statuses": [
+          [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        ],
+        "batch_collector_wall_ms": 1.221382,
+        "submit_to_publication_ms": 8.551252,
+        "worker_end_to_publication_ms": 0.429717,
+        "publication_count": 6,
+        "timeline": [
+          {
+            "stage": "submit",
+            "n": 0,
+            "start_ms": 0.0,
+            "end_ms": 0.021952,
+            "thread_cpu_ms": 0.021719
+          },
+          {
+            "stage": "worker",
+            "n": 0,
+            "start_ms": 0.265128,
+            "end_ms": 8.121535,
+            "thread_cpu_ms": 5.661568
+          },
+          {
+            "stage": "binding",
+            "n": 0,
+            "start_ms": 0.444728,
+            "end_ms": 0.756268,
+            "thread_cpu_ms": 0.311833
+          },
+          {
+            "stage": "connection",
+            "n": 0,
+            "start_ms": 0.853901,
+            "end_ms": 0.920053,
+            "thread_cpu_ms": 0.066169
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 0,
+            "start_ms": 0.935904,
+            "end_ms": 2.073732,
+            "thread_cpu_ms": 1.142623
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 1,
+            "start_ms": 5.745031,
+            "end_ms": 5.999694,
+            "thread_cpu_ms": 0.257738
+          },
+          {
+            "stage": "database_exchange",
+            "n": 0,
+            "start_ms": 2.278167,
+            "end_ms": 4.820155,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "database_exchange",
+            "n": 1,
+            "start_ms": 6.110214,
+            "end_ms": 7.026059,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "payload_load",
+            "n": 0,
+            "start_ms": 5.675487,
+            "end_ms": 7.510735,
+            "thread_cpu_ms": 1.393283
+          },
+          {
+            "stage": "publication",
+            "n": 0,
+            "start_ms": 8.483363,
+            "end_ms": 8.551252,
+            "thread_cpu_ms": 0.06757
+          },
+          {
+            "stage": "publication",
+            "n": 1,
+            "start_ms": 8.560275,
+            "end_ms": 8.605408,
+            "thread_cpu_ms": 0.045191
+          },
+          {
+            "stage": "publication",
+            "n": 2,
+            "start_ms": 8.611686,
+            "end_ms": 8.658999,
+            "thread_cpu_ms": 0.047426
+          },
+          {
+            "stage": "publication",
+            "n": 3,
+            "start_ms": 8.664541,
+            "end_ms": 8.701124,
+            "thread_cpu_ms": 0.036656
+          },
+          {
+            "stage": "publication",
+            "n": 4,
+            "start_ms": 8.706479,
+            "end_ms": 8.752894,
+            "thread_cpu_ms": 0.046535
+          },
+          {
+            "stage": "publication",
+            "n": 5,
+            "start_ms": 8.758124,
+            "end_ms": 8.795276,
+            "thread_cpu_ms": 0.037303
+          }
+        ],
+        "first_ready_to_payload_start_ms": 0.855332,
+        "last_ready_to_publication_ms": 1.525193,
+        "foreground_queries": [
+          {
+            "kind": "path",
+            "target": "Ingredient",
+            "start_ms": 0.829533,
+            "end_ms": 1.641524
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 1.899204,
+            "end_ms": 2.353411
+          },
+          {
+            "kind": "path",
+            "target": "Recipe",
+            "start_ms": 3.838893,
+            "end_ms": 4.531434
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 4.731933,
+            "end_ms": 5.150697
+          },
+          {
+            "kind": "path",
+            "target": "Meal",
+            "start_ms": 5.966964,
+            "end_ms": 6.634075
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 7.236284,
+            "end_ms": 7.964012
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 9.087857,
+            "end_ms": 9.8101
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 10.720257,
+            "end_ms": 11.457485
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 11.842314,
+            "end_ms": 12.673298
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 13.231368,
+            "end_ms": 13.923006
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 14.284481,
+            "end_ms": 15.030066
+          },
+          {
+            "kind": "other",
+            "target": null,
+            "start_ms": 15.657877,
+            "end_ms": 15.827687
+          }
+        ],
+        "foreground_Meal_SQL_start_ms": 5.966964,
+        "publication_after_Meal_SQL_ms": 2.584288
+      },
+      "all_business_jobs": 44,
+      "connection_reuses": 44,
+      "connection_checkouts": 44,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": {
+          "values": [
+            0.31154,
+            0.120353,
+            0.205817,
+            0.305583,
+            0.113819,
+            0.19923,
+            0.093105,
+            0.144084,
+            0.079991,
+            0.147341,
+            0.287328,
+            0.118797,
+            0.200445,
+            0.070669,
+            0.143366,
+            0.121429,
+            0.286936,
+            0.119774,
+            0.200069,
+            0.129037,
+            0.120966,
+            0.106248,
+            0.073077,
+            0.144786,
+            0.07199,
+            0.150842,
+            0.072622,
+            0.147684,
+            0.073548,
+            0.145735,
+            0.123733,
+            0.076094,
+            0.15695,
+            0.1462,
+            0.119619,
+            0.074187,
+            0.14551,
+            0.11843,
+            0.127529,
+            0.315533,
+            0.073547,
+            0.299752,
+            0.126898,
+            0.205247
+          ],
+          "median": 0.128283,
+          "min": 0.070669,
+          "max": 0.315533
+        },
+        "store._connect": {
+          "values": [
+            0.066152,
+            0.043269,
+            0.040315,
+            0.047381,
+            0.045863,
+            0.046368,
+            0.048119,
+            0.04029,
+            0.046198,
+            0.041422,
+            0.046944,
+            0.042217,
+            0.039787,
+            0.047437,
+            0.046811,
+            0.040596,
+            0.045867,
+            0.041095,
+            0.040051,
+            0.047029,
+            0.040784,
+            0.042291,
+            0.047204,
+            0.041902,
+            0.047626,
+            0.041672,
+            0.049297,
+            0.039904,
+            0.048056,
+            0.040863,
+            0.044105,
+            0.052333,
+            0.041972,
+            0.047816,
+            0.040594,
+            0.048718,
+            0.041104,
+            0.040234,
+            0.04841,
+            0.048472,
+            0.046865,
+            0.048876,
+            0.04227,
+            0.041134
+          ],
+          "median": 0.044983999999999996,
+          "min": 0.039787,
+          "max": 0.066152
+        },
+        "wire.prepare": {
+          "values": [
+            1.137828,
+            0.254663,
+            0.482424,
+            0.055447,
+            0.89703,
+            0.056286,
+            1.114153,
+            0.245427,
+            0.466302,
+            0.054545,
+            0.878287,
+            0.055297,
+            0.15076,
+            0.233,
+            0.423943,
+            0.055399,
+            0.1423,
+            0.237236,
+            0.427553,
+            0.057694,
+            1.11176,
+            0.24161,
+            0.468376,
+            0.055179,
+            0.88343,
+            0.055494,
+            0.149114,
+            0.232612,
+            0.426575,
+            0.245811,
+            0.520838,
+            0.060591,
+            1.120158,
+            0.240722,
+            0.470987,
+            0.056016,
+            0.878516,
+            0.055354,
+            0.497368,
+            0.23799,
+            0.522328,
+            0.234511,
+            0.512832,
+            0.231553,
+            0.145431,
+            0.235789,
+            0.437201,
+            0.093609,
+            0.146219,
+            0.241869,
+            0.442888,
+            0.054373,
+            0.155139,
+            0.242912,
+            0.43282,
+            0.055036,
+            0.143898,
+            0.236823,
+            0.425966,
+            0.297519,
+            0.528477,
+            0.055133,
+            0.212366,
+            0.237751,
+            0.43173,
+            0.094607,
+            0.508104,
+            0.233649,
+            0.523787,
+            0.24232,
+            0.145771,
+            0.243537,
+            0.436519,
+            0.24376,
+            0.529621,
+            0.05495,
+            0.503955,
+            0.054878,
+            1.124602,
+            0.058831,
+            0.142546,
+            0.241594,
+            1.116409,
+            0.241278,
+            0.468417,
+            0.055947,
+            0.888193,
+            0.237854
+          ],
+          "median": 0.24160199999999998,
+          "min": 0.054373,
+          "max": 1.137828
+        },
+        "wire.exchange": {
+          "values": [
+            2.541988,
+            0.915845,
+            1.361582,
+            0.321128,
+            1.750999,
+            0.411832,
+            2.179762,
+            0.750754,
+            1.364834,
+            0.329506,
+            1.746242,
+            0.386132,
+            0.626747,
+            0.594037,
+            1.12808,
+            0.315824,
+            0.543324,
+            0.587455,
+            1.098057,
+            0.263137,
+            2.22759,
+            0.861634,
+            1.148882,
+            0.266831,
+            1.742444,
+            0.294139,
+            0.67504,
+            0.599587,
+            1.174548,
+            0.792432,
+            1.183608,
+            0.322722,
+            2.271736,
+            0.825349,
+            1.164823,
+            0.322666,
+            1.723629,
+            0.334787,
+            1.231664,
+            0.620182,
+            1.13293,
+            0.628428,
+            1.195393,
+            0.591203,
+            0.653555,
+            0.605102,
+            1.140269,
+            0.420395,
+            0.661773,
+            0.588581,
+            1.097535,
+            0.275254,
+            0.627689,
+            0.562883,
+            1.10288,
+            0.286938,
+            0.569417,
+            0.590779,
+            1.212613,
+            0.759475,
+            1.113095,
+            0.245006,
+            0.686876,
+            0.571428,
+            1.121646,
+            0.42006,
+            1.142832,
+            0.604012,
+            1.110587,
+            0.556511,
+            0.603767,
+            0.596308,
+            1.193928,
+            0.772725,
+            1.163375,
+            0.294013,
+            1.141249,
+            0.284634,
+            2.162179,
+            0.404207,
+            0.524103,
+            0.576148,
+            2.253748,
+            0.848733,
+            1.164854,
+            0.301691,
+            1.769227,
+            0.669644
+          ],
+          "median": 0.672342,
+          "min": 0.245006,
+          "max": 2.541988
+        }
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-0/artifacts.json",
+          "sha256": "9b74e61e2b5817ac2c3295efc5538237c8a32ca0305a473e41ad9aa7f269c2c2"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-heavy-0.json",
+          "sha256": "3e872823976aae03925573942b98728b8789fdb6dbec6421bf21c975e439d0f1"
+        },
+        "stage_traces": [
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-0/stage-cost-1970426.jsonl",
+            "sha256": "37166c25307b3a812d7358178abcacc567adfc44969261d89c79719eac3a5cad"
+          },
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-0/stage-cost-1970576.jsonl",
+            "sha256": "3e1647b9a86aa5e799a9d7fc937689d470a9d21e169fed83f7d570b88b1eb30e"
+          }
+        ]
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-stages-1",
+      "regime": "stages",
+      "repeat": 1,
+      "HTTP_ms": 218.881,
+      "SQL_SENT": 821,
+      "wire_exchanges": 483,
+      "first_PantryBoard_job": {
+        "trial": "recipe_pantry-smoke-stages-1",
+        "regime": "stages",
+        "repeat": 1,
+        "pid": 1970939,
+        "job": "627a71ce-4d3f-4324-895e-2036cbfc08e1:0",
+        "request": "1:3",
+        "walker": "/walker/PantryBoard",
+        "start_ns": 4724388519010465,
+        "submit_to_worker_ms": 0.077229,
+        "worker_wall_ms": 3.783061,
+        "worker_thread_cpu_ms": 1.57764,
+        "binding_ms": 0.085515,
+        "binding_thread_cpu_ms": 0.085673,
+        "connect_ms": 0.042121,
+        "pool_reused": [
+          true
+        ],
+        "socket_connects": 0,
+        "socket_connect_ms": 0,
+        "startup_ms": 0,
+        "protocol_prepare_ms": [
+          0.282239,
+          0.077191
+        ],
+        "protocol_prepare_thread_cpu_ms": [
+          0.285927,
+          0.078989
+        ],
+        "exchange_ms": [
+          2.019588,
+          0.559524
+        ],
+        "statement_counts": [
+          8,
+          3
+        ],
+        "statement_rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ]
+        ],
+        "batch_statuses": [
+          [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        ],
+        "batch_collector_wall_ms": 0.313767,
+        "submit_to_publication_ms": 4.122231,
+        "worker_end_to_publication_ms": 0.261941,
+        "publication_count": 6,
+        "timeline": [
+          {
+            "stage": "submit",
+            "n": 0,
+            "start_ms": 0.0,
+            "end_ms": 0.015184,
+            "thread_cpu_ms": 0.014911
+          },
+          {
+            "stage": "worker",
+            "n": 0,
+            "start_ms": 0.077229,
+            "end_ms": 3.86029,
+            "thread_cpu_ms": 1.57764
+          },
+          {
+            "stage": "binding",
+            "n": 0,
+            "start_ms": 0.127156,
+            "end_ms": 0.212671,
+            "thread_cpu_ms": 0.085673
+          },
+          {
+            "stage": "connection",
+            "n": 0,
+            "start_ms": 0.259956,
+            "end_ms": 0.302077,
+            "thread_cpu_ms": 0.042195
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 0,
+            "start_ms": 0.308385,
+            "end_ms": 0.590624,
+            "thread_cpu_ms": 0.285927
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 1,
+            "start_ms": 2.940594,
+            "end_ms": 3.017785,
+            "thread_cpu_ms": 0.078989
+          },
+          {
+            "stage": "database_exchange",
+            "n": 0,
+            "start_ms": 0.647031,
+            "end_ms": 2.666619,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "database_exchange",
+            "n": 1,
+            "start_ms": 3.053076,
+            "end_ms": 3.6126,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "payload_load",
+            "n": 0,
+            "start_ms": 2.912315,
+            "end_ms": 3.797817,
+            "thread_cpu_ms": 0.464284
+          },
+          {
+            "stage": "publication",
+            "n": 0,
+            "start_ms": 4.114895,
+            "end_ms": 4.122231,
+            "thread_cpu_ms": 0.006981
+          },
+          {
+            "stage": "publication",
+            "n": 1,
+            "start_ms": 4.128659,
+            "end_ms": 4.132637,
+            "thread_cpu_ms": 0.003951
+          },
+          {
+            "stage": "publication",
+            "n": 2,
+            "start_ms": 4.136355,
+            "end_ms": 4.139972,
+            "thread_cpu_ms": 0.003617
+          },
+          {
+            "stage": "publication",
+            "n": 3,
+            "start_ms": 4.142657,
+            "end_ms": 4.144968,
+            "thread_cpu_ms": 0.002331
+          },
+          {
+            "stage": "publication",
+            "n": 4,
+            "start_ms": 4.147405,
+            "end_ms": 4.150092,
+            "thread_cpu_ms": 0.002694
+          },
+          {
+            "stage": "publication",
+            "n": 5,
+            "start_ms": 4.152153,
+            "end_ms": 4.154412,
+            "thread_cpu_ms": 0.00226
+          }
+        ],
+        "first_ready_to_payload_start_ms": 0.245696,
+        "last_ready_to_publication_ms": 0.509631,
+        "foreground_queries": [
+          {
+            "kind": "path",
+            "target": "Ingredient",
+            "start_ms": 0.189263,
+            "end_ms": 0.924261
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 1.020107,
+            "end_ms": 1.369775
+          },
+          {
+            "kind": "path",
+            "target": "Recipe",
+            "start_ms": 2.140179,
+            "end_ms": 2.712033
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 2.767095,
+            "end_ms": 3.063741
+          },
+          {
+            "kind": "path",
+            "target": "Meal",
+            "start_ms": 3.518116,
+            "end_ms": 4.055473
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 4.46501,
+            "end_ms": 5.098853
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 5.210213,
+            "end_ms": 5.819387
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 6.124751,
+            "end_ms": 6.74492
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 6.856864,
+            "end_ms": 7.484376
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 7.656314,
+            "end_ms": 8.272492
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 8.382884,
+            "end_ms": 8.999717
+          },
+          {
+            "kind": "other",
+            "target": null,
+            "start_ms": 9.460881,
+            "end_ms": 9.596147
+          }
+        ],
+        "foreground_Meal_SQL_start_ms": 3.518116,
+        "publication_after_Meal_SQL_ms": 0.6041150000000002
+      },
+      "all_business_jobs": 50,
+      "connection_reuses": 50,
+      "connection_checkouts": 50,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": {
+          "values": [
+            0.085515,
+            0.029901,
+            0.029718,
+            0.049014,
+            0.063694,
+            0.029427,
+            0.029751,
+            0.049242,
+            0.052296,
+            0.055526,
+            0.035279,
+            0.05166,
+            0.065082,
+            0.029641,
+            0.030034,
+            0.048309,
+            0.031743,
+            0.049801,
+            0.029822,
+            0.067356,
+            0.030518,
+            0.030168,
+            0.048966,
+            0.037408,
+            0.0299,
+            0.024434,
+            0.032096,
+            0.048738,
+            0.031331,
+            0.048923,
+            0.034197,
+            0.053503,
+            0.032806,
+            0.052467,
+            0.030238,
+            0.032375,
+            0.051728,
+            0.034562,
+            0.029671,
+            0.034879,
+            0.049142,
+            0.0311,
+            0.036223,
+            0.074863,
+            0.03547,
+            0.068647,
+            0.029615,
+            0.036746,
+            0.048684,
+            0.035313
+          ],
+          "median": 0.0353915,
+          "min": 0.024434,
+          "max": 0.085515
+        },
+        "store._connect": {
+          "values": [
+            0.042121,
+            0.026646,
+            0.020215,
+            0.021176,
+            0.024091,
+            0.020927,
+            0.019856,
+            0.020682,
+            0.023286,
+            0.021388,
+            0.024532,
+            0.021804,
+            0.027644,
+            0.02098,
+            0.02016,
+            0.020716,
+            0.02385,
+            0.020788,
+            0.020597,
+            0.024998,
+            0.021219,
+            0.020462,
+            0.021693,
+            0.025447,
+            0.020975,
+            0.022661,
+            0.023477,
+            0.020765,
+            0.023747,
+            0.021112,
+            0.02549,
+            0.021435,
+            0.024777,
+            0.021324,
+            0.020825,
+            0.025286,
+            0.021482,
+            0.023329,
+            0.022035,
+            0.024517,
+            0.020907,
+            0.021702,
+            0.024363,
+            0.028643,
+            0.024724,
+            0.024876,
+            0.021736,
+            0.021111,
+            0.021802,
+            0.022166
+          ],
+          "median": 0.021768999999999997,
+          "min": 0.019856,
+          "max": 0.042121
+        },
+        "wire.prepare": {
+          "values": [
+            0.282239,
+            0.077191,
+            0.117392,
+            0.023623,
+            0.119454,
+            0.02144,
+            0.220325,
+            0.020745,
+            0.265106,
+            0.064677,
+            0.115194,
+            0.020885,
+            0.123103,
+            0.021274,
+            0.21311,
+            0.02125,
+            0.045166,
+            0.065009,
+            0.10907,
+            0.022024,
+            0.042799,
+            0.0653,
+            0.112311,
+            0.06614,
+            0.257562,
+            0.066695,
+            0.11585,
+            0.021342,
+            0.116891,
+            0.021407,
+            0.211544,
+            0.021252,
+            0.045735,
+            0.064696,
+            0.106035,
+            0.068506,
+            0.125971,
+            0.021595,
+            0.264856,
+            0.066713,
+            0.121536,
+            0.026108,
+            0.119196,
+            0.021508,
+            0.213282,
+            0.021212,
+            0.12876,
+            0.065002,
+            0.130712,
+            0.064278,
+            0.132618,
+            0.06656,
+            0.042857,
+            0.066071,
+            0.111204,
+            0.070793,
+            0.041713,
+            0.064617,
+            0.109353,
+            0.065787,
+            0.044389,
+            0.066397,
+            0.107265,
+            0.0654,
+            0.043672,
+            0.06585,
+            0.106904,
+            0.065251,
+            0.128091,
+            0.020999,
+            0.043168,
+            0.066848,
+            0.107514,
+            0.066012,
+            0.124979,
+            0.066069,
+            0.127424,
+            0.062762,
+            0.043116,
+            0.064265,
+            0.111801,
+            0.070256,
+            0.133432,
+            0.020882,
+            0.133488,
+            0.021295,
+            0.273178,
+            0.022089,
+            0.042009,
+            0.068315,
+            0.265075,
+            0.065343,
+            0.116391,
+            0.025042,
+            0.115611,
+            0.020776,
+            0.207733,
+            0.067795,
+            0.210907,
+            0.063396
+          ],
+          "median": 0.0664785,
+          "min": 0.020745,
+          "max": 0.282239
+        },
+        "wire.exchange": {
+          "values": [
+            2.019588,
+            0.559524,
+            0.681608,
+            0.155679,
+            0.691186,
+            0.150428,
+            1.226316,
+            0.149916,
+            1.63926,
+            0.43144,
+            0.698327,
+            0.150812,
+            0.668473,
+            0.150661,
+            1.212277,
+            0.150596,
+            0.284853,
+            0.362555,
+            0.652641,
+            0.199341,
+            0.246067,
+            0.350851,
+            0.646724,
+            0.416894,
+            1.710724,
+            0.457518,
+            0.691759,
+            0.151146,
+            0.68539,
+            0.151338,
+            1.208263,
+            0.155924,
+            0.285565,
+            0.398114,
+            0.673999,
+            0.488465,
+            0.751596,
+            0.178097,
+            1.674497,
+            0.457681,
+            0.686664,
+            0.158221,
+            0.686766,
+            0.149871,
+            1.200597,
+            0.151192,
+            0.822773,
+            0.389539,
+            0.731123,
+            0.314008,
+            0.750614,
+            0.358233,
+            0.270723,
+            0.397388,
+            0.706345,
+            0.481247,
+            0.307725,
+            0.388709,
+            0.703446,
+            0.50861,
+            0.288662,
+            0.375385,
+            0.663821,
+            0.439921,
+            0.256387,
+            0.368316,
+            0.661117,
+            0.450039,
+            0.73533,
+            0.155021,
+            0.285572,
+            0.365793,
+            0.662083,
+            0.441666,
+            0.791495,
+            0.365363,
+            0.721974,
+            0.359316,
+            0.27691,
+            0.38953,
+            0.68602,
+            0.45108,
+            0.729621,
+            0.113688,
+            0.799363,
+            0.19232,
+            1.691085,
+            0.154819,
+            0.271294,
+            0.391675,
+            1.70147,
+            0.471091,
+            0.751616,
+            0.115352,
+            0.648726,
+            0.110843,
+            1.247788,
+            0.443524,
+            1.240378,
+            0.359219
+          ],
+          "median": 0.44259499999999996,
+          "min": 0.110843,
+          "max": 2.019588
+        }
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-1/artifacts.json",
+          "sha256": "1f637542fb6093d4181a58c6decaf87439ddf76c550dcda7812eccead2e0d53a"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-stages-1.json",
+          "sha256": "7b7dafcf9287c3552f1079a7273f93562dc047f88c6f115c860ac4a97cbf9ab6"
+        },
+        "stage_traces": [
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-1/stage-cost-1971086.jsonl",
+            "sha256": "18e4f159200961919c1cb3b8c1a8c86f029d04aefbbe35579c05fc90d48cae0e"
+          },
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-1/stage-cost-1970939.jsonl",
+            "sha256": "fb184016f1286dc26ff2a5ad99f965b4d95fcccc7a25c6a857479bcc1d39bb75"
+          }
+        ]
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-heavy-1",
+      "regime": "heavy",
+      "repeat": 1,
+      "HTTP_ms": 353.894014,
+      "SQL_SENT": 766,
+      "wire_exchanges": 471,
+      "first_PantryBoard_job": {
+        "trial": "recipe_pantry-smoke-heavy-1",
+        "regime": "heavy",
+        "repeat": 1,
+        "pid": 1971274,
+        "job": "2de686b5-b083-4071-8609-a6761d175cb2:0",
+        "request": "1:3",
+        "walker": "/walker/PantryBoard",
+        "start_ns": 4724397197114593,
+        "submit_to_worker_ms": 0.293748,
+        "worker_wall_ms": 8.117587,
+        "worker_thread_cpu_ms": 5.875227,
+        "binding_ms": 0.315817,
+        "binding_thread_cpu_ms": 0.316178,
+        "connect_ms": 0.065411,
+        "pool_reused": [
+          true
+        ],
+        "socket_connects": 0,
+        "socket_connect_ms": 0,
+        "startup_ms": 0,
+        "protocol_prepare_ms": [
+          1.141179,
+          0.2496
+        ],
+        "protocol_prepare_thread_cpu_ms": [
+          1.145609,
+          0.252605
+        ],
+        "exchange_ms": [
+          2.6266,
+          0.928229
+        ],
+        "statement_counts": [
+          8,
+          3
+        ],
+        "statement_rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ]
+        ],
+        "batch_statuses": [
+          [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        ],
+        "batch_collector_wall_ms": 1.271968,
+        "submit_to_publication_ms": 9.527355,
+        "worker_end_to_publication_ms": 1.11602,
+        "publication_count": 6,
+        "timeline": [
+          {
+            "stage": "submit",
+            "n": 0,
+            "start_ms": 0.0,
+            "end_ms": 0.023011,
+            "thread_cpu_ms": 0.022825
+          },
+          {
+            "stage": "worker",
+            "n": 0,
+            "start_ms": 0.293748,
+            "end_ms": 8.411335,
+            "thread_cpu_ms": 5.875227
+          },
+          {
+            "stage": "binding",
+            "n": 0,
+            "start_ms": 0.490792,
+            "end_ms": 0.806609,
+            "thread_cpu_ms": 0.316178
+          },
+          {
+            "stage": "connection",
+            "n": 0,
+            "start_ms": 0.906697,
+            "end_ms": 0.972108,
+            "thread_cpu_ms": 0.065456
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 0,
+            "start_ms": 0.987265,
+            "end_ms": 2.128444,
+            "thread_cpu_ms": 1.145609
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 1,
+            "start_ms": 5.946365,
+            "end_ms": 6.195965,
+            "thread_cpu_ms": 0.252605
+          },
+          {
+            "stage": "database_exchange",
+            "n": 0,
+            "start_ms": 2.348192,
+            "end_ms": 4.974792,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "database_exchange",
+            "n": 1,
+            "start_ms": 6.304637,
+            "end_ms": 7.232866,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "payload_load",
+            "n": 0,
+            "start_ms": 5.85884,
+            "end_ms": 7.709027,
+            "thread_cpu_ms": 1.410531
+          },
+          {
+            "stage": "publication",
+            "n": 0,
+            "start_ms": 9.46218,
+            "end_ms": 9.527355,
+            "thread_cpu_ms": 0.065053
+          },
+          {
+            "stage": "publication",
+            "n": 1,
+            "start_ms": 9.535415,
+            "end_ms": 9.576506,
+            "thread_cpu_ms": 0.041144
+          },
+          {
+            "stage": "publication",
+            "n": 2,
+            "start_ms": 9.582515,
+            "end_ms": 9.631234,
+            "thread_cpu_ms": 0.048868
+          },
+          {
+            "stage": "publication",
+            "n": 3,
+            "start_ms": 9.636574,
+            "end_ms": 9.674669,
+            "thread_cpu_ms": 0.03819
+          },
+          {
+            "stage": "publication",
+            "n": 4,
+            "start_ms": 9.680053,
+            "end_ms": 9.72712,
+            "thread_cpu_ms": 0.047198
+          },
+          {
+            "stage": "publication",
+            "n": 5,
+            "start_ms": 9.732377,
+            "end_ms": 9.767427,
+            "thread_cpu_ms": 0.035114
+          }
+        ],
+        "first_ready_to_payload_start_ms": 0.884048,
+        "last_ready_to_publication_ms": 2.294489,
+        "foreground_queries": [
+          {
+            "kind": "path",
+            "target": "Ingredient",
+            "start_ms": 0.699892,
+            "end_ms": 1.537705
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 1.801835,
+            "end_ms": 2.259263
+          },
+          {
+            "kind": "path",
+            "target": "Recipe",
+            "start_ms": 3.754649,
+            "end_ms": 4.461396
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 4.662256,
+            "end_ms": 5.051076
+          },
+          {
+            "kind": "path",
+            "target": "Meal",
+            "start_ms": 5.902455,
+            "end_ms": 6.532027
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 7.128712,
+            "end_ms": 7.870945
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 8.575207,
+            "end_ms": 9.29068
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 10.622303,
+            "end_ms": 11.329181
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 11.714801,
+            "end_ms": 12.454099
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 13.037067,
+            "end_ms": 13.772548
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 14.147908,
+            "end_ms": 14.875638
+          },
+          {
+            "kind": "other",
+            "target": null,
+            "start_ms": 15.501021,
+            "end_ms": 15.673335
+          }
+        ],
+        "foreground_Meal_SQL_start_ms": 5.902455,
+        "publication_after_Meal_SQL_ms": 3.6249000000000002
+      },
+      "all_business_jobs": 44,
+      "connection_reuses": 44,
+      "connection_checkouts": 44,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": {
+          "values": [
+            0.315817,
+            0.120483,
+            0.234301,
+            0.294504,
+            0.118876,
+            0.195693,
+            0.08832,
+            0.148496,
+            0.07407,
+            0.140195,
+            0.290977,
+            0.114574,
+            0.198928,
+            0.070117,
+            0.144833,
+            0.117013,
+            0.279278,
+            0.11483,
+            0.203129,
+            0.12512,
+            0.111911,
+            0.101427,
+            0.071339,
+            0.143144,
+            0.072895,
+            0.235845,
+            0.102799,
+            0.233639,
+            0.103107,
+            0.241185,
+            0.198154,
+            0.091169,
+            0.234837,
+            0.217882,
+            0.179444,
+            0.10194,
+            0.220638,
+            0.171431,
+            0.196586,
+            0.461696,
+            0.105831,
+            0.455657,
+            0.11554,
+            0.317106
+          ],
+          "median": 0.14666449999999998,
+          "min": 0.070117,
+          "max": 0.461696
+        },
+        "store._connect": {
+          "values": [
+            0.065411,
+            0.042862,
+            0.04222,
+            0.054299,
+            0.041215,
+            0.041994,
+            0.047198,
+            0.040588,
+            0.047777,
+            0.041018,
+            0.046342,
+            0.042285,
+            0.03991,
+            0.048032,
+            0.040027,
+            0.03886,
+            0.045672,
+            0.040999,
+            0.040537,
+            0.048026,
+            0.039476,
+            0.043497,
+            0.047772,
+            0.040207,
+            0.051042,
+            0.063641,
+            0.057676,
+            0.061788,
+            0.061395,
+            0.06388,
+            0.06191,
+            0.068232,
+            0.06289,
+            0.069229,
+            0.062153,
+            0.048664,
+            0.062338,
+            0.062754,
+            0.071288,
+            0.073768,
+            0.049858,
+            0.069545,
+            0.040784,
+            0.060968
+          ],
+          "median": 0.048029,
+          "min": 0.03886,
+          "max": 0.073768
+        },
+        "wire.prepare": {
+          "values": [
+            1.141179,
+            0.2496,
+            0.499308,
+            0.055875,
+            0.902977,
+            0.055369,
+            1.116373,
+            0.241628,
+            0.475206,
+            0.055501,
+            0.886763,
+            0.055885,
+            0.153227,
+            0.232964,
+            0.425948,
+            0.055597,
+            0.143443,
+            0.236374,
+            0.423356,
+            0.055363,
+            1.114597,
+            0.241927,
+            0.472743,
+            0.056348,
+            0.878219,
+            0.056422,
+            0.150267,
+            0.239066,
+            0.432554,
+            0.239613,
+            0.512484,
+            0.055213,
+            1.113067,
+            0.244878,
+            0.472748,
+            0.055328,
+            0.883178,
+            0.063005,
+            0.506366,
+            0.238901,
+            0.517263,
+            0.237109,
+            0.513665,
+            0.231312,
+            0.148774,
+            0.23519,
+            0.433739,
+            0.094646,
+            0.185603,
+            0.303681,
+            0.805869,
+            0.093951,
+            0.164997,
+            0.3857,
+            0.803129,
+            0.095109,
+            0.174492,
+            0.419293,
+            0.806614,
+            0.447482,
+            0.991446,
+            0.093824,
+            0.265431,
+            0.234702,
+            0.811731,
+            0.055391,
+            0.628223,
+            0.283373,
+            0.619825,
+            0.234215,
+            0.197471,
+            0.309661,
+            0.813396,
+            0.441801,
+            0.858452,
+            0.094327,
+            0.626265,
+            0.094011,
+            1.74872,
+            0.056407,
+            0.200958,
+            0.424778,
+            1.54502,
+            0.463552,
+            0.73303,
+            0.055052,
+            1.228553,
+            0.438198
+          ],
+          "median": 0.274402,
+          "min": 0.055052,
+          "max": 1.74872
+        },
+        "wire.exchange": {
+          "values": [
+            2.6266,
+            0.928229,
+            1.225644,
+            0.285522,
+            1.719094,
+            0.331951,
+            2.233069,
+            0.767437,
+            1.271556,
+            0.266789,
+            1.69068,
+            0.246128,
+            0.558313,
+            0.552978,
+            1.069639,
+            0.31564,
+            0.51982,
+            0.534723,
+            1.036642,
+            0.230672,
+            2.195867,
+            0.770734,
+            1.099094,
+            0.311076,
+            1.825562,
+            0.282549,
+            0.559808,
+            0.531212,
+            1.177718,
+            0.761628,
+            1.179061,
+            0.294291,
+            2.286264,
+            0.825663,
+            1.100786,
+            0.274773,
+            1.645065,
+            0.283301,
+            1.230335,
+            0.669711,
+            1.172956,
+            0.609536,
+            1.171961,
+            0.62835,
+            0.522197,
+            0.528931,
+            1.098566,
+            0.374971,
+            1.03366,
+            0.803169,
+            1.602598,
+            0.266804,
+            0.9539,
+            0.790389,
+            1.5863,
+            0.308749,
+            0.938313,
+            0.851603,
+            1.709558,
+            0.741381,
+            1.5222,
+            0.389958,
+            0.971548,
+            0.776047,
+            1.359193,
+            0.274812,
+            1.681654,
+            0.790799,
+            1.599232,
+            0.701648,
+            1.006635,
+            0.836875,
+            1.599409,
+            0.982167,
+            1.341171,
+            0.384121,
+            1.323678,
+            0.384897,
+            2.564036,
+            0.315365,
+            0.778483,
+            0.786404,
+            2.531241,
+            1.070842,
+            1.603865,
+            0.404903,
+            2.009374,
+            0.752239
+          ],
+          "median": 0.831269,
+          "min": 0.230672,
+          "max": 2.6266
+        }
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-1/artifacts.json",
+          "sha256": "e42e01f11f7822eff281cd69f1fad07071c6419eaf71a1a60bcbf876f312be63"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-heavy-1.json",
+          "sha256": "2eefa3a80e2b97ebbcc2a0d2d262cd9c0de6019d5261527edf4fb9d862f3dc97"
+        },
+        "stage_traces": [
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-1/stage-cost-1971274.jsonl",
+            "sha256": "3ea496eaae98a53885334ecc3924344d64736b96b18924642db6adb85b89fbf9"
+          },
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-1/stage-cost-1971419.jsonl",
+            "sha256": "6b5be7a9aa6bfed1d865ddfac4073bdbeb8b973652b8717be82536bb9a3865bb"
+          }
+        ]
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-control-1",
+      "regime": "control",
+      "repeat": 1,
+      "HTTP_ms": 221.842313,
+      "SQL_SENT": 824,
+      "wire_exchanges": 482,
+      "first_PantryBoard_job": null,
+      "all_business_jobs": 0,
+      "connection_reuses": 0,
+      "connection_checkouts": 0,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": null,
+        "store._connect": null,
+        "wire.prepare": null,
+        "wire.exchange": null
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-control-1/artifacts.json",
+          "sha256": "bd5b982a2f6a7b751eaa22464f31b882fa829fbd07a26b1da26ab18d5ce80e56"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-control-1.json",
+          "sha256": "0dac75e0195d2a5cd1e826aeb4efa16e48376b1f6e685828e2fb4a5e04652283"
+        },
+        "stage_traces": []
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-heavy-2",
+      "regime": "heavy",
+      "repeat": 2,
+      "HTTP_ms": 335.17224,
+      "SQL_SENT": 766,
+      "wire_exchanges": 471,
+      "first_PantryBoard_job": {
+        "trial": "recipe_pantry-smoke-heavy-2",
+        "regime": "heavy",
+        "repeat": 2,
+        "pid": 1971950,
+        "job": "2d36036a-bcf6-4867-87c6-eb7ddea5bd6b:0",
+        "request": "1:3",
+        "walker": "/walker/PantryBoard",
+        "start_ns": 4724415259793564,
+        "submit_to_worker_ms": 0.278123,
+        "worker_wall_ms": 9.341413,
+        "worker_thread_cpu_ms": 7.144495,
+        "binding_ms": 0.313075,
+        "binding_thread_cpu_ms": 0.313226,
+        "connect_ms": 0.065531,
+        "pool_reused": [
+          true
+        ],
+        "socket_connects": 0,
+        "socket_connect_ms": 0,
+        "startup_ms": 0,
+        "protocol_prepare_ms": [
+          1.636831,
+          0.322353
+        ],
+        "protocol_prepare_thread_cpu_ms": [
+          1.644805,
+          0.327462
+        ],
+        "exchange_ms": [
+          2.934657,
+          0.895178
+        ],
+        "statement_counts": [
+          8,
+          3
+        ],
+        "statement_rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ]
+        ],
+        "batch_statuses": [
+          [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        ],
+        "batch_collector_wall_ms": 1.583087,
+        "submit_to_publication_ms": 11.046915,
+        "worker_end_to_publication_ms": 1.427379,
+        "publication_count": 6,
+        "timeline": [
+          {
+            "stage": "submit",
+            "n": 0,
+            "start_ms": 0.0,
+            "end_ms": 0.02203,
+            "thread_cpu_ms": 0.021798
+          },
+          {
+            "stage": "worker",
+            "n": 0,
+            "start_ms": 0.278123,
+            "end_ms": 9.619536,
+            "thread_cpu_ms": 7.144495
+          },
+          {
+            "stage": "binding",
+            "n": 0,
+            "start_ms": 0.492686,
+            "end_ms": 0.805761,
+            "thread_cpu_ms": 0.313226
+          },
+          {
+            "stage": "connection",
+            "n": 0,
+            "start_ms": 0.902435,
+            "end_ms": 0.967966,
+            "thread_cpu_ms": 0.065523
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 0,
+            "start_ms": 0.983212,
+            "end_ms": 2.620043,
+            "thread_cpu_ms": 1.644805
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 1,
+            "start_ms": 6.761827,
+            "end_ms": 7.08418,
+            "thread_cpu_ms": 0.327462
+          },
+          {
+            "stage": "database_exchange",
+            "n": 0,
+            "start_ms": 2.851598,
+            "end_ms": 5.786255,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "database_exchange",
+            "n": 1,
+            "start_ms": 7.278995,
+            "end_ms": 8.174173,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "payload_load",
+            "n": 0,
+            "start_ms": 6.690932,
+            "end_ms": 8.884839,
+            "thread_cpu_ms": 1.786958
+          },
+          {
+            "stage": "publication",
+            "n": 0,
+            "start_ms": 10.980876,
+            "end_ms": 11.046915,
+            "thread_cpu_ms": 0.06579
+          },
+          {
+            "stage": "publication",
+            "n": 1,
+            "start_ms": 11.054894,
+            "end_ms": 11.096238,
+            "thread_cpu_ms": 0.041372
+          },
+          {
+            "stage": "publication",
+            "n": 2,
+            "start_ms": 11.10196,
+            "end_ms": 11.15066,
+            "thread_cpu_ms": 0.048852
+          },
+          {
+            "stage": "publication",
+            "n": 3,
+            "start_ms": 11.155898,
+            "end_ms": 11.196169,
+            "thread_cpu_ms": 0.040383
+          },
+          {
+            "stage": "publication",
+            "n": 4,
+            "start_ms": 11.201595,
+            "end_ms": 11.249051,
+            "thread_cpu_ms": 0.047487
+          },
+          {
+            "stage": "publication",
+            "n": 5,
+            "start_ms": 11.254233,
+            "end_ms": 11.290938,
+            "thread_cpu_ms": 0.036895
+          }
+        ],
+        "first_ready_to_payload_start_ms": 0.904677,
+        "last_ready_to_publication_ms": 2.872742,
+        "foreground_queries": [
+          {
+            "kind": "path",
+            "target": "Ingredient",
+            "start_ms": 0.881359,
+            "end_ms": 1.991339
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 2.254414,
+            "end_ms": 2.786758
+          },
+          {
+            "kind": "path",
+            "target": "Recipe",
+            "start_ms": 4.294785,
+            "end_ms": 5.196023
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 5.394551,
+            "end_ms": 5.898342
+          },
+          {
+            "kind": "path",
+            "target": "Meal",
+            "start_ms": 6.731278,
+            "end_ms": 7.551519
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 8.15212,
+            "end_ms": 9.158683
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 9.827283,
+            "end_ms": 10.81537
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 12.109907,
+            "end_ms": 13.107139
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 13.500578,
+            "end_ms": 14.506393
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 15.184381,
+            "end_ms": 16.169278
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 16.557679,
+            "end_ms": 17.3177
+          },
+          {
+            "kind": "other",
+            "target": null,
+            "start_ms": 17.943745,
+            "end_ms": 18.128602
+          }
+        ],
+        "foreground_Meal_SQL_start_ms": 6.731278,
+        "publication_after_Meal_SQL_ms": 4.315637000000001
+      },
+      "all_business_jobs": 44,
+      "connection_reuses": 44,
+      "connection_checkouts": 44,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": {
+          "values": [
+            0.313075,
+            0.118038,
+            0.209698,
+            0.293881,
+            0.11754,
+            0.199543,
+            0.088198,
+            0.143291,
+            0.081817,
+            0.140612,
+            0.290506,
+            0.336232,
+            0.214808,
+            0.069485,
+            0.137246,
+            0.123382,
+            0.299192,
+            0.122037,
+            0.201135,
+            0.123471,
+            0.143301,
+            0.104078,
+            0.074254,
+            0.153811,
+            0.072271,
+            0.146533,
+            0.073181,
+            0.147578,
+            0.081273,
+            0.142281,
+            0.115293,
+            0.070768,
+            0.150839,
+            0.129217,
+            0.13393,
+            0.072466,
+            0.147325,
+            0.114664,
+            0.141184,
+            0.319358,
+            0.070842,
+            0.299336,
+            0.125784,
+            0.218293
+          ],
+          "median": 0.138929,
+          "min": 0.069485,
+          "max": 0.336232
+        },
+        "store._connect": {
+          "values": [
+            0.065531,
+            0.049272,
+            0.041457,
+            0.048534,
+            0.041938,
+            0.040323,
+            0.047271,
+            0.04242,
+            0.046938,
+            0.041124,
+            0.046616,
+            0.043317,
+            0.040368,
+            0.046263,
+            0.040385,
+            0.040417,
+            0.046078,
+            0.045277,
+            0.041371,
+            0.047967,
+            0.042852,
+            0.042143,
+            0.050316,
+            0.042361,
+            0.048172,
+            0.040004,
+            0.063722,
+            0.041111,
+            0.055603,
+            0.040301,
+            0.041218,
+            0.074312,
+            0.041112,
+            0.052872,
+            0.041009,
+            0.058721,
+            0.040605,
+            0.040547,
+            0.049108,
+            0.04899,
+            0.046624,
+            0.051749,
+            0.041812,
+            0.041075
+          ],
+          "median": 0.0430845,
+          "min": 0.040004,
+          "max": 0.074312
+        },
+        "wire.prepare": {
+          "values": [
+            1.636831,
+            0.322353,
+            0.791532,
+            0.057315,
+            1.236971,
+            0.062776,
+            1.12459,
+            0.243873,
+            0.473016,
+            0.05514,
+            0.878514,
+            0.057831,
+            0.149453,
+            0.23118,
+            0.426557,
+            0.055035,
+            0.14308,
+            0.235381,
+            0.43069,
+            0.054727,
+            1.124609,
+            0.242322,
+            0.468227,
+            0.05639,
+            0.87981,
+            0.055822,
+            0.144949,
+            0.231803,
+            0.429413,
+            0.261757,
+            0.512588,
+            0.054801,
+            1.134643,
+            0.250417,
+            0.484312,
+            0.055903,
+            0.879657,
+            0.05623,
+            0.502883,
+            0.311733,
+            0.52188,
+            0.236325,
+            0.517036,
+            0.231566,
+            0.150438,
+            0.239934,
+            0.433776,
+            0.056098,
+            0.148869,
+            0.234275,
+            0.432786,
+            0.054013,
+            0.238511,
+            0.24011,
+            0.43097,
+            0.054262,
+            0.242322,
+            0.236518,
+            0.432731,
+            0.330791,
+            0.517959,
+            0.096337,
+            0.174173,
+            0.251484,
+            0.435528,
+            0.054269,
+            0.784551,
+            0.25561,
+            0.624893,
+            0.340734,
+            0.245519,
+            0.235724,
+            0.42728,
+            0.384187,
+            0.519522,
+            0.095397,
+            0.855481,
+            0.057291,
+            1.117391,
+            0.055848,
+            0.146187,
+            0.233532,
+            1.110498,
+            0.240815,
+            0.462246,
+            0.057216,
+            0.872747,
+            0.238427
+          ],
+          "median": 0.244696,
+          "min": 0.054013,
+          "max": 1.636831
+        },
+        "wire.exchange": {
+          "values": [
+            2.934657,
+            0.895178,
+            1.245377,
+            0.285386,
+            1.660683,
+            0.242022,
+            2.19551,
+            0.714802,
+            1.25234,
+            0.244898,
+            1.627398,
+            0.252379,
+            0.627511,
+            0.569402,
+            1.070037,
+            0.247527,
+            0.534855,
+            0.557904,
+            1.09144,
+            0.246243,
+            2.2265,
+            0.801833,
+            1.125006,
+            0.270832,
+            1.709155,
+            0.258104,
+            0.706178,
+            0.565986,
+            1.182712,
+            0.734023,
+            1.133659,
+            0.258338,
+            2.275557,
+            0.816029,
+            1.180346,
+            0.442961,
+            1.6378,
+            0.247404,
+            1.276919,
+            0.64753,
+            1.126955,
+            0.59545,
+            1.187135,
+            0.574628,
+            0.762909,
+            0.606034,
+            1.13153,
+            0.351043,
+            0.752135,
+            0.65047,
+            1.308753,
+            0.286569,
+            0.561829,
+            0.680488,
+            1.333159,
+            0.323138,
+            0.554226,
+            0.678586,
+            1.431117,
+            1.132386,
+            1.215032,
+            0.301754,
+            0.623411,
+            0.612574,
+            1.366214,
+            0.266142,
+            1.316296,
+            0.688488,
+            1.452521,
+            0.58703,
+            0.546789,
+            0.70597,
+            1.388247,
+            1.046544,
+            1.392131,
+            0.314838,
+            1.680782,
+            0.273461,
+            2.624099,
+            0.304616,
+            0.599362,
+            0.584146,
+            2.270521,
+            0.849971,
+            1.405834,
+            0.299218,
+            2.209565,
+            0.785279
+          ],
+          "median": 0.7244125,
+          "min": 0.242022,
+          "max": 2.934657
+        }
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-2/artifacts.json",
+          "sha256": "5906658023da6c46cbb9aa1e8757bec707dd2c98d13982d224d57757e667dd2a"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-heavy-2.json",
+          "sha256": "2e0e74da65dcc15a9b41184444263483a3024bd0b59cbe954e7b46e0fb24b8d7"
+        },
+        "stage_traces": [
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-2/stage-cost-1972076.jsonl",
+            "sha256": "8eb7e5c9ee3569a130921596978411a24204a9b305f6b77c1ca3d8d1502b60dc"
+          },
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-heavy-2/stage-cost-1971950.jsonl",
+            "sha256": "8bafdcda5d8125eb55fe84bab623b14cf8824914c3411bc511399747fe609a45"
+          }
+        ]
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-control-2",
+      "regime": "control",
+      "repeat": 2,
+      "HTTP_ms": 226.396836,
+      "SQL_SENT": 830,
+      "wire_exchanges": 480,
+      "first_PantryBoard_job": null,
+      "all_business_jobs": 0,
+      "connection_reuses": 0,
+      "connection_checkouts": 0,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": null,
+        "store._connect": null,
+        "wire.prepare": null,
+        "wire.exchange": null
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-control-2/artifacts.json",
+          "sha256": "7ef1ae9a516ef343d15e8f71f131291736aa11b0ace9ef7a48ed4a86a4201ca3"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-control-2.json",
+          "sha256": "6955b5b7ebe21a0a1c98c975e62447b43491d454fa87b87375aa1135e496758c"
+        },
+        "stage_traces": []
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-stages-2",
+      "regime": "stages",
+      "repeat": 2,
+      "HTTP_ms": 223.96887,
+      "SQL_SENT": 829,
+      "wire_exchanges": 485,
+      "first_PantryBoard_job": {
+        "trial": "recipe_pantry-smoke-stages-2",
+        "regime": "stages",
+        "repeat": 2,
+        "pid": 1973461,
+        "job": "cba629c9-d8be-43c8-87f7-1c554ac506cd:0",
+        "request": "1:3",
+        "walker": "/walker/PantryBoard",
+        "start_ns": 4724433599311444,
+        "submit_to_worker_ms": 0.100927,
+        "worker_wall_ms": 3.76354,
+        "worker_thread_cpu_ms": 1.577968,
+        "binding_ms": 0.086845,
+        "binding_thread_cpu_ms": 0.086874,
+        "connect_ms": 0.040788,
+        "pool_reused": [
+          true
+        ],
+        "socket_connects": 0,
+        "socket_connect_ms": 0,
+        "startup_ms": 0,
+        "protocol_prepare_ms": [
+          0.293967,
+          0.072461
+        ],
+        "protocol_prepare_thread_cpu_ms": [
+          0.296912,
+          0.074206
+        ],
+        "exchange_ms": [
+          2.013828,
+          0.543891
+        ],
+        "statement_counts": [
+          8,
+          3
+        ],
+        "statement_rows": [
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ]
+        ],
+        "batch_statuses": [
+          [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          [
+            "completed",
+            "completed",
+            "completed"
+          ]
+        ],
+        "batch_collector_wall_ms": 0.313491,
+        "submit_to_publication_ms": 4.022736,
+        "worker_end_to_publication_ms": 0.158269,
+        "publication_count": 6,
+        "timeline": [
+          {
+            "stage": "submit",
+            "n": 0,
+            "start_ms": 0.0,
+            "end_ms": 0.014847,
+            "thread_cpu_ms": 0.014672
+          },
+          {
+            "stage": "worker",
+            "n": 0,
+            "start_ms": 0.100927,
+            "end_ms": 3.864467,
+            "thread_cpu_ms": 1.577968
+          },
+          {
+            "stage": "binding",
+            "n": 0,
+            "start_ms": 0.148415,
+            "end_ms": 0.23526,
+            "thread_cpu_ms": 0.086874
+          },
+          {
+            "stage": "connection",
+            "n": 0,
+            "start_ms": 0.281369,
+            "end_ms": 0.322157,
+            "thread_cpu_ms": 0.040814
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 0,
+            "start_ms": 0.328296,
+            "end_ms": 0.622263,
+            "thread_cpu_ms": 0.296912
+          },
+          {
+            "stage": "protocol_preparation",
+            "n": 1,
+            "start_ms": 2.963986,
+            "end_ms": 3.036447,
+            "thread_cpu_ms": 0.074206
+          },
+          {
+            "stage": "database_exchange",
+            "n": 0,
+            "start_ms": 0.678533,
+            "end_ms": 2.692361,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "database_exchange",
+            "n": 1,
+            "start_ms": 3.071356,
+            "end_ms": 3.615247,
+            "thread_cpu_ms": null
+          },
+          {
+            "stage": "payload_load",
+            "n": 0,
+            "start_ms": 2.936056,
+            "end_ms": 3.801498,
+            "thread_cpu_ms": 0.457443
+          },
+          {
+            "stage": "publication",
+            "n": 0,
+            "start_ms": 4.015386,
+            "end_ms": 4.022736,
+            "thread_cpu_ms": 0.006891
+          },
+          {
+            "stage": "publication",
+            "n": 1,
+            "start_ms": 4.029055,
+            "end_ms": 4.03316,
+            "thread_cpu_ms": 0.004008
+          },
+          {
+            "stage": "publication",
+            "n": 2,
+            "start_ms": 4.036787,
+            "end_ms": 4.040189,
+            "thread_cpu_ms": 0.003398
+          },
+          {
+            "stage": "publication",
+            "n": 3,
+            "start_ms": 4.042717,
+            "end_ms": 4.044841,
+            "thread_cpu_ms": 0.002128
+          },
+          {
+            "stage": "publication",
+            "n": 4,
+            "start_ms": 4.047129,
+            "end_ms": 4.049674,
+            "thread_cpu_ms": 0.002581
+          },
+          {
+            "stage": "publication",
+            "n": 5,
+            "start_ms": 4.051781,
+            "end_ms": 4.054062,
+            "thread_cpu_ms": 0.002307
+          }
+        ],
+        "first_ready_to_payload_start_ms": 0.243695,
+        "last_ready_to_publication_ms": 0.407489,
+        "foreground_queries": [
+          {
+            "kind": "path",
+            "target": "Ingredient",
+            "start_ms": 0.188794,
+            "end_ms": 0.848886
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 0.938135,
+            "end_ms": 1.254238
+          },
+          {
+            "kind": "path",
+            "target": "Recipe",
+            "start_ms": 2.029284,
+            "end_ms": 2.572811
+          },
+          {
+            "kind": "payload",
+            "target": null,
+            "start_ms": 2.62681,
+            "end_ms": 2.953255
+          },
+          {
+            "kind": "path",
+            "target": "Meal",
+            "start_ms": 3.418764,
+            "end_ms": 3.955144
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 4.362866,
+            "end_ms": 4.948422
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 5.054675,
+            "end_ms": 5.629232
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 5.929278,
+            "end_ms": 6.584786
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 6.693913,
+            "end_ms": 7.284437
+          },
+          {
+            "kind": "path",
+            "target": "Purchase",
+            "start_ms": 7.454107,
+            "end_ms": 8.069947
+          },
+          {
+            "kind": "path",
+            "target": "Consumption",
+            "start_ms": 8.178482,
+            "end_ms": 8.771112
+          },
+          {
+            "kind": "other",
+            "target": null,
+            "start_ms": 9.194441,
+            "end_ms": 9.299838
+          }
+        ],
+        "foreground_Meal_SQL_start_ms": 3.418764,
+        "publication_after_Meal_SQL_ms": 0.6039720000000002
+      },
+      "all_business_jobs": 51,
+      "connection_reuses": 51,
+      "connection_checkouts": 51,
+      "new_socket_connects": 0,
+      "nested_stage_wall_ms": {
+        "_background_batch_demands": {
+          "values": [
+            0.086845,
+            0.029487,
+            0.029757,
+            0.049439,
+            0.066065,
+            0.02943,
+            0.029284,
+            0.045827,
+            0.054547,
+            0.052753,
+            0.035405,
+            0.050619,
+            0.06503,
+            0.029121,
+            0.029696,
+            0.045533,
+            0.032526,
+            0.049253,
+            0.029778,
+            0.065137,
+            0.028408,
+            0.031093,
+            0.052641,
+            0.033291,
+            0.029841,
+            0.023751,
+            0.032773,
+            0.048023,
+            0.030274,
+            0.049513,
+            0.031067,
+            0.047095,
+            0.029843,
+            0.04836,
+            0.030169,
+            0.030578,
+            0.049499,
+            0.032695,
+            0.029686,
+            0.03523,
+            0.05186,
+            0.031138,
+            0.032983,
+            0.075023,
+            0.035686,
+            0.009073,
+            0.071114,
+            0.029356,
+            0.031974,
+            0.046454,
+            0.035505
+          ],
+          "median": 0.033291,
+          "min": 0.009073,
+          "max": 0.086845
+        },
+        "store._connect": {
+          "values": [
+            0.040788,
+            0.024665,
+            0.020124,
+            0.020776,
+            0.023351,
+            0.020317,
+            0.019501,
+            0.020081,
+            0.022902,
+            0.020577,
+            0.023522,
+            0.021476,
+            0.022977,
+            0.020901,
+            0.020429,
+            0.020219,
+            0.023323,
+            0.020668,
+            0.020338,
+            0.023454,
+            0.019922,
+            0.019756,
+            0.027458,
+            0.02325,
+            0.020328,
+            0.021847,
+            0.022866,
+            0.020278,
+            0.023268,
+            0.02043,
+            0.022751,
+            0.019978,
+            0.023465,
+            0.019982,
+            0.020283,
+            0.023227,
+            0.020724,
+            0.023055,
+            0.020294,
+            0.023559,
+            0.020294,
+            0.021005,
+            0.023233,
+            0.032795,
+            0.022902,
+            0.019572,
+            0.02317,
+            0.020404,
+            0.022203,
+            0.020503,
+            0.02232
+          ],
+          "median": 0.021005,
+          "min": 0.019501,
+          "max": 0.040788
+        },
+        "wire.prepare": {
+          "values": [
+            0.293967,
+            0.072461,
+            0.118051,
+            0.024504,
+            0.12453,
+            0.021675,
+            0.223347,
+            0.021637,
+            0.269198,
+            0.064062,
+            0.116415,
+            0.020595,
+            0.12203,
+            0.020875,
+            0.214179,
+            0.020919,
+            0.044024,
+            0.06956,
+            0.108798,
+            0.063323,
+            0.041244,
+            0.064299,
+            0.113266,
+            0.06491,
+            0.271436,
+            0.064179,
+            0.122524,
+            0.021196,
+            0.117926,
+            0.020572,
+            0.217144,
+            0.02105,
+            0.040416,
+            0.063863,
+            0.105372,
+            0.068044,
+            0.131016,
+            0.021094,
+            0.264046,
+            0.064491,
+            0.121296,
+            0.020949,
+            0.132546,
+            0.020507,
+            0.214803,
+            0.020605,
+            0.130946,
+            0.064906,
+            0.12975,
+            0.062722,
+            0.125852,
+            0.062985,
+            0.041619,
+            0.070798,
+            0.10477,
+            0.065081,
+            0.040077,
+            0.06399,
+            0.107092,
+            0.064756,
+            0.040319,
+            0.062673,
+            0.106607,
+            0.064908,
+            0.040475,
+            0.064612,
+            0.10582,
+            0.06426,
+            0.125606,
+            0.021296,
+            0.040576,
+            0.065037,
+            0.111524,
+            0.064596,
+            0.123814,
+            0.063894,
+            0.125641,
+            0.06263,
+            0.044037,
+            0.065275,
+            0.106848,
+            0.066227,
+            0.128768,
+            0.020973,
+            0.123907,
+            0.020184,
+            0.274561,
+            0.021029,
+            0.040808,
+            0.063611,
+            0.04057,
+            0.020896,
+            0.26102,
+            0.064762,
+            0.115561,
+            0.021137,
+            0.117731,
+            0.021571,
+            0.204807,
+            0.063031,
+            0.208242,
+            0.063373
+          ],
+          "median": 0.064834,
+          "min": 0.020184,
+          "max": 0.293967
+        },
+        "wire.exchange": {
+          "values": [
+            2.013828,
+            0.543891,
+            0.780784,
+            0.154532,
+            0.735877,
+            0.16242,
+            1.222507,
+            0.155486,
+            1.635517,
+            0.464281,
+            0.684609,
+            0.146409,
+            0.664839,
+            0.147365,
+            1.162938,
+            0.110549,
+            0.231283,
+            0.348873,
+            0.650845,
+            0.407526,
+            0.27078,
+            0.35383,
+            0.691457,
+            0.424095,
+            1.681215,
+            0.455786,
+            0.709282,
+            0.116862,
+            0.695724,
+            0.147263,
+            1.210292,
+            0.152072,
+            0.25094,
+            0.353184,
+            0.651035,
+            0.429091,
+            0.763809,
+            0.151441,
+            1.675931,
+            0.451807,
+            0.681087,
+            0.147867,
+            0.678431,
+            0.146388,
+            1.190486,
+            0.107122,
+            0.810186,
+            0.379856,
+            0.723017,
+            0.35119,
+            0.777006,
+            0.38123,
+            0.267931,
+            0.394236,
+            0.699825,
+            0.480218,
+            0.278138,
+            0.35071,
+            0.64741,
+            0.425698,
+            0.238948,
+            0.318054,
+            0.661555,
+            0.430997,
+            0.265657,
+            0.347531,
+            0.652097,
+            0.430907,
+            0.713069,
+            0.149325,
+            0.274099,
+            0.380928,
+            0.639943,
+            0.45013,
+            0.776059,
+            0.3552,
+            0.717006,
+            0.365523,
+            0.272729,
+            0.389222,
+            0.67997,
+            0.459752,
+            0.742861,
+            0.149593,
+            0.754373,
+            0.119842,
+            1.678322,
+            0.151078,
+            0.243688,
+            0.376223,
+            0.220163,
+            0.133071,
+            1.707526,
+            0.472665,
+            0.696761,
+            0.147761,
+            0.740833,
+            0.151569,
+            1.232528,
+            0.375638,
+            1.211328,
+            0.358408
+          ],
+          "median": 0.4273945,
+          "min": 0.107122,
+          "max": 2.013828
+        }
+      },
+      "evidence": {
+        "raw": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-2/artifacts.json",
+          "sha256": "dea8a44f36e4397fccbb06d962573c26e96e5ed3e8b31fda191aa871f2568b40"
+        },
+        "metrics": {
+          "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/metrics/recipe_pantry-smoke-stages-2.json",
+          "sha256": "7610ca2bc3266bf480c0d5c46ebfafc50915965824f46baed238e2096ce4593f"
+        },
+        "stage_traces": [
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-2/stage-cost-1973585.jsonl",
+            "sha256": "85e5137dcf34814ea7759c7128ec82cd09e3950ad1a1bc0410deb39d799c6616"
+          },
+          {
+            "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-stage-cost-20261202/diagnostic-v1/cases/recipe_pantry-smoke-stages-2/stage-cost-1973461.jsonl",
+            "sha256": "237989f04f657e223b093d74d4c2334458161f861cc83a9f8779e6c6c0a8b3af"
+          }
+        ]
+      }
+    }
+  ],
+  "regimes": {
+    "control": {
+      "HTTP_ms": {
+        "values": [
+          217.881501,
+          221.842313,
+          226.396836
+        ],
+        "median": 221.842313,
+        "min": 217.881501,
+        "max": 226.396836
+      },
+      "SQL_SENT": {
+        "values": [
+          826,
+          824,
+          830
+        ],
+        "median": 826,
+        "min": 824,
+        "max": 830
+      },
+      "wire_exchanges": {
+        "values": [
+          482,
+          482,
+          480
+        ],
+        "median": 482,
+        "min": 480,
+        "max": 482
+      },
+      "first_job": {}
+    },
+    "stages": {
+      "HTTP_ms": {
+        "values": [
+          226.754358,
+          218.881,
+          223.96887
+        ],
+        "median": 223.96887,
+        "min": 218.881,
+        "max": 226.754358
+      },
+      "SQL_SENT": {
+        "values": [
+          821,
+          821,
+          829
+        ],
+        "median": 821,
+        "min": 821,
+        "max": 829
+      },
+      "wire_exchanges": {
+        "values": [
+          482,
+          483,
+          485
+        ],
+        "median": 483,
+        "min": 482,
+        "max": 485
+      },
+      "first_job": {
+        "submit_to_worker_ms": {
+          "values": [
+            0.102831,
+            0.077229,
+            0.100927
+          ],
+          "median": 0.100927,
+          "min": 0.077229,
+          "max": 0.102831
+        },
+        "binding_ms": {
+          "values": [
+            0.09013,
+            0.085515,
+            0.086845
+          ],
+          "median": 0.086845,
+          "min": 0.085515,
+          "max": 0.09013
+        },
+        "binding_thread_cpu_ms": {
+          "values": [
+            0.089955,
+            0.085673,
+            0.086874
+          ],
+          "median": 0.086874,
+          "min": 0.085673,
+          "max": 0.089955
+        },
+        "connect_ms": {
+          "values": [
+            0.040329,
+            0.042121,
+            0.040788
+          ],
+          "median": 0.040788,
+          "min": 0.040329,
+          "max": 0.042121
+        },
+        "worker_wall_ms": {
+          "values": [
+            3.718779,
+            3.783061,
+            3.76354
+          ],
+          "median": 3.76354,
+          "min": 3.718779,
+          "max": 3.783061
+        },
+        "worker_thread_cpu_ms": {
+          "values": [
+            1.567563,
+            1.57764,
+            1.577968
+          ],
+          "median": 1.57764,
+          "min": 1.567563,
+          "max": 1.577968
+        },
+        "submit_to_publication_ms": {
+          "values": [
+            4.033291,
+            4.122231,
+            4.022736
+          ],
+          "median": 4.033291,
+          "min": 4.022736,
+          "max": 4.122231
+        },
+        "worker_end_to_publication_ms": {
+          "values": [
+            0.211681,
+            0.261941,
+            0.158269
+          ],
+          "median": 0.211681,
+          "min": 0.158269,
+          "max": 0.261941
+        },
+        "first_ready_to_payload_start_ms": {
+          "values": [
+            0.245575,
+            0.245696,
+            0.243695
+          ],
+          "median": 0.245575,
+          "min": 0.243695,
+          "max": 0.245696
+        },
+        "last_ready_to_publication_ms": {
+          "values": [
+            0.458772,
+            0.509631,
+            0.407489
+          ],
+          "median": 0.458772,
+          "min": 0.407489,
+          "max": 0.509631
+        },
+        "batch_collector_wall_ms": {
+          "values": [
+            0.314056,
+            0.313767,
+            0.313491
+          ],
+          "median": 0.313767,
+          "min": 0.313491,
+          "max": 0.314056
+        },
+        "foreground_Meal_SQL_start_ms": {
+          "values": [
+            3.427205,
+            3.518116,
+            3.418764
+          ],
+          "median": 3.427205,
+          "min": 3.418764,
+          "max": 3.518116
+        },
+        "publication_after_Meal_SQL_ms": {
+          "values": [
+            0.6060860000000003,
+            0.6041150000000002,
+            0.6039720000000002
+          ],
+          "median": 0.6041150000000002,
+          "min": 0.6039720000000002,
+          "max": 0.6060860000000003
+        },
+        "protocol_prepare_ms": [
+          {
+            "values": [
+              0.283726,
+              0.282239,
+              0.293967
+            ],
+            "median": 0.283726,
+            "min": 0.282239,
+            "max": 0.293967
+          },
+          {
+            "values": [
+              0.071341,
+              0.077191,
+              0.072461
+            ],
+            "median": 0.072461,
+            "min": 0.071341,
+            "max": 0.077191
+          }
+        ],
+        "exchange_ms": [
+          {
+            "values": [
+              2.015343,
+              2.019588,
+              2.013828
+            ],
+            "median": 2.015343,
+            "min": 2.013828,
+            "max": 2.019588
+          },
+          {
+            "values": [
+              0.505683,
+              0.559524,
+              0.543891
+            ],
+            "median": 0.543891,
+            "min": 0.505683,
+            "max": 0.559524
+          }
+        ]
+      }
+    },
+    "heavy": {
+      "HTTP_ms": {
+        "values": [
+          326.417088,
+          353.894014,
+          335.17224
+        ],
+        "median": 335.17224,
+        "min": 326.417088,
+        "max": 353.894014
+      },
+      "SQL_SENT": {
+        "values": [
+          766,
+          766,
+          766
+        ],
+        "median": 766,
+        "min": 766,
+        "max": 766
+      },
+      "wire_exchanges": {
+        "values": [
+          471,
+          471,
+          471
+        ],
+        "median": 471,
+        "min": 471,
+        "max": 471
+      },
+      "first_job": {
+        "submit_to_worker_ms": {
+          "values": [
+            0.265128,
+            0.293748,
+            0.278123
+          ],
+          "median": 0.278123,
+          "min": 0.265128,
+          "max": 0.293748
+        },
+        "binding_ms": {
+          "values": [
+            0.31154,
+            0.315817,
+            0.313075
+          ],
+          "median": 0.313075,
+          "min": 0.31154,
+          "max": 0.315817
+        },
+        "binding_thread_cpu_ms": {
+          "values": [
+            0.311833,
+            0.316178,
+            0.313226
+          ],
+          "median": 0.313226,
+          "min": 0.311833,
+          "max": 0.316178
+        },
+        "connect_ms": {
+          "values": [
+            0.066152,
+            0.065411,
+            0.065531
+          ],
+          "median": 0.065531,
+          "min": 0.065411,
+          "max": 0.066152
+        },
+        "worker_wall_ms": {
+          "values": [
+            7.856407,
+            8.117587,
+            9.341413
+          ],
+          "median": 8.117587,
+          "min": 7.856407,
+          "max": 9.341413
+        },
+        "worker_thread_cpu_ms": {
+          "values": [
+            5.661568,
+            5.875227,
+            7.144495
+          ],
+          "median": 5.875227,
+          "min": 5.661568,
+          "max": 7.144495
+        },
+        "submit_to_publication_ms": {
+          "values": [
+            8.551252,
+            9.527355,
+            11.046915
+          ],
+          "median": 9.527355,
+          "min": 8.551252,
+          "max": 11.046915
+        },
+        "worker_end_to_publication_ms": {
+          "values": [
+            0.429717,
+            1.11602,
+            1.427379
+          ],
+          "median": 1.11602,
+          "min": 0.429717,
+          "max": 1.427379
+        },
+        "first_ready_to_payload_start_ms": {
+          "values": [
+            0.855332,
+            0.884048,
+            0.904677
+          ],
+          "median": 0.884048,
+          "min": 0.855332,
+          "max": 0.904677
+        },
+        "last_ready_to_publication_ms": {
+          "values": [
+            1.525193,
+            2.294489,
+            2.872742
+          ],
+          "median": 2.294489,
+          "min": 1.525193,
+          "max": 2.872742
+        },
+        "batch_collector_wall_ms": {
+          "values": [
+            1.221382,
+            1.271968,
+            1.583087
+          ],
+          "median": 1.271968,
+          "min": 1.221382,
+          "max": 1.583087
+        },
+        "foreground_Meal_SQL_start_ms": {
+          "values": [
+            5.966964,
+            5.902455,
+            6.731278
+          ],
+          "median": 5.966964,
+          "min": 5.902455,
+          "max": 6.731278
+        },
+        "publication_after_Meal_SQL_ms": {
+          "values": [
+            2.584288,
+            3.6249000000000002,
+            4.315637000000001
+          ],
+          "median": 3.6249000000000002,
+          "min": 2.584288,
+          "max": 4.315637000000001
+        },
+        "protocol_prepare_ms": [
+          {
+            "values": [
+              1.137828,
+              1.141179,
+              1.636831
+            ],
+            "median": 1.141179,
+            "min": 1.137828,
+            "max": 1.636831
+          },
+          {
+            "values": [
+              0.254663,
+              0.2496,
+              0.322353
+            ],
+            "median": 0.254663,
+            "min": 0.2496,
+            "max": 0.322353
+          }
+        ],
+        "exchange_ms": [
+          {
+            "values": [
+              2.541988,
+              2.6266,
+              2.934657
+            ],
+            "median": 2.6266,
+            "min": 2.541988,
+            "max": 2.934657
+          },
+          {
+            "values": [
+              0.915845,
+              0.928229,
+              0.895178
+            ],
+            "median": 0.915845,
+            "min": 0.895178,
+            "max": 0.928229
+          }
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Three diagnostic workflows per regime, not new primary n5 benchmark. All retain common SQL/GIL/semantic instrumentation; control is NOT wholly uninstrumented.",
+    "Heavy adds historical full timeliness to stage observation. Regime differences may include changed scheduling/query counts; not a pure fixed-work per-hook overhead estimate.",
+    "Thread CPU is measured only on each span current thread. Nested spans overlap and cannot be summed. Exchange thread CPU unavailable, not zero.",
+    "Wire preparation includes statement parameter encoding, positional SQL conversion, framing and bookkeeping; not just value binding. Exchange includes client decode/observer callbacks, not pure network RTT/server CPU.",
+    "Queue/start interval begins at native submitting callback; not exact executor enqueue. Publication timestamps are native cache put return boundaries, no expensive key serialization."
+  ]
+}

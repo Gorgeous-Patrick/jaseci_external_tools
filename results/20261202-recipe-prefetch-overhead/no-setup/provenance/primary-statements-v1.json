@@ -1,0 +1,494 @@
+{
+  "passed": true,
+  "index": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/index.json",
+    "sha256": "2dc1299c5faa5aa0d81a404d8f708bf7b3e597c493eb35ca3bf9ed8eaa4b2833"
+  },
+  "source": {
+    "path": "/home/baichuan/jaseci/reproduction/ttg-recipe-no-setup-20261202/audit_setup.py",
+    "sha256": "d4f49168680540e0626cdf351df74a3a5a322096404712b243e0e7f714ba118e"
+  },
+  "samples": [
+    {
+      "trial": "recipe_pantry-smoke-before-excluded_warmup-0",
+      "variant": "before",
+      "phase": "excluded_warmup",
+      "repeat": 0,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 51,
+        "SET TRANSACTION READ ONLY": 51,
+        "SET TRANSACTION SNAPSHOT": 51,
+        "SELECT pg_backend_pid()": 51
+      },
+      "first_batch": {
+        "statement_count": 8,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SET LOCAL lock_timeout = '10s'",
+          "SET TRANSACTION READ ONLY",
+          "SET TRANSACTION SNAPSHOT '0000000A-00000008-1'",
+          "SELECT pg_backend_pid()",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.93981,
+        "batch_id": "807abcb0ba3943d18f6d460f710eaeaa",
+        "backend_pid": 2045357
+      },
+      "HTTP_ms": 210.998725,
+      "PantryBoard_first_HTTP_ms": 15.41401,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-before-excluded_warmup-0/artifacts.json",
+        "sha256": "23ffef085d7d78e4c1e0627e149a9ab64732e0082d1825a375a0529a4891f5a6"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-fixed-excluded_warmup-0",
+      "variant": "fixed",
+      "phase": "excluded_warmup",
+      "repeat": 0,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 0,
+        "SET TRANSACTION READ ONLY": 0,
+        "SET TRANSACTION SNAPSHOT": 0,
+        "SELECT pg_backend_pid()": 0
+      },
+      "first_batch": {
+        "statement_count": 4,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.931815,
+        "batch_id": "b4862fd4500746798550f83d3c4fb1ba",
+        "backend_pid": 2045715
+      },
+      "HTTP_ms": 214.100292,
+      "PantryBoard_first_HTTP_ms": 15.657934,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-fixed-excluded_warmup-0/artifacts.json",
+        "sha256": "44fedb72a822137524bbf9878abe9197e2612b6f95493b44baeb5edc42c05a3f"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-before-measured-0",
+      "variant": "before",
+      "phase": "measured",
+      "repeat": 0,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 51,
+        "SET TRANSACTION READ ONLY": 51,
+        "SET TRANSACTION SNAPSHOT": 51,
+        "SELECT pg_backend_pid()": 51
+      },
+      "first_batch": {
+        "statement_count": 8,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SET LOCAL lock_timeout = '10s'",
+          "SET TRANSACTION READ ONLY",
+          "SET TRANSACTION SNAPSHOT '00000008-00000022-1'",
+          "SELECT pg_backend_pid()",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 2.041168,
+        "batch_id": "5022163380594b9d9d374e5b5b49139b",
+        "backend_pid": 2046092
+      },
+      "HTTP_ms": 213.80553,
+      "PantryBoard_first_HTTP_ms": 16.595124,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-before-measured-0/artifacts.json",
+        "sha256": "72d11922c12d654e306f50ff452dc04ff05389c5c8b3b3938d36535339c1c764"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-fixed-measured-0",
+      "variant": "fixed",
+      "phase": "measured",
+      "repeat": 0,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 0,
+        "SET TRANSACTION READ ONLY": 0,
+        "SET TRANSACTION SNAPSHOT": 0,
+        "SELECT pg_backend_pid()": 0
+      },
+      "first_batch": {
+        "statement_count": 4,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.86944,
+        "batch_id": "f82e6016cfcb4daeab5282c5eb434202",
+        "backend_pid": 2046457
+      },
+      "HTTP_ms": 224.5055,
+      "PantryBoard_first_HTTP_ms": 16.126336,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-fixed-measured-0/artifacts.json",
+        "sha256": "22eef7a441c42e3606a7b7e634d2f7382ce06958e97e63a96376f4163c7fb066"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-fixed-measured-1",
+      "variant": "fixed",
+      "phase": "measured",
+      "repeat": 1,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 0,
+        "SET TRANSACTION READ ONLY": 0,
+        "SET TRANSACTION SNAPSHOT": 0,
+        "SELECT pg_backend_pid()": 0
+      },
+      "first_batch": {
+        "statement_count": 4,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.843485,
+        "batch_id": "f7de77257cd748e19f995f0398413e7d",
+        "backend_pid": 2046809
+      },
+      "HTTP_ms": 216.323385,
+      "PantryBoard_first_HTTP_ms": 15.728213,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-fixed-measured-1/artifacts.json",
+        "sha256": "2d66f0712c4f86c3994945d49b14b6d6a575d2310eba8de0af135e6bed0c81f8"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-before-measured-1",
+      "variant": "before",
+      "phase": "measured",
+      "repeat": 1,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 51,
+        "SET TRANSACTION READ ONLY": 51,
+        "SET TRANSACTION SNAPSHOT": 51,
+        "SELECT pg_backend_pid()": 51
+      },
+      "first_batch": {
+        "statement_count": 8,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SET LOCAL lock_timeout = '10s'",
+          "SET TRANSACTION READ ONLY",
+          "SET TRANSACTION SNAPSHOT '0000001B-000000B4-1'",
+          "SELECT pg_backend_pid()",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.967565,
+        "batch_id": "0d176ea806f04f058be5b2b1e9885647",
+        "backend_pid": 2047293
+      },
+      "HTTP_ms": 215.479204,
+      "PantryBoard_first_HTTP_ms": 15.82332,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-before-measured-1/artifacts.json",
+        "sha256": "512c8385ea508dcdce1554a74aa5a8fff734f23fe83984cab9cab107eff8e55b"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-before-measured-2",
+      "variant": "before",
+      "phase": "measured",
+      "repeat": 2,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 51,
+        "SET TRANSACTION READ ONLY": 51,
+        "SET TRANSACTION SNAPSHOT": 51,
+        "SELECT pg_backend_pid()": 51
+      },
+      "first_batch": {
+        "statement_count": 8,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SET LOCAL lock_timeout = '10s'",
+          "SET TRANSACTION READ ONLY",
+          "SET TRANSACTION SNAPSHOT '00000008-0000011F-1'",
+          "SELECT pg_backend_pid()",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 2.138209,
+        "batch_id": "5e58a34e673f448ca3f02be8aece548c",
+        "backend_pid": 2047651
+      },
+      "HTTP_ms": 237.37782,
+      "PantryBoard_first_HTTP_ms": 17.604704,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-before-measured-2/artifacts.json",
+        "sha256": "915a208ee5b560b01380f9d40deddd6c949143e37f85cbaf72075de15544ef9e"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-fixed-measured-2",
+      "variant": "fixed",
+      "phase": "measured",
+      "repeat": 2,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 0,
+        "SET TRANSACTION READ ONLY": 0,
+        "SET TRANSACTION SNAPSHOT": 0,
+        "SELECT pg_backend_pid()": 0
+      },
+      "first_batch": {
+        "statement_count": 4,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.825598,
+        "batch_id": "6b7332ea76fd4c5e8f226ad060fbf127",
+        "backend_pid": 2048162
+      },
+      "HTTP_ms": 217.238137,
+      "PantryBoard_first_HTTP_ms": 15.508001,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-fixed-measured-2/artifacts.json",
+        "sha256": "a921affa59f51434fa8f2b41a83f2a26d89413a9ae157310e7e77bbc8dfea3e8"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-fixed-measured-3",
+      "variant": "fixed",
+      "phase": "measured",
+      "repeat": 3,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 0,
+        "SET TRANSACTION READ ONLY": 0,
+        "SET TRANSACTION SNAPSHOT": 0,
+        "SELECT pg_backend_pid()": 0
+      },
+      "first_batch": {
+        "statement_count": 4,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.931285,
+        "batch_id": "a7f6dbea77d44786ba22a5c1e11d5fa6",
+        "backend_pid": 2048677
+      },
+      "HTTP_ms": 224.886085,
+      "PantryBoard_first_HTTP_ms": 16.006543,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-fixed-measured-3/artifacts.json",
+        "sha256": "dd352b4c8952f87d2f07cc9d0012e24fb84cba3fe2d384549d77789722893f6e"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-before-measured-3",
+      "variant": "before",
+      "phase": "measured",
+      "repeat": 3,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 51,
+        "SET TRANSACTION READ ONLY": 51,
+        "SET TRANSACTION SNAPSHOT": 51,
+        "SELECT pg_backend_pid()": 51
+      },
+      "first_batch": {
+        "statement_count": 8,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SET LOCAL lock_timeout = '10s'",
+          "SET TRANSACTION READ ONLY",
+          "SET TRANSACTION SNAPSHOT '0000001B-00000124-1'",
+          "SELECT pg_backend_pid()",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 2.119676,
+        "batch_id": "f717faa1a72446109c000eaa875119ec",
+        "backend_pid": 2049029
+      },
+      "HTTP_ms": 219.530785,
+      "PantryBoard_first_HTTP_ms": 15.762626,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-before-measured-3/artifacts.json",
+        "sha256": "6f64894c67bc5a4eca9abc07cefd20be376e711b3698328d7a91eb5cfc10c4d1"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-before-measured-4",
+      "variant": "before",
+      "phase": "measured",
+      "repeat": 4,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 51,
+        "SET TRANSACTION READ ONLY": 51,
+        "SET TRANSACTION SNAPSHOT": 51,
+        "SELECT pg_backend_pid()": 51
+      },
+      "first_batch": {
+        "statement_count": 8,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SET LOCAL lock_timeout = '10s'",
+          "SET TRANSACTION READ ONLY",
+          "SET TRANSACTION SNAPSHOT '00000009-000001A4-1'",
+          "SELECT pg_backend_pid()",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.927939,
+        "batch_id": "235a6f4f521f495ea178e6a0fbfb219d",
+        "backend_pid": 2049392
+      },
+      "HTTP_ms": 221.441789,
+      "PantryBoard_first_HTTP_ms": 15.540611,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-before-measured-4/artifacts.json",
+        "sha256": "0835e2d5efeeee564bc44dc5bd7beff53aa1ce882f40b66b4cd137623d6117b9"
+      }
+    },
+    {
+      "trial": "recipe_pantry-smoke-fixed-measured-4",
+      "variant": "fixed",
+      "phase": "measured",
+      "repeat": 4,
+      "removed_statement_counts": {
+        "SET LOCAL lock_timeout": 0,
+        "SET TRANSACTION READ ONLY": 0,
+        "SET TRANSACTION SNAPSHOT": 0,
+        "SELECT pg_backend_pid()": 0
+      },
+      "first_batch": {
+        "statement_count": 4,
+        "sql": [
+          "BEGIN ISOLATION LEVEL SERIALIZABLE",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049",
+          "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.arch_type = :h1n0t OR n1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1n0t)) AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id LIMIT 2049"
+        ],
+        "rows": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "send_to_ready_ms": 1.840672,
+        "batch_id": "aeb975f004ff4defa862791f93643617",
+        "backend_pid": 2049750
+      },
+      "HTTP_ms": 218.277724,
+      "PantryBoard_first_HTTP_ms": 15.99056,
+      "raw": {
+        "path": "/home/baichuan/jaseci/project-notes/measurements/ttg-recipe-no-setup-20261202/primary-v1/cases/recipe_pantry-smoke-fixed-measured-4/artifacts.json",
+        "sha256": "d4d57cdbf0d50026699146b4c119708bc39fe4d6d3bbdafa74e870ed6c796696"
+      }
+    }
+  ],
+  "limitations": "Single-user fixture correctness only. Four-command removal does NOT preserve imported-snapshot semantics under concurrent writes. Foreground snapshot export deliberately retained. Driver identity comes from actual handshake, same in both variants. First batch times include execution/client decode; not pure RTT or individual control-statement time."
+}
