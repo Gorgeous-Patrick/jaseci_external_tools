@@ -1,0 +1,78 @@
+{
+  "id": "ofbiz_manufacturing_bom",
+  "app": "Apache OFBiz",
+  "workload": "Manufacturing BOM explosion with warehouse stopping",
+  "priority": 3,
+  "recommendation": "primary_business_fanout",
+  "entrypoint": "BOMTree(type=EXPLOSION_MANUFACTURING) -> BOMNode.loadChildren -> isWarehouseManaged",
+  "shape": "Product -> dated ProductAssoc components -> ProductFacility. Expand descendants only when the component is not warehouse-managed; WIP and missing stock-target fields affect this decision.",
+  "scale_driver": "Reachable assembly depth and component fan-out; association queries per expanded product plus component/product/facility lookups.",
+  "branch_data": "Product type WIP and actual ProductFacility minimumStock/reorderQuantity presence; this is NOT current quantity-on-hand being sufficient.",
+  "read_scope": "Read-side BOM tree construction only. First port scope nonvirtual products, no substitutions/configurator service calls; full virtual rules remain a separate extension.",
+  "expected_visit_quantity": "Count of child BOM expansions that survive warehouse-management checks, potentially greater than one per parent.",
+  "preserve": [
+    "Date validity and sequence ordering",
+    "ProductFacility presence/field-presence semantics, including zero values rather than substituting >0",
+    "A stopped child remains a component in the output",
+    "Repeated components retain quantities and path occurrences; do not deduplicate BOM output globally",
+    "No arbitrary service execution is declared pure"
+  ],
+  "compiler_gap": [
+    "Conditional fan-out",
+    "Condition depends on a different object/table (ProductFacility)",
+    "Multiple types and query-dependent branch binding",
+    "Virtual product substitution/dispatcher calls need separate proof"
+  ],
+  "baseline_caveat": "getRelated ProductFacility uses caching. Full production-run creation and stock mutations are excluded; no Java transaction/concurrency equivalence claim.",
+  "proposed_cases": [
+    "WIP node with facilities, ordinary node without facilities, partial/complete stock targets",
+    "Deep/broad nonvirtual assembly with shared parts",
+    "Date/sequence boundary cases",
+    "Warehouse-managed branches near root vs near leaves on the same graph"
+  ],
+  "evidence": [
+    {
+      "repo": "apache/ofbiz-framework",
+      "commit": "60ca334481a9a83f94ec9b58eb81b9bae6719068",
+      "path": "upstream/apache/ofbiz-framework/applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/bom/BOMNode.java",
+      "sha256": "b339dc58491e8b0ea51d5de89b269fe74fde97180efdebaca753796511e8b80f",
+      "lines": [
+        99,
+        145
+      ],
+      "symbol": "loadChildren",
+      "url": "https://github.com/apache/ofbiz-framework/blob/60ca334481a9a83f94ec9b58eb81b9bae6719068/applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/bom/BOMNode.java#L99-L145"
+    },
+    {
+      "repo": "apache/ofbiz-framework",
+      "commit": "60ca334481a9a83f94ec9b58eb81b9bae6719068",
+      "path": "upstream/apache/ofbiz-framework/applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/bom/BOMNode.java",
+      "sha256": "b339dc58491e8b0ea51d5de89b269fe74fde97180efdebaca753796511e8b80f",
+      "lines": [
+        671,
+        709
+      ],
+      "symbol": "isWarehouseManaged",
+      "url": "https://github.com/apache/ofbiz-framework/blob/60ca334481a9a83f94ec9b58eb81b9bae6719068/applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/bom/BOMNode.java#L671-L709"
+    },
+    {
+      "repo": "apache/ofbiz-framework",
+      "commit": "60ca334481a9a83f94ec9b58eb81b9bae6719068",
+      "path": "upstream/apache/ofbiz-framework/applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/bom/BOMNode.java",
+      "sha256": "b339dc58491e8b0ea51d5de89b269fe74fde97180efdebaca753796511e8b80f",
+      "lines": [
+        230,
+        319
+      ],
+      "symbol": "virtual configurator scope boundary",
+      "url": "https://github.com/apache/ofbiz-framework/blob/60ca334481a9a83f94ec9b58eb81b9bae6719068/applications/manufacturing/src/main/java/org/apache/ofbiz/manufacturing/bom/BOMNode.java#L230-L319"
+    }
+  ],
+  "status": "source_verified_port_pending",
+  "jac_port": false,
+  "native_correctness": false,
+  "performance_measured": false,
+  "compiler_catalog_templates": null,
+  "sqlregion_templates": null,
+  "core_paper_dataset": false
+}

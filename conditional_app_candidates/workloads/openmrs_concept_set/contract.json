@@ -1,0 +1,76 @@
+{
+  "id": "openmrs_concept_set",
+  "app": "OpenMRS",
+  "workload": "Clinical concept-set expansion",
+  "priority": 1,
+  "recommendation": "primary_conditional_tree",
+  "entrypoint": "ConceptServiceImpl.getConceptsByConceptSet -> explodeConceptSetHelper",
+  "shape": "Ordered recursive set membership; expand a child only when child.getSet() is true; visited IDs suppress repeated expansion.",
+  "scale_driver": "Number and depth of reachable concept sets, members per set, and shared sub-sets. Each newly expanded set invokes DAO membership lookup.",
+  "branch_data": "Concept.set read from the returned child; no independent random coin or synthetic continue flag.",
+  "read_scope": "The readOnly concept service, not clinical writes or patient records.",
+  "expected_visit_quantity": "Number of previously unseen set-valued members actually expanded; output occurrences and expansion count differ.",
+  "preserve": [
+    "DAO sortWeight order; ties are not a newly invented total order",
+    "Append every child occurrence before recursion; duplicates can appear even when expansion is deduplicated",
+    "Cycle/shared-node alreadySeen semantics",
+    "No retired filtering in this particular entrypoint; do not add it"
+  ],
+  "compiler_gap": [
+    "Conditional fan-out (not the current arity==1 SQLRegion)",
+    "Visited state affects future traversal, so cannot classify it as ignorable output",
+    "Preserve membership occurrence vs unique expansion identity"
+  ],
+  "baseline_caveat": "DAO calls are source-level reads, not measured wire RTT; keep ORM caches and shared nodes.",
+  "proposed_cases": [
+    "Small hand-checkable tree",
+    "Large mixed set/leaf forest",
+    "Shared diamond and cycle correctness",
+    "Same topology with clustered vs dispersed set-valued branches"
+  ],
+  "evidence": [
+    {
+      "repo": "openmrs/openmrs-core",
+      "commit": "9119330f2d6fe27c7ca4a2881f749093a26efdbc",
+      "path": "upstream/openmrs/openmrs-core/api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java",
+      "sha256": "51fe73af292821ecc9f631b0e0051453b4c69d111358c112b4234e129df0798a",
+      "lines": [
+        706,
+        715
+      ],
+      "symbol": "getConceptsByConceptSet",
+      "url": "https://github.com/openmrs/openmrs-core/blob/9119330f2d6fe27c7ca4a2881f749093a26efdbc/api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java#L706-L715"
+    },
+    {
+      "repo": "openmrs/openmrs-core",
+      "commit": "9119330f2d6fe27c7ca4a2881f749093a26efdbc",
+      "path": "upstream/openmrs/openmrs-core/api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java",
+      "sha256": "51fe73af292821ecc9f631b0e0051453b4c69d111358c112b4234e129df0798a",
+      "lines": [
+        927,
+        942
+      ],
+      "symbol": "explodeConceptSetHelper",
+      "url": "https://github.com/openmrs/openmrs-core/blob/9119330f2d6fe27c7ca4a2881f749093a26efdbc/api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java#L927-L942"
+    },
+    {
+      "repo": "openmrs/openmrs-core",
+      "commit": "9119330f2d6fe27c7ca4a2881f749093a26efdbc",
+      "path": "upstream/openmrs/openmrs-core/api/src/main/java/org/openmrs/api/db/hibernate/HibernateConceptDAO.java",
+      "sha256": "2eed0d5c6fc35b8c424a83410831e098ac5dfc53b6d0929326355f41f38d8dbd",
+      "lines": [
+        866,
+        875
+      ],
+      "symbol": "getConceptSetsByConcept",
+      "url": "https://github.com/openmrs/openmrs-core/blob/9119330f2d6fe27c7ca4a2881f749093a26efdbc/api/src/main/java/org/openmrs/api/db/hibernate/HibernateConceptDAO.java#L866-L875"
+    }
+  ],
+  "status": "source_verified_port_pending",
+  "jac_port": false,
+  "native_correctness": false,
+  "performance_measured": false,
+  "compiler_catalog_templates": null,
+  "sqlregion_templates": null,
+  "core_paper_dataset": false
+}

@@ -1,0 +1,65 @@
+{
+  "id": "keycloak_composite_roles",
+  "app": "Keycloak",
+  "workload": "Composite-role reachability / hasRole",
+  "priority": 4,
+  "recommendation": "advanced_conditional_graph",
+  "entrypoint": "RoleAdapter.hasRole -> KeycloakModelUtils.searchFor",
+  "shape": "Composite role graph; stop on repeated role, non-composite node, direct membership, or first successful recursive branch.",
+  "scale_driver": "Number/depth of composite roles reachable before finding the target (or exhausting the graph); natural shared-role DAGs and cycles.",
+  "branch_data": "Target membership and actual composite edges; JPA isComposite itself traverses the composite relation, not a stored boolean.",
+  "read_scope": "Role containment check, not full login/authorization or role mutation.",
+  "expected_visit_quantity": "New composite expansions before short-circuit; depends on target, graph, traversal order and shared visited state.",
+  "preserve": [
+    "Direct role equality shortcut in RoleAdapter.hasRole",
+    "visited semantics and boolean result",
+    "HashSet stream order is not guaranteed; reachability is invariant but probe counts may vary",
+    "isComposite and getCompositesStream can share loaded ORM collection; do not inflate them into forced distinct SQL"
+  ],
+  "compiler_gap": [
+    "Cycles and shared state affecting expansion",
+    "Conditional fan-out and early return",
+    "Existence guard depends on graph Access",
+    "Not supported by the current single-successor region certificate"
+  ],
+  "baseline_caveat": "Large graph size is potential work only; early positive requests may be cheap. Keep early-hit, late-hit and miss requests; do not report only misses.",
+  "proposed_cases": [
+    "Direct hit and nested hit",
+    "Absent target in large composite graph",
+    "Shared diamond and cycle",
+    "Fixed target positions under a declared deterministic port ordering; do not claim Java count equivalence"
+  ],
+  "evidence": [
+    {
+      "repo": "keycloak/keycloak",
+      "commit": "632f214aa2d668e8b59920c3dfcc449da68254a4",
+      "path": "upstream/keycloak/keycloak/server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java",
+      "sha256": "fb83b8a465a35a353e57039df4640887b7b07640f5952883b23ece8a4998201c",
+      "lines": [
+        222,
+        236
+      ],
+      "symbol": "searchFor",
+      "url": "https://github.com/keycloak/keycloak/blob/632f214aa2d668e8b59920c3dfcc449da68254a4/server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java#L222-L236"
+    },
+    {
+      "repo": "keycloak/keycloak",
+      "commit": "632f214aa2d668e8b59920c3dfcc449da68254a4",
+      "path": "upstream/keycloak/keycloak/model/jpa/src/main/java/org/keycloak/models/jpa/RoleAdapter.java",
+      "sha256": "eaf84945b2fbbeea8ba90a3d7a8081e56e43aa289f6b1737e3d5d6c6bb380045",
+      "lines": [
+        90,
+        125
+      ],
+      "symbol": "isComposite/getCompositesStream/hasRole",
+      "url": "https://github.com/keycloak/keycloak/blob/632f214aa2d668e8b59920c3dfcc449da68254a4/model/jpa/src/main/java/org/keycloak/models/jpa/RoleAdapter.java#L90-L125"
+    }
+  ],
+  "status": "source_verified_port_pending",
+  "jac_port": false,
+  "native_correctness": false,
+  "performance_measured": false,
+  "compiler_catalog_templates": null,
+  "sqlregion_templates": null,
+  "core_paper_dataset": false
+}

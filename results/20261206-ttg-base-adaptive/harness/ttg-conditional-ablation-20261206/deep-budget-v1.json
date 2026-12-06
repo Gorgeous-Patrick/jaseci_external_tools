@@ -1,0 +1,59 @@
+{
+  "stage": "Deep10 larger sanity",
+  "plan_cells": 90,
+  "workflows_per_cell": 6,
+  "arms": ["off", "base", "adaptive"],
+  "process_repeats": 3,
+  "forecast_basis": {
+    "source": "project-notes/measurements/ttg-deep-remote-20261202/primary-v5/*-larger/**/lossless-map.json",
+    "maps": 180,
+    "prior_original_member_bytes_total": 3308874866,
+    "prior_compressed_member_bytes_total": 211005204,
+    "prior_max_original_bytes_per_cell": 30612424,
+    "prior_max_compressed_bytes_per_cell": 2016681,
+    "deep_larger_templates": 10,
+    "template_member_bytes": 5147744,
+    "template_directory_bytes": 10232154,
+    "source_closure_snapshot_bytes": 118978895,
+    "method": "Corrected conservative proxy: retain the whole prior maximum cell unscaled, multiply by 2 for uncertainty, then compare against the independently declared per-cell cap. No outcome or performance values are used."
+  },
+  "prospective_limits": {
+    "tmpfs_total_file_cap": 2147483648,
+    "per_cell_public_raw_cap": 134217728,
+    "per_cell_archive_cap": 16777216,
+    "cumulative_remote_archive_cap": 4294967296,
+    "retained_summaries_indexes_maps_cap": 67108864,
+    "runtime_snapshot_cap": 268435456,
+    "compiler_cache_cap": 268435456,
+    "tmpfs_free_headroom": 1073741824,
+    "process_rss_reserve_memavailable": 4294967296,
+    "helper_rss_reserve_memavailable": 1073741824,
+    "remote_free_floor": 10737418240,
+    "remote_pg_delta_cap": 1073741824,
+    "workspace_disk_floor": 134217728,
+    "workspace_source_proof_cap": 8388608,
+    "local_release": "only each completed cell's verified redundant public capture files and local archive, after full member SHA/readback and external restore-map+journal; failed/partial cells retained"
+  },
+  "derived_forecast": {
+    "projected_cell_raw_bytes": 30612424,
+    "projected_cell_raw_uncertainty_bytes": 61224848,
+    "decision": "Use a 128 MiB per-cell raw cap as an explicit reserve above the 2x unscaled prior-cell proxy (61,224,848B). Archive and verify each successful cell before releasing only that cell's redundant RAM raw copy and local archive; keep summaries, restore maps, source proofs, and all failed/partial files. Enforce rolling tmpfs and MemAvailable guards before each next cell."
+  },
+  "capacity_status": {
+    "hc_tmpfs_free_bytes_last_reported": 4099883008,
+    "hc_memavailable_bytes_last_reported": 37246038016,
+    "workspace_disk_free_bytes_last_reported": 185810944,
+    "fresh_hc_refresh_required_before_ready": true,
+    "native_launched": false
+  },
+  "guard_interpretation": {
+    "tmpfs_and_process_rss_are_separate": true,
+    "tmpfs_formula": "RAM_root_files + source_snapshot_if_not_in_files_cap + cache/proofs <= 2GiB; preserve >=1GiB tmpfs free headroom",
+    "snapshot_counted_inside_tmpfs_file_cap": true,
+    "memavailable_formula": "MemAvailable >= current RAM_root_files + 4GiB process allowance + 1GiB helper allowance + 1GiB headroom",
+    "memavailable_required": "dynamic, recomputed before each next cell",
+    "post_cell_archive_readback_before_release": true,
+    "no_old_paths_or_databases_reclaimed": true,
+    "source_oracle_and_all_90_cell_counts_fixed": true
+  }
+}

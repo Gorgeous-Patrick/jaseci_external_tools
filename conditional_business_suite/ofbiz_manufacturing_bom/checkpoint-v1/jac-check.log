@@ -1,0 +1,54 @@
+[dev] jac dev mode - using compiler source at /home/baichuan/jaseci/jac-ttg/jac
+  Checking /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac...
+/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac ok [100%]
+
+=================================== FAILURES ===================================
+ /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac 
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac:17:17
+   15 |         root_product = roots[0];
+   16 |         assert not root_product.is_virtual;
+   17 |         output: list = [{"product": root_product.key, "association": None, "path": [], "depth": 0, "quantity": self.quantity, "warehouse_managed": False}];
+      |                 ^^^^
+   18 |         expanded: list = [];
+   19 |         facility_reads: list = [];
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac:26:95
+   24 |             product = frame.product;
+   25 |             if not frame.loaded {
+   26 |                 rows = [product ->:HasAssoc:->[?:ProductAssoc, assoc_type == self.assoc_type, from_tick <= self.as_of, thru_tick > self.as_of]];
+      |                                                                                               ^^^^^^^^^
+   27 |                 frame.rows = sorted(rows, key=lambda (a: ProductAssoc) { (a.sequence, a.to_key); });
+   28 |                 expanded.append(product.key);
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac:26:120
+   24 |             product = frame.product;
+   25 |             if not frame.loaded {
+   26 |                 rows = [product ->:HasAssoc:->[?:ProductAssoc, assoc_type == self.assoc_type, from_tick <= self.as_of, thru_tick > self.as_of]];
+      |                                                                                                                        ^^^^^^^^^
+   27 |                 frame.rows = sorted(rows, key=lambda (a: ProductAssoc) { (a.sequence, a.to_key); });
+   28 |                 expanded.append(product.key);
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac:64:16
+   62 | walker SuiteRoot { can identify with Root entry { report jid(root); } }
+   63 | walker SuiteImport {
+   64 |     has roots: dict;
+      |                ^^^^
+   65 |     can load with Root entry { report import_graph({"Product": Product, "ProductAssoc": ProductAssoc, "ProductFacility": ProductFacility}, {"HasAssoc": HasAssoc, "Component": Component, "HasFacility": HasFacility}, self.roots); }
+   66 | }
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/ofbiz_manufacturing_bom/server.jac:67:36
+   65 |     can load with Root entry { report import_graph({"Product": Product, "ProductAssoc": ProductAssoc, "ProductFacility": ProductFacility}, {"HasAssoc": HasAssoc, "Component": Component, "HasFacility": HasFacility}, self.roots); }
+   66 | }
+   67 | walker SuiteInspect { has mapping: dict; can inspect with Root entry { report inspect_graph(self.mapping); } }
+      |                                    ^^^^
+   68 | 
+  → run 'jac guide jac-types' for guidance
+
+============================== 1 passed in 1.02s ===============================

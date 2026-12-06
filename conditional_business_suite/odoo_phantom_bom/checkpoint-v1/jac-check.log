@@ -1,0 +1,199 @@
+[dev] jac dev mode - using compiler source at /home/baichuan/jaseci/jac-ttg/jac
+  Checking /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac...
+/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac ok [100%]
+
+=================================== FAILURES ===================================
+ /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac 
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:16:58
+   14 |         root_boms = [-->[?:ManufacturingBOM]]; assert len(root_boms) == 1;
+   15 |         root_bom = root_boms[0];
+   16 |         variants = [root_bom ->:ForVariant:->[?:Product, key == self.variant_key]]; assert len(variants) == 1;
+      |                                                          ^^^
+   17 |         selected = variants[0];
+   18 |         root_lines = sorted([root_bom ->:HasLine:->[?:BOMLine]], key=lambda (a: BOMLine) { (a.sequence, a.key); });
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:20:19
+   18 |         root_lines = sorted([root_bom ->:HasLine:->[?:BOMLine]], key=lambda (a: BOMLine) { (a.sequence, a.key); });
+   19 |         product_nodes = [root_lines ->:Component:->[?:Product]];
+   20 |         products: dict = {p.key: p for p in product_nodes};
+      |                   ^^^^
+   21 |         lines_by_bom: dict = {root_bom.key: root_lines};
+   22 |         product_boms: dict = {};
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:21:23
+   19 |         product_nodes = [root_lines ->:Component:->[?:Product]];
+   20 |         products: dict = {p.key: p for p in product_nodes};
+   21 |         lines_by_bom: dict = {root_bom.key: root_lines};
+      |                       ^^^^
+   22 |         product_boms: dict = {};
+   23 |         current: list = list(products.values());
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:22:23
+   20 |         products: dict = {p.key: p for p in product_nodes};
+   21 |         lines_by_bom: dict = {root_bom.key: root_lines};
+   22 |         product_boms: dict = {};
+      |                       ^^^^
+   23 |         current: list = list(products.values());
+   24 |         preload_batches: list = [];
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:23:18
+   21 |         lines_by_bom: dict = {root_bom.key: root_lines};
+   22 |         product_boms: dict = {};
+   23 |         current: list = list(products.values());
+      |                  ^^^^
+   24 |         preload_batches: list = [];
+   25 |         bom_query_batches: list = [];
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:24:26
+   22 |         product_boms: dict = {};
+   23 |         current: list = list(products.values());
+   24 |         preload_batches: list = [];
+      |                          ^^^^
+   25 |         bom_query_batches: list = [];
+   26 |         while current {
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:25:28
+   23 |         current: list = list(products.values());
+   24 |         preload_batches: list = [];
+   25 |         bom_query_batches: list = [];
+      |                            ^^^^
+   26 |         while current {
+   27 |             unique: dict = {p.key: p for p in current if p.key not in product_boms};
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:27:21
+   25 |         bom_query_batches: list = [];
+   26 |         while current {
+   27 |             unique: dict = {p.key: p for p in current if p.key not in product_boms};
+      |                     ^^^^
+   28 |             current = list(unique.values());
+   29 |             if not current { break; }
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:32:20
+   30 |             preload_batches.append(sorted([p.key for p in current]));
+   31 |             eligible = [p for p in current if not p.is_service];
+   32 |             found: list = [];
+      |                    ^^^^
+   33 |             if eligible {
+   34 |                 bom_query_batches.append(sorted([p.key for p in eligible]));
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:35:68
+   33 |             if eligible {
+   34 |                 bom_query_batches.append(sorted([p.key for p in eligible]));
+   35 |                 found = [eligible ->:HasBOM:->[?:ManufacturingBOM, active == True, bom_type == "phantom"]];
+      |                                                                    ^^^^^^
+   36 |             }
+   37 |             chosen: dict = {};
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:35:84
+   33 |             if eligible {
+   34 |                 bom_query_batches.append(sorted([p.key for p in eligible]));
+   35 |                 found = [eligible ->:HasBOM:->[?:ManufacturingBOM, active == True, bom_type == "phantom"]];
+      |                                                                                    ^^^^^^^^
+   36 |             }
+   37 |             chosen: dict = {};
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:37:21
+   35 |                 found = [eligible ->:HasBOM:->[?:ManufacturingBOM, active == True, bom_type == "phantom"]];
+   36 |             }
+   37 |             chosen: dict = {};
+      |                     ^^^^
+   38 |             for bom in sorted(found, key=lambda (b: ManufacturingBOM) { (b.sequence, b.key); }) {
+   39 |                 # Fixture is the explicit one-active-product-specific-BOM subset.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:48:26
+   46 |             }
+   47 |             selected_boms = list(chosen.values());
+   48 |             level_lines: list = [];
+      |                          ^^^^
+   49 |             if selected_boms { level_lines = [selected_boms ->:HasLine:->[?:BOMLine]]; }
+   50 |             for bom in selected_boms { lines_by_bom[bom.key] = sorted([line for line in level_lines if line.bom_key == bom.key], key=lambda (a: BOMLine) { (a.sequence, a.key); }); }
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:51:28
+   49 |             if selected_boms { level_lines = [selected_boms ->:HasLine:->[?:BOMLine]]; }
+   50 |             for bom in selected_boms { lines_by_bom[bom.key] = sorted([line for line in level_lines if line.bom_key == bom.key], key=lambda (a: BOMLine) { (a.sequence, a.key); }); }
+   51 |             next_products: list = [];
+      |                            ^^^^
+   52 |             if level_lines { next_products = [level_lines ->:Component:->[?:Product]]; }
+   53 |             for p in next_products { products[p.key] = p; }
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:56:20
+   54 |             current = [p for p in next_products if p.key not in product_boms];
+   55 |         }
+   56 |         boms_done: list = [{"bom": root_bom.key, "quantity": self.quantity, "product_context": selected.key, "parent_line": None}];
+      |                    ^^^^
+   57 |         lines_done: list = [];
+   58 |         skipped: list = [];
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:57:21
+   55 |         }
+   56 |         boms_done: list = [{"bom": root_bom.key, "quantity": self.quantity, "product_context": selected.key, "parent_line": None}];
+   57 |         lines_done: list = [];
+      |                     ^^^^
+   58 |         skipped: list = [];
+   59 |         queue: list = [{"line": line, "product": selected, "quantity": self.quantity, "parent_line": None, "path": []} for line in root_lines];
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:58:18
+   56 |         boms_done: list = [{"bom": root_bom.key, "quantity": self.quantity, "product_context": selected.key, "parent_line": None}];
+   57 |         lines_done: list = [];
+   58 |         skipped: list = [];
+      |                  ^^^^
+   59 |         queue: list = [{"line": line, "product": selected, "quantity": self.quantity, "parent_line": None, "path": []} for line in root_lines];
+   60 |         while queue {
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "list" used without type arguments, defaulting to "list[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:59:16
+   57 |         lines_done: list = [];
+   58 |         skipped: list = [];
+   59 |         queue: list = [{"line": line, "product": selected, "quantity": self.quantity, "parent_line": None, "path": []} for line in root_lines];
+      |                ^^^^
+   60 |         while queue {
+   61 |             item = queue.pop(0); line = item["line"]; parent_product = item["product"];
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:84:16
+   82 | walker SuiteRoot { can identify with Root entry { report jid(root); } }
+   83 | walker SuiteImport {
+   84 |     has roots: dict;
+      |                ^^^^
+   85 |     can load with Root entry { report import_graph({"Product": Product, "ManufacturingBOM": ManufacturingBOM, "BOMLine": BOMLine}, {"HasLine": HasLine, "Component": Component, "HasBOM": HasBOM, "ForVariant": ForVariant}, self.roots); }
+   86 | }
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:87:36
+   85 |     can load with Root entry { report import_graph({"Product": Product, "ManufacturingBOM": ManufacturingBOM, "BOMLine": BOMLine}, {"HasLine": HasLine, "Component": Component, "HasBOM": HasBOM, "ForVariant": ForVariant}, self.roots); }
+   86 | }
+   87 | walker SuiteInspect { has mapping: dict; can inspect with Root entry { report inspect_graph(self.mapping); } }
+      |                                    ^^^^
+   88 | 
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W2075]: Redundant comparison to boolean literal — use the expression directly
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/odoo_phantom_bom/server.jac:35:68
+   33 |             if eligible {
+   34 |                 bom_query_batches.append(sorted([p.key for p in eligible]));
+   35 |                 found = [eligible ->:HasBOM:->[?:ManufacturingBOM, active == True, bom_type == "phantom"]];
+      |                                                                    ^^^^^^^^^^^^^^
+   36 |             }
+   37 |             chosen: dict = {};
+  → run 'jac guide jac-sv-persistence' for guidance
+
+============================== 1 passed in 1.05s ===============================

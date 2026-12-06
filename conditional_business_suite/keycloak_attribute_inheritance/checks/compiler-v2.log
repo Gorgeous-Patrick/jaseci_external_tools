@@ -1,0 +1,46 @@
+[dev] jac dev mode - using compiler source at /home/baichuan/jaseci/jac-ttg/jac
+  Checking /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac...
+/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac ok [100%]
+
+=================================== FAILURES ===================================
+ /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac 
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac:23:61
+   21 |     def group_values(group: Group) -> set[str] {
+   22 |         self.group_entries.append(group.key);
+   23 |         attributes = [group ->:HasAttribute:->[?:Attribute, name==self.attribute_name]];
+      |                                                             ^^^^
+   24 |         values: set[str] = set();
+   25 |         for attribute in attributes { values.add(attribute.value); }
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1051]: Expression type could not be resolved (Unknown)
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac:38:55
+   36 | 
+   37 |     can read with UserAccount entry {
+   38 |         attributes = [->:HasAttribute:->[?:Attribute, name==self.attribute_name]];
+      |                                                       ^^^^
+   39 |         attributes.sort(key=lambda (row: Attribute) { row.position; });
+   40 |         local_values: list[str] = [];
+help: Often fixed by adding a more specific type annotation to the relevant declaration (e.g., 'list[Task]' instead of bare 'list', or annotating an unannotated parameter or attribute). Can also indicate an unresolved import, a forward reference the checker cannot bind, or fallout from an upstream error.
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac:73:16
+   71 | walker SuiteRoot { can identify with Root entry { report jid(here); } }
+   72 | walker SuiteImport {
+   73 |     has roots: dict;
+      |                ^^^^
+   74 |     can load with Root entry {
+   75 |         if [-->] { raise ValueError("Fixture root is not empty"); }
+  → run 'jac guide jac-types' for guidance
+[WARNING] warning[W1036]: Generic type "dict" used without type arguments, defaulting to "dict[any]"; consider adding explicit type arguments
+  --> /home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/keycloak_attribute_inheritance/checks/source-v1/server.jac:81:18
+   79 | }
+   80 | walker SuiteInspect {
+   81 |     has mapping: dict;
+      |                  ^^^^
+   82 |     can inspect with Root entry { report inspect_graph(self.mapping); }
+   83 | }
+  → run 'jac guide jac-types' for guidance
+
+============================== 1 passed in 0.99s ===============================

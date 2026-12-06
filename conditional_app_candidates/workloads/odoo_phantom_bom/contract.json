@@ -1,0 +1,72 @@
+{
+  "id": "odoo_phantom_bom",
+  "app": "Odoo",
+  "workload": "Phantom/variant BOM explosion",
+  "priority": 5,
+  "recommendation": "optimized_control",
+  "entrypoint": "mrp.bom.explode -> preload_phantom_boms and _skip_bom_line",
+  "shape": "Nested kit/phantom BOMs with variant-dependent line skipping and ordered expansion.",
+  "scale_driver": "Assembly levels, lines and selected variants.",
+  "branch_data": "Variant matching and whether a component has a phantom BOM.",
+  "read_scope": "BOM explosion/report reads only, not order confirmation or manufacturing writes.",
+  "expected_visit_quantity": "Selected BOM/line expansion counts, distinct from BFS preloading reads.",
+  "preserve": [
+    "Existing BFS preloader, shared cache and ORM batching",
+    "Variant predicates, quantity/UOM conversion and component order",
+    "Do not remove upstream prefetch to create an N+1 baseline"
+  ],
+  "compiler_gap": [
+    "Branching multitype traversal and variant predicates",
+    "Quantity/UOM logic requires explicit effect/dependency analysis"
+  ],
+  "baseline_caveat": "Pinned current 18.0 source already preloads all reachable phantom BOMs in batches. This is a strong comparison/control, not the first expected TTG speedup case.",
+  "proposed_cases": [
+    "Default optimized upstream behavior",
+    "Same variant mix across shallow/wide and deeper BOMs"
+  ],
+  "evidence": [
+    {
+      "repo": "odoo/odoo",
+      "commit": "33254ef596a7a05235c1bc287f840663c2220120",
+      "path": "upstream/odoo/odoo/addons/mrp/models/mrp_bom.py",
+      "sha256": "4cf21a7d2d3da07703e6a32b212662091ad9f36f66e42bf3b71cea1179eacd9d",
+      "lines": [
+        396,
+        423
+      ],
+      "symbol": "preload_phantom_boms",
+      "url": "https://github.com/odoo/odoo/blob/33254ef596a7a05235c1bc287f840663c2220120/addons/mrp/models/mrp_bom.py#L396-L423"
+    },
+    {
+      "repo": "odoo/odoo",
+      "commit": "33254ef596a7a05235c1bc287f840663c2220120",
+      "path": "upstream/odoo/odoo/addons/mrp/models/mrp_bom.py",
+      "sha256": "4cf21a7d2d3da07703e6a32b212662091ad9f36f66e42bf3b71cea1179eacd9d",
+      "lines": [
+        425,
+        475
+      ],
+      "symbol": "explode",
+      "url": "https://github.com/odoo/odoo/blob/33254ef596a7a05235c1bc287f840663c2220120/addons/mrp/models/mrp_bom.py#L425-L475"
+    },
+    {
+      "repo": "odoo/odoo",
+      "commit": "33254ef596a7a05235c1bc287f840663c2220120",
+      "path": "upstream/odoo/odoo/addons/mrp/models/mrp_bom.py",
+      "sha256": "4cf21a7d2d3da07703e6a32b212662091ad9f36f66e42bf3b71cea1179eacd9d",
+      "lines": [
+        730,
+        756
+      ],
+      "symbol": "_skip_bom_line",
+      "url": "https://github.com/odoo/odoo/blob/33254ef596a7a05235c1bc287f840663c2220120/addons/mrp/models/mrp_bom.py#L730-L756"
+    }
+  ],
+  "status": "source_verified_port_pending",
+  "jac_port": false,
+  "native_correctness": false,
+  "performance_measured": false,
+  "compiler_catalog_templates": null,
+  "sqlregion_templates": null,
+  "core_paper_dataset": false
+}

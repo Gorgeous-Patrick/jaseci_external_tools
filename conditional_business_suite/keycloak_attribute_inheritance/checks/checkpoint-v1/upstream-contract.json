@@ -1,0 +1,89 @@
+{
+  "id": "keycloak_attribute_inheritance",
+  "app": "Keycloak",
+  "workload": "Inherited user/group attribute resolution",
+  "priority": 2,
+  "recommendation": "primary_chain_and_fanout",
+  "entrypoint": "OIDC UserAttributeMapper.setClaim -> KeycloakModelUtils.resolveAttribute(user/group, name, aggregateAttrs)",
+  "shape": "User -> groups -> parent chain. A nonempty user attribute can stop immediately; a group follows its parent only when local values are empty or aggregation is requested.",
+  "scale_driver": "Groups per user and ancestor depth; a nonaggregating user lookup may search multiple groups until the first result. Deep/many-group settings must be declared stress fixtures, not claimed typical deployments.",
+  "branch_data": "Presence of actual matching attribute rows; parent ID; aggregateAttrs request/config input.",
+  "read_scope": "Attribute resolution used during claim mapping, not the full login/token issuance workflow.",
+  "expected_visit_quantity": "Number of parent/group resolver entries actually reached; shared ancestors may be revisited across groups.",
+  "preserve": [
+    "User local attributes have precedence when aggregateAttrs=false",
+    "Group results use set semantics; the user-local early return is a list",
+    "User group stream first-result behavior; do not invent upstream ordering",
+    "Attribute rows remain separate objects; never precompute an inherited value or continue flag",
+    "Aggregate=true is a deterministic comparison, not a conditional prediction win"
+  ],
+  "compiler_gap": [
+    "Parent continuation depends on an Access result (attribute emptiness), not only a here scalar",
+    "User group fan-out and short-circuit across groups",
+    "A faithful port must retain attribute-read plus parent-read dependency"
+  ],
+  "baseline_caveat": "JPA/cache can satisfy repeated attribute/parent reads; accesses do not imply one SQL per call. No promise of enough work in a typical shallow hierarchy.",
+  "proposed_cases": [
+    "Local hit, first parent hit, distant hit, absent attribute",
+    "Several groups sharing ancestors",
+    "Aggregate=false and true separately",
+    "Depth and group-count sweeps with matching positions fixed before timing"
+  ],
+  "evidence": [
+    {
+      "repo": "keycloak/keycloak",
+      "commit": "632f214aa2d668e8b59920c3dfcc449da68254a4",
+      "path": "upstream/keycloak/keycloak/services/src/main/java/org/keycloak/protocol/oidc/mappers/UserAttributeMapper.java",
+      "sha256": "49c8d36ca236b0eabcf8f3699526b1fef37a904592f55970ed5d1b1309cb3cab",
+      "lines": [
+        96,
+        104
+      ],
+      "symbol": "setClaim",
+      "url": "https://github.com/keycloak/keycloak/blob/632f214aa2d668e8b59920c3dfcc449da68254a4/services/src/main/java/org/keycloak/protocol/oidc/mappers/UserAttributeMapper.java#L96-L104"
+    },
+    {
+      "repo": "keycloak/keycloak",
+      "commit": "632f214aa2d668e8b59920c3dfcc449da68254a4",
+      "path": "upstream/keycloak/keycloak/server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java",
+      "sha256": "fb83b8a465a35a353e57039df4640887b7b07640f5952883b23ece8a4998201c",
+      "lines": [
+        616,
+        645
+      ],
+      "symbol": "resolveAttribute overloads",
+      "url": "https://github.com/keycloak/keycloak/blob/632f214aa2d668e8b59920c3dfcc449da68254a4/server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java#L616-L645"
+    },
+    {
+      "repo": "keycloak/keycloak",
+      "commit": "632f214aa2d668e8b59920c3dfcc449da68254a4",
+      "path": "upstream/keycloak/keycloak/model/jpa/src/main/java/org/keycloak/models/jpa/GroupAdapter.java",
+      "sha256": "4c425a44253d987c370ec8e040e9dc9769ce0f8a6e4d7708622f4cdcdef00fb7",
+      "lines": [
+        85,
+        94
+      ],
+      "symbol": "getParent/getParentId",
+      "url": "https://github.com/keycloak/keycloak/blob/632f214aa2d668e8b59920c3dfcc449da68254a4/model/jpa/src/main/java/org/keycloak/models/jpa/GroupAdapter.java#L85-L94"
+    },
+    {
+      "repo": "keycloak/keycloak",
+      "commit": "632f214aa2d668e8b59920c3dfcc449da68254a4",
+      "path": "upstream/keycloak/keycloak/model/jpa/src/main/java/org/keycloak/models/jpa/GroupAdapter.java",
+      "sha256": "4c425a44253d987c370ec8e040e9dc9769ce0f8a6e4d7708622f4cdcdef00fb7",
+      "lines": [
+        243,
+        249
+      ],
+      "symbol": "getAttributeStream",
+      "url": "https://github.com/keycloak/keycloak/blob/632f214aa2d668e8b59920c3dfcc449da68254a4/model/jpa/src/main/java/org/keycloak/models/jpa/GroupAdapter.java#L243-L249"
+    }
+  ],
+  "status": "source_verified_port_pending",
+  "jac_port": false,
+  "native_correctness": false,
+  "performance_measured": false,
+  "compiler_catalog_templates": null,
+  "sqlregion_templates": null,
+  "core_paper_dataset": false
+}
