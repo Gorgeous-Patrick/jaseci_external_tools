@@ -1,5 +1,7 @@
 # OpenMRS concept-set expansion
 
+**适合性更新（2026-12-07）：适合 TTG。** 用户已确认将本读取路径纳入适合应用；moderate/larger 已完成 Off/Base/Adaptive、每模式三进程的原版移植验证，目录为 1 SQLBlock / 1 SQLRegion。Adaptive 提速、Base 变慢均保留；不代表整个 OpenMRS 或任意规模均提速。
+
 Pinned contract: ../../conditional_app_candidates/workloads/openmrs_concept_set/contract.json.
 OpenMRS commit 9119330f2d6fe27c7ca4a2881f749093a26efdbc,
 ConceptServiceImpl.getConceptsByConceptSet/explodeConceptSetHelper and

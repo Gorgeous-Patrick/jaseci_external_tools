@@ -1,5 +1,7 @@
 # Keycloak attribute inheritance
 
+**适合性更新（2026-12-07）：适合 TTG。** 用户已确认将本读取路径纳入适合应用；已完成 Off/Base/Adaptive、每模式三进程的原版移植验证。已测规模：moderate；实际目录 3 SQLBlock / 1 SQLRegion。此标记限于该读取路径及已测 fixture，不代表整个上游系统或所有模式均提速；Base 变慢结果保留。Keycloak composite roles 不因本标记自动升级。
+
 Pinned contract: ../../conditional_app_candidates/workloads/keycloak_attribute_inheritance/contract.json.
 Keycloak26 commit 632f214aa2d668e8b59920c3dfcc449da68254a4,
 KeycloakModelUtils.resolveAttribute and GroupAdapter. This ports the read
