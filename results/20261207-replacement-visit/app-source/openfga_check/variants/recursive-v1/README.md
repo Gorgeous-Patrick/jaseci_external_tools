@@ -1,0 +1,18 @@
+# OpenFGA 固定权限模型的串行语义端口
+
+上游 commit `d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1`：
+https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1/internal/graph/check.go
+以及 pkg/storage/postgres/postgres.go 中真实 tuple 读取。上游副本/SHA见 provenance.json，Apache-2.0。
+
+这是固定 authorization model 的 Jac 语义子集，不是 Go LocalChecker 调度器/查询规划器的等价性能移植：
+- document/folder viewer = 直接user授权 OR group#member OR viewer from parent；group member = 直接user OR group#member。
+- PermissionObject 表示上述 userset；DirectGrant、UsersetTuple 是实际持久化关系行，关系类型及目标类型在 fixture 校验。
+- 固定请求 user/context；本实验条件是半开时间窗口 not_before <= now < expires，简单条件本身不宣称必须预测。
+- 支持直接允许、深处允许、拒绝、过期、共享子图、环。branch-local path 检测环返回False；depth32报错。按当前支持的固定relation，每个object只对应一种被查询关系，所以path/cache key中object足以唯一标识请求的object/relation/user。
+- 正负tuple结果均有请求内缓存，原生Jac anchor缓存照常；不以取消应用缓存制造N+1。
+- 使用固定串行union求值、允许时短路。上游union可以并发，且有planner/fast paths/跨请求cache；本端口没有复制这些执行优化，不能据此宣称TTG胜过完整OpenFGA，也不能用串行probe顺序冒充上游默认顺序。
+- 本轮不覆盖 intersection/exclusion、wildcard、CEL一般表达式、malformed schema/context错误与取消/错误聚合的并发语义。不把这些路径改为静默允许。只向验证过的固定schema发起请求。所有三模式使用相同语义与执行方式。
+
+fixture是7/63/255层级object加两个shared/cycle group的构造负载（并非255深度，主体是二叉层级），不是上游官方规模。grant放在root/最右叶/shared组；固定四种请求 direct/deep/deny/expired。oracle通过有效关系的最小不动点求权限，不复用递归DFS。图中的所有实体/字段/边在setup和postverify验证。
+
+本候选是否适合当前编译器由实际catalog与测量决定，不因为结构深就认定可融合。权限结果始终由原生执行验证，预测不得成为授权依据。
