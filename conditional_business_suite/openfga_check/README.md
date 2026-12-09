@@ -15,8 +15,14 @@ https://github.com/openfga/openfga/blob/d6e52d4f6b0fa0626bb479ed1ed38e6fdfac65d1
 
 fixture是7/63/255层级object加两个shared/cycle group的构造负载（并非255深度，主体是二叉层级），不是上游官方规模。grant放在root/最右叶/shared组；固定四种请求 direct/deep/deny/expired。oracle通过有效关系的最小不动点求权限，不复用递归DFS。图中的所有实体/字段/边在setup和postverify验证。
 
-本候选是否适合当前编译器由实际catalog与测量决定，不因为结构深就认定可融合。权限结果始终由原生执行验证，预测不得成为授权依据。
+本端口的当前适合性已由下述实际测量和用户确认确定。权限结果始终由原生执行验证，预测不得成为授权依据。
 
 ## Visit variant (2026-12-07)
 
 The current PermissionVisit walker uses front-insert visits (`visit : 0 : ...`) and request-local branch contexts to preserve the previous serial depth-first evaluation order. Direct grants precede userset traversal, the first successful branch disengages, and depth/cycle/time checks retain their order. Request-local grant/tuple caches remain. PermissionCheck emits one Boolean report after its inner walker returns. The original recursive source and documentation are preserved under `variants/recursive-v1`. This remains the declared serial fixed-model subset, not OpenFGA's full concurrent planner. Reordering visits may be unsupported by the current fusion certificate; coverage and performance must be measured.
+
+## 适合性确认（2026-12-09）
+
+用户明确确认本端口为适合的 benchmark app，纳入后续适合集合的 Off/Base/Adaptive 对照。Dec8 clarity1 DB / 本机 runtime 实测：Adaptive 每请求提交1个异构条件 SQLRegion；完整4操作 workflow 仍有3453次原生 Access、3453个单读动态 SQLBlock，提交4个 region。静态3种 block 模板不能冒充3个动态 block。Adaptive 比 Off 快68.67%；Base 慢5.28%的结果保留。这是条件 SQLRegion 融合案例，不自动替换 JDrive。
+
+范围仅限上述语义子集和构造负载；原失败/未融合结果保留。适合不表示所有模式或规模都提速，也不等于已证明预测校准准确。权威登记见 [benchmark_candidates.json](../../benchmark_candidates.json)，完整方法与三进程向量见[Dec8 报告](../../../project-notes/measurements/ttg-visit-region-20261208/delivery-v1/REPORT-zh.md)。

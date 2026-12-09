@@ -25,9 +25,11 @@ walker PermissionVisit {
         branch = set(context["path"]);
         branch.add(here.key);
         if here.key not in self.grant_cache {
-            self.grant_cache[here.key] = [->:HasGrant:->[?:DirectGrant, subject==self.user]];
+            grants = [->:HasGrant:->[?:DirectGrant, subject==self.user]];
+            self.grant_cache[here.key] = grants;
         }
-        for grant in self.grant_cache[here.key] {
+        else { grants = self.grant_cache[here.key]; }
+        for grant in grants {
             if grant.not_before <= self.now and self.now < grant.expires {
                 self.allowed = True;
                 disengage;
@@ -35,9 +37,10 @@ walker PermissionVisit {
             }
         }
         if here.key not in self.tuple_cache {
-            self.tuple_cache[here.key] = [->:HasUserset:->[?:UsersetTuple]];
+            tuples = [->:HasUserset:->[?:UsersetTuple]];
+            self.tuple_cache[here.key] = tuples;
         }
-        tuples = self.tuple_cache[here.key];
+        else { tuples = self.tuple_cache[here.key]; }
         tuples.sort(key=lambda (row: UsersetTuple) { row.position; });
         next_contexts: list[dict] = [];
         for row in tuples {
