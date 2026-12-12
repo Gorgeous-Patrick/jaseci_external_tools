@@ -1,0 +1,33 @@
+--- prior/business.js
++++ cache-matched/business.js
+@@ -7,7 +7,10 @@
+   if (first === null) throw new Error('Permission origin not found for actor');
+   const user = input.user, now = input.now ?? 100, maxDepth = input.max_depth ?? 32;
+   const pending = [{type: 'object', row: first, path: new Set(), depth: 0}];
+-  const grantCache = new Map(), tupleCache = new Map();
++  // All caches are request-local. Actor, query shape/order and transaction are fixed
++  // within this invocation; the target-query cache therefore keys by tuple UUID.
++  // Cache only relationship results, never authorization/path/depth decisions.
++  const grantCache = new Map(), tupleCache = new Map(), targetCache = new Map();
+   while (pending.length > 0) {
+     const context = pending.shift(), here = context.row;
+     if (context.type === 'object') {
+@@ -39,10 +42,14 @@
+         next.push({type: 'tuple', row: tuples[i], path: branch, depth: context.depth});
+       pending.unshift(...next);
+     } else if (here.not_before <= now && now < here.expires) {
+-      const targets = await TargetForTuple.findAll({
+-        where: {parent_id: here.id, owner_id: actor},
+-        order: [['seq','ASC'], ['edge_id','ASC']],
+-      });
++      let targets;
++      if (!targetCache.has(here.id)) {
++        targets = await TargetForTuple.findAll({
++          where: {parent_id: here.id, owner_id: actor},
++          order: [['seq','ASC'], ['edge_id','ASC']],
++        });
++        targetCache.set(here.id, targets);
++      } else targets = targetCache.get(here.id);
+       if (targets.length !== 1) throw new Error('Userset tuple must name one object');
+       pending.unshift({type: 'object', row: targets[0], path: context.path, depth: context.depth+1});
+     }
