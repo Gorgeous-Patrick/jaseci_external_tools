@@ -1,0 +1,2553 @@
+{
+  "passed": true,
+  "source": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+  "source_sha256": "d64fc6e71a8328f84c40625f01a72f7cba81d774b8e169222e75e616572b550b",
+  "walkers": [
+    {
+      "walker": "AtlasLineageCollect",
+      "diagnostics": [],
+      "certificate": {
+        "version": 1,
+        "kind": "output_tree",
+        "traversal": "visit_dependencies",
+        "source_digest": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66",
+        "ability": "dataset",
+        "source_type": "AtlasDataset",
+        "handlers": [
+          {
+            "ability": "dataset",
+            "source_type": "AtlasDataset"
+          },
+          {
+            "ability": "process",
+            "source_type": "AtlasProcess"
+          }
+        ],
+        "rules": [
+          {
+            "rule_id": 0,
+            "source_type": "AtlasDataset",
+            "ability": "dataset",
+            "hops": [
+              [
+                "AtlasProcessInput",
+                null,
+                1
+              ]
+            ],
+            "predicates": [],
+            "line": 24,
+            "column": 15,
+            "conditional": false,
+            "traversal": true,
+            "source_guards": [],
+            "edge_visit": true
+          },
+          {
+            "rule_id": 1,
+            "source_type": "AtlasProcess",
+            "ability": "process",
+            "hops": [
+              [
+                "AtlasProcessOutput",
+                null,
+                2
+              ]
+            ],
+            "predicates": [],
+            "line": 33,
+            "column": 15,
+            "conditional": false,
+            "traversal": true,
+            "source_guards": [],
+            "edge_visit": true
+          }
+        ],
+        "visits": [
+          {
+            "rule_id": 0,
+            "source": "AtlasDataset",
+            "target": null,
+            "ability": "dataset",
+            "line": 24,
+            "column": 9,
+            "conditional": false
+          },
+          {
+            "rule_id": 1,
+            "source": "AtlasProcess",
+            "target": null,
+            "ability": "process",
+            "line": 33,
+            "column": 9,
+            "conditional": false
+          }
+        ],
+        "model_inputs": {},
+        "self_inputs": {},
+        "private_fields": {
+          "seen": "set[str]",
+          "headers": "list[dict]",
+          "relations": "list[dict]"
+        },
+        "primitive_fields": {
+          "AtlasProcessInput": {
+            "dataset_guid": "str",
+            "process_guid": "str",
+            "guid": "str"
+          },
+          "AtlasProcessOutput": {
+            "process_guid": "str",
+            "dataset_guid": "str",
+            "guid": "str"
+          },
+          "AtlasDataset": {
+            "guid": "str",
+            "type_name": "str",
+            "name": "str",
+            "qualified_name": "str",
+            "status": "str"
+          },
+          "AtlasProcess": {
+            "guid": "str",
+            "type_name": "str",
+            "name": "str",
+            "qualified_name": "str",
+            "status": "str"
+          }
+        },
+        "builtins": [],
+        "memo_fields": {},
+        "dedup_fields": [
+          {
+            "source_type": "AtlasDataset",
+            "field": "guid",
+            "container": "seen",
+            "mutation": "self.seen.add(here.guid)"
+          }
+        ],
+        "conditional": false,
+        "max_depth": 64,
+        "min_expected_visits": 0.2,
+        "exit_abilities": [],
+        "dependency_proof": "Read-only current-origin paths; query-list aliases and scalar-key sorting preserve membership; native control/queue/cache/effects remain authoritative",
+        "edge_handlers": [
+          {
+            "ability": "input_relation",
+            "source_type": "AtlasProcessInput"
+          },
+          {
+            "ability": "output_relation",
+            "source_type": "AtlasProcessOutput"
+          }
+        ]
+      },
+      "plan": {
+        "version": 2,
+        "access_plan": {
+          "version": 4,
+          "abilities": {
+            "dataset": {
+              "trigger": "AtlasDataset",
+              "demands": [],
+              "rejections": [
+                {
+                  "file": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+                  "line": 20,
+                  "reason": "Scalar depends on unresolved local/call/effect",
+                  "calls": []
+                }
+              ],
+              "resumed_regions": []
+            },
+            "input_relation": {
+              "trigger": "AtlasProcessInput",
+              "demands": [],
+              "rejections": [
+                {
+                  "file": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+                  "line": 27,
+                  "reason": "Unresolved receiver/method: self . relations . append",
+                  "calls": []
+                }
+              ],
+              "resumed_regions": []
+            },
+            "process": {
+              "trigger": "AtlasProcess",
+              "demands": [],
+              "rejections": [
+                {
+                  "file": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+                  "line": 31,
+                  "reason": "Unresolved receiver/method: self . headers . append",
+                  "calls": []
+                }
+              ],
+              "resumed_regions": []
+            },
+            "output_relation": {
+              "trigger": "AtlasProcessOutput",
+              "demands": [],
+              "rejections": [
+                {
+                  "file": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+                  "line": 36,
+                  "reason": "Unresolved receiver/method: self . relations . append",
+                  "calls": []
+                }
+              ],
+              "resumed_regions": []
+            }
+          },
+          "contract": "Access decides payload demand; Visit scheduling is separate. Unknown effects terminate speculative regions. Later native branch/body/join hooks bind live locals, without evaluating unknown conditions or reusing stale pre-call bindings. Loops and exception regions are not resumed yet.",
+          "background_sql": {
+            "version": 1,
+            "max_rows": 2048,
+            "programs": {
+              "dataset:-1": {
+                "trigger": "AtlasDataset",
+                "demands": [],
+                "fusion_pairs": [],
+                "finite_block": null,
+                "sql_block_id": "visit-block:eb47a7490dce28f30691672d"
+              },
+              "input_relation:-1": {
+                "trigger": "AtlasProcessInput",
+                "demands": [],
+                "fusion_pairs": [],
+                "finite_block": null
+              },
+              "process:-1": {
+                "trigger": "AtlasProcess",
+                "demands": [],
+                "fusion_pairs": [],
+                "finite_block": null,
+                "sql_block_id": "visit-block:eb47a7490dce28f30691672d"
+              },
+              "output_relation:-1": {
+                "trigger": "AtlasProcessOutput",
+                "demands": [],
+                "fusion_pairs": [],
+                "finite_block": null
+              }
+            },
+            "contract": "Finite emitted demands only; unsupported is native, never continuation interpretation"
+          },
+          "sql_blocks": {
+            "visit-block:eb47a7490dce28f30691672d": {
+              "block_id": "visit-block:eb47a7490dce28f30691672d",
+              "source_key": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66",
+              "kind": "output_tree",
+              "members": [
+                {
+                  "member_id": "0",
+                  "native_shape_key": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66:0",
+                  "required": true,
+                  "ability": "dataset",
+                  "line": 24,
+                  "column": 15,
+                  "rule_id": 0
+                },
+                {
+                  "member_id": "1",
+                  "native_shape_key": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66:1",
+                  "required": true,
+                  "ability": "process",
+                  "line": 33,
+                  "column": 15,
+                  "rule_id": 1
+                }
+              ],
+              "member_ids": [
+                "0",
+                "1"
+              ],
+              "program_keys": [
+                "dataset:-1",
+                "process:-1"
+              ],
+              "certificate_key": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66",
+              "ability": "dataset",
+              "abilities": [
+                "dataset",
+                "process"
+              ]
+            }
+          },
+          "sql_regions": {},
+          "visit_dependency_points": {
+            "4": 0,
+            "11": 1
+          }
+        },
+        "sql_templates": {
+          "version": 1,
+          "sites": [
+            {
+              "event": 4,
+              "hops": [
+                [
+                  "AtlasProcessInput",
+                  null,
+                  1
+                ]
+              ],
+              "origin": "here"
+            },
+            {
+              "event": 11,
+              "hops": [
+                [
+                  "AtlasProcessOutput",
+                  null,
+                  2
+                ]
+              ],
+              "origin": "here"
+            }
+          ],
+          "batch": {
+            "open": {
+              "sql": "SELECT * FROM (SELECT * FROM (SELECT CAST(:p6 AS bigint) AS \"slot\", (\"_t0\".\"origin_order\" - CAST(:p7 AS bigint)) AS \"depth\", \"_t0\".\"origin_id\" AS \"origin_id\", \"_t1\".\"target_id\" AS \"target_id\", \"_t1\".\"edge_id\" AS \"edge_id\", \"_t1\".\"arch_type\" AS \"arch_type\", \"_t1\".\"arch_module\" AS \"arch_module\", \"_t1\".\"ord\" AS \"ord\", \"_t1\".\"arity\" AS \"arity\" FROM unnest(CAST(:origins_0 AS uuid[])) WITH ORDINALITY AS \"_t0\" (\"origin_id\", \"origin_order\") LEFT JOIN LATERAL (SELECT \"_t4\".\"id\" AS \"target_id\", \"_t3\".\"id\" AS \"edge_id\", \"_t4\".\"arch_type\" AS \"arch_type\", \"_t4\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t3\".\"seq\" ASC, \"_t3\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t3\" INNER JOIN \"anchors\" AS \"_t4\" ON ((\"_t4\".\"id\" = (CASE WHEN (\"_t3\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t3\".\"dst\" ELSE \"_t3\".\"src\" END)) AND (\"_t4\".\"kind\" = CAST(:p1 AS text)) AND CAST(:p2 AS boolean) AND CAST(:p3 AS boolean)) WHERE (((\"_t3\".\"kind\" = CAST(:p4 AS text)) AND ((\"_t3\".\"dst\" = \"_t0\".\"origin_id\") OR (\"_t3\".\"undirected\" AND (\"_t3\".\"src\" = \"_t0\".\"origin_id\"))) AND ((\"_t3\".\"arch_type\" = CAST(:p5 AS text)) OR (\"_t3\".\"arch_type\" IN (SELECT \"_t5\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t5\" WHERE (\"_t5\".\"ancestor\" = CAST(:p5 AS text)))))))) AS \"_t1\" ON CAST(:p0 AS boolean)) AS \"_union_l\" UNION ALL SELECT * FROM (SELECT CAST(:p14 AS bigint) AS \"slot\", (\"_t6\".\"origin_order\" - CAST(:p15 AS bigint)) AS \"depth\", \"_t6\".\"origin_id\" AS \"origin_id\", \"_t7\".\"target_id\" AS \"target_id\", \"_t7\".\"edge_id\" AS \"edge_id\", \"_t7\".\"arch_type\" AS \"arch_type\", \"_t7\".\"arch_module\" AS \"arch_module\", \"_t7\".\"ord\" AS \"ord\", \"_t7\".\"arity\" AS \"arity\" FROM unnest(CAST(:origins_1 AS uuid[])) WITH ORDINALITY AS \"_t6\" (\"origin_id\", \"origin_order\") LEFT JOIN LATERAL (SELECT \"_t10\".\"id\" AS \"target_id\", \"_t9\".\"id\" AS \"edge_id\", \"_t10\".\"arch_type\" AS \"arch_type\", \"_t10\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t9\".\"seq\" ASC, \"_t9\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t9\" INNER JOIN \"anchors\" AS \"_t10\" ON ((\"_t10\".\"id\" = (CASE WHEN (\"_t9\".\"src\" = \"_t6\".\"origin_id\") THEN \"_t9\".\"dst\" ELSE \"_t9\".\"src\" END)) AND (\"_t10\".\"kind\" = CAST(:p9 AS text)) AND CAST(:p10 AS boolean) AND CAST(:p11 AS boolean)) WHERE (((\"_t9\".\"kind\" = CAST(:p12 AS text)) AND ((\"_t9\".\"src\" = \"_t6\".\"origin_id\") OR (\"_t9\".\"undirected\" AND (\"_t9\".\"dst\" = \"_t6\".\"origin_id\"))) AND ((\"_t9\".\"arch_type\" = CAST(:p13 AS text)) OR (\"_t9\".\"arch_type\" IN (SELECT \"_t11\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t11\" WHERE (\"_t11\".\"ancestor\" = CAST(:p13 AS text)))))))) AS \"_t7\" ON CAST(:p8 AS boolean)) AS \"_union_r\") AS \"_set\" (\"slot\", \"depth\", \"origin_id\", \"target_id\", \"edge_id\", \"arch_type\", \"arch_module\", \"ord\", \"arity\") ORDER BY \"slot\" ASC, \"depth\" ASC, \"ord\" ASC LIMIT CAST(:row_limit AS bigint)",
+              "params": {
+                "p0": true,
+                "p1": "NodeAnchor",
+                "p2": true,
+                "p3": true,
+                "p4": "EdgeAnchor",
+                "p5": "AtlasProcessInput",
+                "p6": 0,
+                "p7": 1,
+                "p8": true,
+                "p9": "NodeAnchor",
+                "p10": true,
+                "p11": true,
+                "p12": "EdgeAnchor",
+                "p13": "AtlasProcessOutput",
+                "p14": 1,
+                "p15": 1
+              },
+              "slots": [
+                [
+                  "origins_0",
+                  "uuid[]",
+                  false
+                ],
+                [
+                  "origins_1",
+                  "uuid[]",
+                  false
+                ],
+                [
+                  "row_limit",
+                  "bigint",
+                  false
+                ]
+              ],
+              "nonnegative_slots": [
+                "row_limit"
+              ]
+            },
+            "gated": {
+              "sql": "SELECT * FROM (SELECT * FROM (SELECT CAST(:p14 AS bigint) AS \"slot\", (\"_t0\".\"origin_order\" - CAST(:p15 AS bigint)) AS \"depth\", \"_t0\".\"origin_id\" AS \"origin_id\", \"_t1\".\"target_id\" AS \"target_id\", \"_t1\".\"edge_id\" AS \"edge_id\", \"_t1\".\"arch_type\" AS \"arch_type\", \"_t1\".\"arch_module\" AS \"arch_module\", \"_t1\".\"ord\" AS \"ord\", \"_t1\".\"arity\" AS \"arity\" FROM unnest(CAST(:origins_0 AS uuid[])) WITH ORDINALITY AS \"_t0\" (\"origin_id\", \"origin_order\") LEFT JOIN LATERAL (SELECT \"_t4\".\"id\" AS \"target_id\", \"_t3\".\"id\" AS \"edge_id\", \"_t4\".\"arch_type\" AS \"arch_type\", \"_t4\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t3\".\"seq\" ASC, \"_t3\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t3\" INNER JOIN \"anchors\" AS \"_t4\" ON ((\"_t4\".\"id\" = (CASE WHEN (\"_t3\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t3\".\"dst\" ELSE \"_t3\".\"src\" END)) AND (\"_t4\".\"kind\" = CAST(:p1 AS text)) AND CAST(:p2 AS boolean) AND ((\"_t4\".\"root_id\" = CAST(:actor_uuid AS uuid)) OR (CAST(((\"_t4\".\"props\" -> CAST(:p3 AS text)) ->> CAST(:p4 AS text)) AS bigint) > CAST(:p5 AS bigint)) OR ((((\"_t4\".\"props\" -> CAST(:p3 AS text)) -> CAST(:p6 AS text)) -> CAST(:p7 AS text)) ? CAST(:actor_text AS text)) OR EXISTS (SELECT CAST(:p8 AS bigint) AS \"one\" FROM \"anchors\" AS \"_t5\" WHERE ((\"_t5\".\"kind\" = CAST(:p9 AS text)) AND (\"_t5\".\"src\" = CAST(:actor_uuid AS uuid)) AND ((((\"_t4\".\"props\" -> CAST(:p3 AS text)) -> CAST(:p10 AS text)) -> CAST(:p11 AS text)) ? CAST(\"_t5\".\"dst\" AS text)))))) WHERE (((\"_t3\".\"kind\" = CAST(:p12 AS text)) AND ((\"_t3\".\"dst\" = \"_t0\".\"origin_id\") OR (\"_t3\".\"undirected\" AND (\"_t3\".\"src\" = \"_t0\".\"origin_id\"))) AND ((\"_t3\".\"arch_type\" = CAST(:p13 AS text)) OR (\"_t3\".\"arch_type\" IN (SELECT \"_t6\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t6\" WHERE (\"_t6\".\"ancestor\" = CAST(:p13 AS text)))))))) AS \"_t1\" ON CAST(:p0 AS boolean)) AS \"_union_l\" UNION ALL SELECT * FROM (SELECT CAST(:p30 AS bigint) AS \"slot\", (\"_t7\".\"origin_order\" - CAST(:p31 AS bigint)) AS \"depth\", \"_t7\".\"origin_id\" AS \"origin_id\", \"_t8\".\"target_id\" AS \"target_id\", \"_t8\".\"edge_id\" AS \"edge_id\", \"_t8\".\"arch_type\" AS \"arch_type\", \"_t8\".\"arch_module\" AS \"arch_module\", \"_t8\".\"ord\" AS \"ord\", \"_t8\".\"arity\" AS \"arity\" FROM unnest(CAST(:origins_1 AS uuid[])) WITH ORDINALITY AS \"_t7\" (\"origin_id\", \"origin_order\") LEFT JOIN LATERAL (SELECT \"_t11\".\"id\" AS \"target_id\", \"_t10\".\"id\" AS \"edge_id\", \"_t11\".\"arch_type\" AS \"arch_type\", \"_t11\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t10\".\"seq\" ASC, \"_t10\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t10\" INNER JOIN \"anchors\" AS \"_t11\" ON ((\"_t11\".\"id\" = (CASE WHEN (\"_t10\".\"src\" = \"_t7\".\"origin_id\") THEN \"_t10\".\"dst\" ELSE \"_t10\".\"src\" END)) AND (\"_t11\".\"kind\" = CAST(:p17 AS text)) AND CAST(:p18 AS boolean) AND ((\"_t11\".\"root_id\" = CAST(:actor_uuid AS uuid)) OR (CAST(((\"_t11\".\"props\" -> CAST(:p19 AS text)) ->> CAST(:p20 AS text)) AS bigint) > CAST(:p21 AS bigint)) OR ((((\"_t11\".\"props\" -> CAST(:p19 AS text)) -> CAST(:p22 AS text)) -> CAST(:p23 AS text)) ? CAST(:actor_text AS text)) OR EXISTS (SELECT CAST(:p24 AS bigint) AS \"one\" FROM \"anchors\" AS \"_t12\" WHERE ((\"_t12\".\"kind\" = CAST(:p25 AS text)) AND (\"_t12\".\"src\" = CAST(:actor_uuid AS uuid)) AND ((((\"_t11\".\"props\" -> CAST(:p19 AS text)) -> CAST(:p26 AS text)) -> CAST(:p27 AS text)) ? CAST(\"_t12\".\"dst\" AS text)))))) WHERE (((\"_t10\".\"kind\" = CAST(:p28 AS text)) AND ((\"_t10\".\"src\" = \"_t7\".\"origin_id\") OR (\"_t10\".\"undirected\" AND (\"_t10\".\"dst\" = \"_t7\".\"origin_id\"))) AND ((\"_t10\".\"arch_type\" = CAST(:p29 AS text)) OR (\"_t10\".\"arch_type\" IN (SELECT \"_t13\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t13\" WHERE (\"_t13\".\"ancestor\" = CAST(:p29 AS text)))))))) AS \"_t8\" ON CAST(:p16 AS boolean)) AS \"_union_r\") AS \"_set\" (\"slot\", \"depth\", \"origin_id\", \"target_id\", \"edge_id\", \"arch_type\", \"arch_module\", \"ord\", \"arity\") ORDER BY \"slot\" ASC, \"depth\" ASC, \"ord\" ASC LIMIT CAST(:row_limit AS bigint)",
+              "params": {
+                "p0": true,
+                "p1": "NodeAnchor",
+                "p2": true,
+                "p3": "access",
+                "p4": "all",
+                "p5": -1,
+                "p6": "roots",
+                "p7": "anchors",
+                "p8": 1,
+                "p9": "EdgeAnchor",
+                "p10": "groups",
+                "p11": "anchors",
+                "p12": "EdgeAnchor",
+                "p13": "AtlasProcessInput",
+                "p14": 0,
+                "p15": 1,
+                "p16": true,
+                "p17": "NodeAnchor",
+                "p18": true,
+                "p19": "access",
+                "p20": "all",
+                "p21": -1,
+                "p22": "roots",
+                "p23": "anchors",
+                "p24": 1,
+                "p25": "EdgeAnchor",
+                "p26": "groups",
+                "p27": "anchors",
+                "p28": "EdgeAnchor",
+                "p29": "AtlasProcessOutput",
+                "p30": 1,
+                "p31": 1
+              },
+              "slots": [
+                [
+                  "origins_0",
+                  "uuid[]",
+                  false
+                ],
+                [
+                  "actor_uuid",
+                  "uuid",
+                  false
+                ],
+                [
+                  "actor_text",
+                  "text",
+                  false
+                ],
+                [
+                  "origins_1",
+                  "uuid[]",
+                  false
+                ],
+                [
+                  "row_limit",
+                  "bigint",
+                  false
+                ]
+              ],
+              "nonnegative_slots": [
+                "row_limit"
+              ]
+            }
+          },
+          "linear": {
+            "4": {
+              "open": {
+                "sql": "WITH RECURSIVE \"_cte0\" (\"origin_id\", \"depth\") AS (SELECT * FROM (SELECT CAST(:origin AS uuid) AS \"origin_id\", CAST(:p7 AS bigint) AS \"depth\") AS \"_recursive_anchor\" UNION ALL SELECT \"_t6\".\"target_id\" AS \"origin_id\", (\"_t0\".\"depth\" + CAST(:p5 AS bigint)) AS \"depth\" FROM \"_cte0\" AS \"_t0\" CROSS JOIN LATERAL (SELECT \"_t8\".\"id\" AS \"target_id\", \"_t7\".\"id\" AS \"edge_id\", \"_t8\".\"arch_type\" AS \"arch_type\", \"_t8\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t7\".\"seq\" ASC, \"_t7\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t7\" INNER JOIN \"anchors\" AS \"_t8\" ON ((\"_t8\".\"id\" = (CASE WHEN (\"_t7\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t7\".\"dst\" ELSE \"_t7\".\"src\" END)) AND (\"_t8\".\"kind\" = CAST(:p0 AS text)) AND CAST(:p1 AS boolean) AND CAST(:p2 AS boolean)) WHERE (((\"_t7\".\"kind\" = CAST(:p3 AS text)) AND ((\"_t7\".\"dst\" = \"_t0\".\"origin_id\") OR (\"_t7\".\"undirected\" AND (\"_t7\".\"src\" = \"_t0\".\"origin_id\"))) AND ((\"_t7\".\"arch_type\" = CAST(:p4 AS text)) OR (\"_t7\".\"arch_type\" IN (SELECT \"_t9\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t9\" WHERE (\"_t9\".\"ancestor\" = CAST(:p4 AS text)))))))) AS \"_t6\" WHERE ((\"_t6\".\"arity\" = CAST(:p6 AS bigint)) AND (\"_t6\".\"arch_type\" = CAST(:source_type AS text)) AND (\"_t6\".\"arch_module\" = CAST(:source_module AS text)) AND (\"_t0\".\"depth\" < CAST(:max_depth AS bigint)))) SELECT * FROM (SELECT CAST(:p14 AS bigint) AS \"slot\", \"_t0\".\"depth\" AS \"depth\", \"_t0\".\"origin_id\" AS \"origin_id\", \"_t1\".\"target_id\" AS \"target_id\", \"_t1\".\"edge_id\" AS \"edge_id\", \"_t1\".\"arch_type\" AS \"arch_type\", \"_t1\".\"arch_module\" AS \"arch_module\", \"_t1\".\"ord\" AS \"ord\", \"_t1\".\"arity\" AS \"arity\" FROM \"_cte0\" AS \"_t0\" LEFT JOIN LATERAL (SELECT \"_t4\".\"id\" AS \"target_id\", \"_t3\".\"id\" AS \"edge_id\", \"_t4\".\"arch_type\" AS \"arch_type\", \"_t4\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t3\".\"seq\" ASC, \"_t3\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t3\" INNER JOIN \"anchors\" AS \"_t4\" ON ((\"_t4\".\"id\" = (CASE WHEN (\"_t3\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t3\".\"dst\" ELSE \"_t3\".\"src\" END)) AND (\"_t4\".\"kind\" = CAST(:p9 AS text)) AND CAST(:p10 AS boolean) AND CAST(:p11 AS boolean)) WHERE (((\"_t3\".\"kind\" = CAST(:p12 AS text)) AND ((\"_t3\".\"dst\" = \"_t0\".\"origin_id\") OR (\"_t3\".\"undirected\" AND (\"_t3\".\"src\" = \"_t0\".\"origin_id\"))) AND ((\"_t3\".\"arch_type\" = CAST(:p13 AS text)) OR (\"_t3\".\"arch_type\" IN (SELECT \"_t5\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t5\" WHERE (\"_t5\".\"ancestor\" = CAST(:p13 AS text)))))))) AS \"_t1\" ON CAST(:p8 AS boolean)) AS \"_set\" (\"slot\", \"depth\", \"origin_id\", \"target_id\", \"edge_id\", \"arch_type\", \"arch_module\", \"ord\", \"arity\") ORDER BY \"slot\" ASC, \"depth\" ASC, \"ord\" ASC LIMIT CAST(:row_limit AS bigint)",
+                "params": {
+                  "p0": "NodeAnchor",
+                  "p1": true,
+                  "p2": true,
+                  "p3": "EdgeAnchor",
+                  "p4": "AtlasProcessInput",
+                  "p5": 1,
+                  "p6": 1,
+                  "p7": 0,
+                  "p8": true,
+                  "p9": "NodeAnchor",
+                  "p10": true,
+                  "p11": true,
+                  "p12": "EdgeAnchor",
+                  "p13": "AtlasProcessInput",
+                  "p14": 0
+                },
+                "slots": [
+                  [
+                    "row_limit",
+                    "bigint",
+                    false
+                  ],
+                  [
+                    "origin",
+                    "uuid",
+                    false
+                  ],
+                  [
+                    "source_type",
+                    "text",
+                    false
+                  ],
+                  [
+                    "source_module",
+                    "text",
+                    false
+                  ],
+                  [
+                    "max_depth",
+                    "bigint",
+                    false
+                  ]
+                ],
+                "nonnegative_slots": [
+                  "row_limit"
+                ]
+              },
+              "gated": {
+                "sql": "WITH RECURSIVE \"_cte0\" (\"origin_id\", \"depth\") AS (SELECT * FROM (SELECT CAST(:origin AS uuid) AS \"origin_id\", CAST(:p15 AS bigint) AS \"depth\") AS \"_recursive_anchor\" UNION ALL SELECT \"_t7\".\"target_id\" AS \"origin_id\", (\"_t0\".\"depth\" + CAST(:p13 AS bigint)) AS \"depth\" FROM \"_cte0\" AS \"_t0\" CROSS JOIN LATERAL (SELECT \"_t9\".\"id\" AS \"target_id\", \"_t8\".\"id\" AS \"edge_id\", \"_t9\".\"arch_type\" AS \"arch_type\", \"_t9\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t8\".\"seq\" ASC, \"_t8\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t8\" INNER JOIN \"anchors\" AS \"_t9\" ON ((\"_t9\".\"id\" = (CASE WHEN (\"_t8\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t8\".\"dst\" ELSE \"_t8\".\"src\" END)) AND (\"_t9\".\"kind\" = CAST(:p0 AS text)) AND CAST(:p1 AS boolean) AND ((\"_t9\".\"root_id\" = CAST(:actor_uuid AS uuid)) OR (CAST(((\"_t9\".\"props\" -> CAST(:p2 AS text)) ->> CAST(:p3 AS text)) AS bigint) > CAST(:p4 AS bigint)) OR ((((\"_t9\".\"props\" -> CAST(:p2 AS text)) -> CAST(:p5 AS text)) -> CAST(:p6 AS text)) ? CAST(:actor_text AS text)) OR EXISTS (SELECT CAST(:p7 AS bigint) AS \"one\" FROM \"anchors\" AS \"_t10\" WHERE ((\"_t10\".\"kind\" = CAST(:p8 AS text)) AND (\"_t10\".\"src\" = CAST(:actor_uuid AS uuid)) AND ((((\"_t9\".\"props\" -> CAST(:p2 AS text)) -> CAST(:p9 AS text)) -> CAST(:p10 AS text)) ? CAST(\"_t10\".\"dst\" AS text)))))) WHERE (((\"_t8\".\"kind\" = CAST(:p11 AS text)) AND ((\"_t8\".\"dst\" = \"_t0\".\"origin_id\") OR (\"_t8\".\"undirected\" AND (\"_t8\".\"src\" = \"_t0\".\"origin_id\"))) AND ((\"_t8\".\"arch_type\" = CAST(:p12 AS text)) OR (\"_t8\".\"arch_type\" IN (SELECT \"_t11\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t11\" WHERE (\"_t11\".\"ancestor\" = CAST(:p12 AS text)))))))) AS \"_t7\" WHERE ((\"_t7\".\"arity\" = CAST(:p14 AS bigint)) AND (\"_t7\".\"arch_type\" = CAST(:source_type AS text)) AND (\"_t7\".\"arch_module\" = CAST(:source_module AS text)) AND (\"_t0\".\"depth\" < CAST(:max_depth AS bigint)))) SELECT * FROM (SELECT CAST(:p30 AS bigint) AS \"slot\", \"_t0\".\"depth\" AS \"depth\", \"_t0\".\"origin_id\" AS \"origin_id\", \"_t1\".\"target_id\" AS \"target_id\", \"_t1\".\"edge_id\" AS \"edge_id\", \"_t1\".\"arch_type\" AS \"arch_type\", \"_t1\".\"arch_module\" AS \"arch_module\", \"_t1\".\"ord\" AS \"ord\", \"_t1\".\"arity\" AS \"arity\" FROM \"_cte0\" AS \"_t0\" LEFT JOIN LATERAL (SELECT \"_t4\".\"id\" AS \"target_id\", \"_t3\".\"id\" AS \"edge_id\", \"_t4\".\"arch_type\" AS \"arch_type\", \"_t4\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t3\".\"seq\" ASC, \"_t3\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t3\" INNER JOIN \"anchors\" AS \"_t4\" ON ((\"_t4\".\"id\" = (CASE WHEN (\"_t3\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t3\".\"dst\" ELSE \"_t3\".\"src\" END)) AND (\"_t4\".\"kind\" = CAST(:p17 AS text)) AND CAST(:p18 AS boolean) AND ((\"_t4\".\"root_id\" = CAST(:actor_uuid AS uuid)) OR (CAST(((\"_t4\".\"props\" -> CAST(:p19 AS text)) ->> CAST(:p20 AS text)) AS bigint) > CAST(:p21 AS bigint)) OR ((((\"_t4\".\"props\" -> CAST(:p19 AS text)) -> CAST(:p22 AS text)) -> CAST(:p23 AS text)) ? CAST(:actor_text AS text)) OR EXISTS (SELECT CAST(:p24 AS bigint) AS \"one\" FROM \"anchors\" AS \"_t5\" WHERE ((\"_t5\".\"kind\" = CAST(:p25 AS text)) AND (\"_t5\".\"src\" = CAST(:actor_uuid AS uuid)) AND ((((\"_t4\".\"props\" -> CAST(:p19 AS text)) -> CAST(:p26 AS text)) -> CAST(:p27 AS text)) ? CAST(\"_t5\".\"dst\" AS text)))))) WHERE (((\"_t3\".\"kind\" = CAST(:p28 AS text)) AND ((\"_t3\".\"dst\" = \"_t0\".\"origin_id\") OR (\"_t3\".\"undirected\" AND (\"_t3\".\"src\" = \"_t0\".\"origin_id\"))) AND ((\"_t3\".\"arch_type\" = CAST(:p29 AS text)) OR (\"_t3\".\"arch_type\" IN (SELECT \"_t6\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t6\" WHERE (\"_t6\".\"ancestor\" = CAST(:p29 AS text)))))))) AS \"_t1\" ON CAST(:p16 AS boolean)) AS \"_set\" (\"slot\", \"depth\", \"origin_id\", \"target_id\", \"edge_id\", \"arch_type\", \"arch_module\", \"ord\", \"arity\") ORDER BY \"slot\" ASC, \"depth\" ASC, \"ord\" ASC LIMIT CAST(:row_limit AS bigint)",
+                "params": {
+                  "p0": "NodeAnchor",
+                  "p1": true,
+                  "p2": "access",
+                  "p3": "all",
+                  "p4": -1,
+                  "p5": "roots",
+                  "p6": "anchors",
+                  "p7": 1,
+                  "p8": "EdgeAnchor",
+                  "p9": "groups",
+                  "p10": "anchors",
+                  "p11": "EdgeAnchor",
+                  "p12": "AtlasProcessInput",
+                  "p13": 1,
+                  "p14": 1,
+                  "p15": 0,
+                  "p16": true,
+                  "p17": "NodeAnchor",
+                  "p18": true,
+                  "p19": "access",
+                  "p20": "all",
+                  "p21": -1,
+                  "p22": "roots",
+                  "p23": "anchors",
+                  "p24": 1,
+                  "p25": "EdgeAnchor",
+                  "p26": "groups",
+                  "p27": "anchors",
+                  "p28": "EdgeAnchor",
+                  "p29": "AtlasProcessInput",
+                  "p30": 0
+                },
+                "slots": [
+                  [
+                    "actor_uuid",
+                    "uuid",
+                    false
+                  ],
+                  [
+                    "actor_text",
+                    "text",
+                    false
+                  ],
+                  [
+                    "row_limit",
+                    "bigint",
+                    false
+                  ],
+                  [
+                    "origin",
+                    "uuid",
+                    false
+                  ],
+                  [
+                    "source_type",
+                    "text",
+                    false
+                  ],
+                  [
+                    "source_module",
+                    "text",
+                    false
+                  ],
+                  [
+                    "max_depth",
+                    "bigint",
+                    false
+                  ]
+                ],
+                "nonnegative_slots": [
+                  "row_limit"
+                ]
+              }
+            },
+            "11": {
+              "open": {
+                "sql": "WITH RECURSIVE \"_cte0\" (\"origin_id\", \"depth\") AS (SELECT * FROM (SELECT CAST(:origin AS uuid) AS \"origin_id\", CAST(:p7 AS bigint) AS \"depth\") AS \"_recursive_anchor\" UNION ALL SELECT \"_t6\".\"target_id\" AS \"origin_id\", (\"_t0\".\"depth\" + CAST(:p5 AS bigint)) AS \"depth\" FROM \"_cte0\" AS \"_t0\" CROSS JOIN LATERAL (SELECT \"_t8\".\"id\" AS \"target_id\", \"_t7\".\"id\" AS \"edge_id\", \"_t8\".\"arch_type\" AS \"arch_type\", \"_t8\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t7\".\"seq\" ASC, \"_t7\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t7\" INNER JOIN \"anchors\" AS \"_t8\" ON ((\"_t8\".\"id\" = (CASE WHEN (\"_t7\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t7\".\"dst\" ELSE \"_t7\".\"src\" END)) AND (\"_t8\".\"kind\" = CAST(:p0 AS text)) AND CAST(:p1 AS boolean) AND CAST(:p2 AS boolean)) WHERE (((\"_t7\".\"kind\" = CAST(:p3 AS text)) AND ((\"_t7\".\"src\" = \"_t0\".\"origin_id\") OR (\"_t7\".\"undirected\" AND (\"_t7\".\"dst\" = \"_t0\".\"origin_id\"))) AND ((\"_t7\".\"arch_type\" = CAST(:p4 AS text)) OR (\"_t7\".\"arch_type\" IN (SELECT \"_t9\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t9\" WHERE (\"_t9\".\"ancestor\" = CAST(:p4 AS text)))))))) AS \"_t6\" WHERE ((\"_t6\".\"arity\" = CAST(:p6 AS bigint)) AND (\"_t6\".\"arch_type\" = CAST(:source_type AS text)) AND (\"_t6\".\"arch_module\" = CAST(:source_module AS text)) AND (\"_t0\".\"depth\" < CAST(:max_depth AS bigint)))) SELECT * FROM (SELECT CAST(:p14 AS bigint) AS \"slot\", \"_t0\".\"depth\" AS \"depth\", \"_t0\".\"origin_id\" AS \"origin_id\", \"_t1\".\"target_id\" AS \"target_id\", \"_t1\".\"edge_id\" AS \"edge_id\", \"_t1\".\"arch_type\" AS \"arch_type\", \"_t1\".\"arch_module\" AS \"arch_module\", \"_t1\".\"ord\" AS \"ord\", \"_t1\".\"arity\" AS \"arity\" FROM \"_cte0\" AS \"_t0\" LEFT JOIN LATERAL (SELECT \"_t4\".\"id\" AS \"target_id\", \"_t3\".\"id\" AS \"edge_id\", \"_t4\".\"arch_type\" AS \"arch_type\", \"_t4\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t3\".\"seq\" ASC, \"_t3\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t3\" INNER JOIN \"anchors\" AS \"_t4\" ON ((\"_t4\".\"id\" = (CASE WHEN (\"_t3\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t3\".\"dst\" ELSE \"_t3\".\"src\" END)) AND (\"_t4\".\"kind\" = CAST(:p9 AS text)) AND CAST(:p10 AS boolean) AND CAST(:p11 AS boolean)) WHERE (((\"_t3\".\"kind\" = CAST(:p12 AS text)) AND ((\"_t3\".\"src\" = \"_t0\".\"origin_id\") OR (\"_t3\".\"undirected\" AND (\"_t3\".\"dst\" = \"_t0\".\"origin_id\"))) AND ((\"_t3\".\"arch_type\" = CAST(:p13 AS text)) OR (\"_t3\".\"arch_type\" IN (SELECT \"_t5\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t5\" WHERE (\"_t5\".\"ancestor\" = CAST(:p13 AS text)))))))) AS \"_t1\" ON CAST(:p8 AS boolean)) AS \"_set\" (\"slot\", \"depth\", \"origin_id\", \"target_id\", \"edge_id\", \"arch_type\", \"arch_module\", \"ord\", \"arity\") ORDER BY \"slot\" ASC, \"depth\" ASC, \"ord\" ASC LIMIT CAST(:row_limit AS bigint)",
+                "params": {
+                  "p0": "NodeAnchor",
+                  "p1": true,
+                  "p2": true,
+                  "p3": "EdgeAnchor",
+                  "p4": "AtlasProcessOutput",
+                  "p5": 1,
+                  "p6": 1,
+                  "p7": 0,
+                  "p8": true,
+                  "p9": "NodeAnchor",
+                  "p10": true,
+                  "p11": true,
+                  "p12": "EdgeAnchor",
+                  "p13": "AtlasProcessOutput",
+                  "p14": 0
+                },
+                "slots": [
+                  [
+                    "row_limit",
+                    "bigint",
+                    false
+                  ],
+                  [
+                    "origin",
+                    "uuid",
+                    false
+                  ],
+                  [
+                    "source_type",
+                    "text",
+                    false
+                  ],
+                  [
+                    "source_module",
+                    "text",
+                    false
+                  ],
+                  [
+                    "max_depth",
+                    "bigint",
+                    false
+                  ]
+                ],
+                "nonnegative_slots": [
+                  "row_limit"
+                ]
+              },
+              "gated": {
+                "sql": "WITH RECURSIVE \"_cte0\" (\"origin_id\", \"depth\") AS (SELECT * FROM (SELECT CAST(:origin AS uuid) AS \"origin_id\", CAST(:p15 AS bigint) AS \"depth\") AS \"_recursive_anchor\" UNION ALL SELECT \"_t7\".\"target_id\" AS \"origin_id\", (\"_t0\".\"depth\" + CAST(:p13 AS bigint)) AS \"depth\" FROM \"_cte0\" AS \"_t0\" CROSS JOIN LATERAL (SELECT \"_t9\".\"id\" AS \"target_id\", \"_t8\".\"id\" AS \"edge_id\", \"_t9\".\"arch_type\" AS \"arch_type\", \"_t9\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t8\".\"seq\" ASC, \"_t8\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t8\" INNER JOIN \"anchors\" AS \"_t9\" ON ((\"_t9\".\"id\" = (CASE WHEN (\"_t8\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t8\".\"dst\" ELSE \"_t8\".\"src\" END)) AND (\"_t9\".\"kind\" = CAST(:p0 AS text)) AND CAST(:p1 AS boolean) AND ((\"_t9\".\"root_id\" = CAST(:actor_uuid AS uuid)) OR (CAST(((\"_t9\".\"props\" -> CAST(:p2 AS text)) ->> CAST(:p3 AS text)) AS bigint) > CAST(:p4 AS bigint)) OR ((((\"_t9\".\"props\" -> CAST(:p2 AS text)) -> CAST(:p5 AS text)) -> CAST(:p6 AS text)) ? CAST(:actor_text AS text)) OR EXISTS (SELECT CAST(:p7 AS bigint) AS \"one\" FROM \"anchors\" AS \"_t10\" WHERE ((\"_t10\".\"kind\" = CAST(:p8 AS text)) AND (\"_t10\".\"src\" = CAST(:actor_uuid AS uuid)) AND ((((\"_t9\".\"props\" -> CAST(:p2 AS text)) -> CAST(:p9 AS text)) -> CAST(:p10 AS text)) ? CAST(\"_t10\".\"dst\" AS text)))))) WHERE (((\"_t8\".\"kind\" = CAST(:p11 AS text)) AND ((\"_t8\".\"src\" = \"_t0\".\"origin_id\") OR (\"_t8\".\"undirected\" AND (\"_t8\".\"dst\" = \"_t0\".\"origin_id\"))) AND ((\"_t8\".\"arch_type\" = CAST(:p12 AS text)) OR (\"_t8\".\"arch_type\" IN (SELECT \"_t11\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t11\" WHERE (\"_t11\".\"ancestor\" = CAST(:p12 AS text)))))))) AS \"_t7\" WHERE ((\"_t7\".\"arity\" = CAST(:p14 AS bigint)) AND (\"_t7\".\"arch_type\" = CAST(:source_type AS text)) AND (\"_t7\".\"arch_module\" = CAST(:source_module AS text)) AND (\"_t0\".\"depth\" < CAST(:max_depth AS bigint)))) SELECT * FROM (SELECT CAST(:p30 AS bigint) AS \"slot\", \"_t0\".\"depth\" AS \"depth\", \"_t0\".\"origin_id\" AS \"origin_id\", \"_t1\".\"target_id\" AS \"target_id\", \"_t1\".\"edge_id\" AS \"edge_id\", \"_t1\".\"arch_type\" AS \"arch_type\", \"_t1\".\"arch_module\" AS \"arch_module\", \"_t1\".\"ord\" AS \"ord\", \"_t1\".\"arity\" AS \"arity\" FROM \"_cte0\" AS \"_t0\" LEFT JOIN LATERAL (SELECT \"_t4\".\"id\" AS \"target_id\", \"_t3\".\"id\" AS \"edge_id\", \"_t4\".\"arch_type\" AS \"arch_type\", \"_t4\".\"arch_module\" AS \"arch_module\", ROW_NUMBER() OVER (ORDER BY \"_t3\".\"seq\" ASC, \"_t3\".\"id\" ASC) AS \"ord\", COUNT(*) OVER () AS \"arity\" FROM \"anchors\" AS \"_t3\" INNER JOIN \"anchors\" AS \"_t4\" ON ((\"_t4\".\"id\" = (CASE WHEN (\"_t3\".\"src\" = \"_t0\".\"origin_id\") THEN \"_t3\".\"dst\" ELSE \"_t3\".\"src\" END)) AND (\"_t4\".\"kind\" = CAST(:p17 AS text)) AND CAST(:p18 AS boolean) AND ((\"_t4\".\"root_id\" = CAST(:actor_uuid AS uuid)) OR (CAST(((\"_t4\".\"props\" -> CAST(:p19 AS text)) ->> CAST(:p20 AS text)) AS bigint) > CAST(:p21 AS bigint)) OR ((((\"_t4\".\"props\" -> CAST(:p19 AS text)) -> CAST(:p22 AS text)) -> CAST(:p23 AS text)) ? CAST(:actor_text AS text)) OR EXISTS (SELECT CAST(:p24 AS bigint) AS \"one\" FROM \"anchors\" AS \"_t5\" WHERE ((\"_t5\".\"kind\" = CAST(:p25 AS text)) AND (\"_t5\".\"src\" = CAST(:actor_uuid AS uuid)) AND ((((\"_t4\".\"props\" -> CAST(:p19 AS text)) -> CAST(:p26 AS text)) -> CAST(:p27 AS text)) ? CAST(\"_t5\".\"dst\" AS text)))))) WHERE (((\"_t3\".\"kind\" = CAST(:p28 AS text)) AND ((\"_t3\".\"src\" = \"_t0\".\"origin_id\") OR (\"_t3\".\"undirected\" AND (\"_t3\".\"dst\" = \"_t0\".\"origin_id\"))) AND ((\"_t3\".\"arch_type\" = CAST(:p29 AS text)) OR (\"_t3\".\"arch_type\" IN (SELECT \"_t6\".\"type_name\" AS \"type_name\" FROM \"graph_types\" AS \"_t6\" WHERE (\"_t6\".\"ancestor\" = CAST(:p29 AS text)))))))) AS \"_t1\" ON CAST(:p16 AS boolean)) AS \"_set\" (\"slot\", \"depth\", \"origin_id\", \"target_id\", \"edge_id\", \"arch_type\", \"arch_module\", \"ord\", \"arity\") ORDER BY \"slot\" ASC, \"depth\" ASC, \"ord\" ASC LIMIT CAST(:row_limit AS bigint)",
+                "params": {
+                  "p0": "NodeAnchor",
+                  "p1": true,
+                  "p2": "access",
+                  "p3": "all",
+                  "p4": -1,
+                  "p5": "roots",
+                  "p6": "anchors",
+                  "p7": 1,
+                  "p8": "EdgeAnchor",
+                  "p9": "groups",
+                  "p10": "anchors",
+                  "p11": "EdgeAnchor",
+                  "p12": "AtlasProcessOutput",
+                  "p13": 1,
+                  "p14": 1,
+                  "p15": 0,
+                  "p16": true,
+                  "p17": "NodeAnchor",
+                  "p18": true,
+                  "p19": "access",
+                  "p20": "all",
+                  "p21": -1,
+                  "p22": "roots",
+                  "p23": "anchors",
+                  "p24": 1,
+                  "p25": "EdgeAnchor",
+                  "p26": "groups",
+                  "p27": "anchors",
+                  "p28": "EdgeAnchor",
+                  "p29": "AtlasProcessOutput",
+                  "p30": 0
+                },
+                "slots": [
+                  [
+                    "actor_uuid",
+                    "uuid",
+                    false
+                  ],
+                  [
+                    "actor_text",
+                    "text",
+                    false
+                  ],
+                  [
+                    "row_limit",
+                    "bigint",
+                    false
+                  ],
+                  [
+                    "origin",
+                    "uuid",
+                    false
+                  ],
+                  [
+                    "source_type",
+                    "text",
+                    false
+                  ],
+                  [
+                    "source_module",
+                    "text",
+                    false
+                  ],
+                  [
+                    "max_depth",
+                    "bigint",
+                    false
+                  ]
+                ],
+                "nonnegative_slots": [
+                  "row_limit"
+                ]
+              }
+            }
+          },
+          "native": {
+            "4": {
+              "open": {
+                "pairs": {
+                  "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessInput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                },
+                "typed": {
+                  "sql": "SELECT n1.id, e1.id, n1.arch_type, n1.arch_module FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessInput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                }
+              },
+              "gated": {
+                "pairs": {
+                  "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessInput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ],
+                    [
+                      "h1amu",
+                      "text",
+                      false
+                    ],
+                    [
+                      "h1amt",
+                      "text",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                },
+                "typed": {
+                  "sql": "SELECT n1.id, e1.id, n1.arch_type, n1.arch_module FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessInput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ],
+                    [
+                      "h1amu",
+                      "text",
+                      false
+                    ],
+                    [
+                      "h1amt",
+                      "text",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                }
+              }
+            },
+            "11": {
+              "open": {
+                "pairs": {
+                  "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessOutput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                },
+                "typed": {
+                  "sql": "SELECT n1.id, e1.id, n1.arch_type, n1.arch_module FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessOutput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                }
+              },
+              "gated": {
+                "pairs": {
+                  "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessOutput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ],
+                    [
+                      "h1amu",
+                      "text",
+                      false
+                    ],
+                    [
+                      "h1amt",
+                      "text",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                },
+                "typed": {
+                  "sql": "SELECT n1.id, e1.id, n1.arch_type, n1.arch_module FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                  "params": {
+                    "h1et": "AtlasProcessOutput"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "text[]",
+                      false
+                    ],
+                    [
+                      "h1amu",
+                      "text",
+                      false
+                    ],
+                    [
+                      "h1amt",
+                      "text",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": []
+                }
+              }
+            }
+          }
+        },
+        "interability_regions": {
+          "version": 1,
+          "summaries": {
+            "dataset": {
+              "ability": "dataset",
+              "access_slice": {
+                "version": 1,
+                "roots": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "relevant": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "output_only": [],
+                "shared_access_reads": [],
+                "unresolved_effects": [
+                  1,
+                  2,
+                  3,
+                  7,
+                  10,
+                  14
+                ],
+                "conditional_contracts": {},
+                "contract": "Output-only is a dependency fact, not an effect-safety proof; retain native execution and validate descriptors, aliases and exceptions before predictive use."
+              },
+              "entry": 0,
+              "source_type": "AtlasDataset",
+              "eligible": false,
+              "rejections": [
+                {
+                  "event": 1,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                },
+                {
+                  "event": 2,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                },
+                {
+                  "event": 3,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                },
+                {
+                  "event": 4,
+                  "reason": "Region requires a single explicitly typed hop"
+                }
+              ],
+              "outputs": [],
+              "frontier_independent_prefix": false,
+              "shared_access_reads": [],
+              "visit": 4,
+              "guard": {
+                "constant": true
+              },
+              "guard_fields": [],
+              "dispatch": [],
+              "external_dependencies": [
+                "origin identity",
+                "exact runtime dispatch",
+                "actor/ACL context"
+              ],
+              "sql_internal_dependencies": [],
+              "checkpoint_proof": "Entry follows origin/context binding; no shared guard input or mutable external threshold is admitted"
+            },
+            "input_relation": {
+              "ability": "input_relation",
+              "access_slice": {
+                "version": 1,
+                "roots": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "relevant": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "output_only": [],
+                "shared_access_reads": [],
+                "unresolved_effects": [
+                  1,
+                  2,
+                  3,
+                  7,
+                  10,
+                  14
+                ],
+                "conditional_contracts": {},
+                "contract": "Output-only is a dependency fact, not an effect-safety proof; retain native execution and validate descriptors, aliases and exceptions before predictive use."
+              },
+              "entry": 6,
+              "source_type": "AtlasProcessInput",
+              "eligible": false,
+              "rejections": [
+                {
+                  "event": 7,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                }
+              ],
+              "outputs": [],
+              "frontier_independent_prefix": false,
+              "shared_access_reads": [],
+              "visit": -1,
+              "guard": {
+                "constant": true
+              },
+              "guard_fields": [],
+              "dispatch": [],
+              "external_dependencies": [
+                "origin identity",
+                "exact runtime dispatch",
+                "actor/ACL context"
+              ],
+              "sql_internal_dependencies": [],
+              "checkpoint_proof": "Entry follows origin/context binding; no shared guard input or mutable external threshold is admitted"
+            },
+            "process": {
+              "ability": "process",
+              "access_slice": {
+                "version": 1,
+                "roots": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "relevant": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "output_only": [],
+                "shared_access_reads": [],
+                "unresolved_effects": [
+                  1,
+                  2,
+                  3,
+                  7,
+                  10,
+                  14
+                ],
+                "conditional_contracts": {},
+                "contract": "Output-only is a dependency fact, not an effect-safety proof; retain native execution and validate descriptors, aliases and exceptions before predictive use."
+              },
+              "entry": 9,
+              "source_type": "AtlasProcess",
+              "eligible": false,
+              "rejections": [
+                {
+                  "event": 10,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                },
+                {
+                  "event": 11,
+                  "reason": "Region requires a single explicitly typed hop"
+                }
+              ],
+              "outputs": [],
+              "frontier_independent_prefix": false,
+              "shared_access_reads": [],
+              "visit": 11,
+              "guard": {
+                "constant": true
+              },
+              "guard_fields": [],
+              "dispatch": [],
+              "external_dependencies": [
+                "origin identity",
+                "exact runtime dispatch",
+                "actor/ACL context"
+              ],
+              "sql_internal_dependencies": [],
+              "checkpoint_proof": "Entry follows origin/context binding; no shared guard input or mutable external threshold is admitted"
+            },
+            "output_relation": {
+              "ability": "output_relation",
+              "access_slice": {
+                "version": 1,
+                "roots": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "relevant": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  7,
+                  10,
+                  11,
+                  14
+                ],
+                "output_only": [],
+                "shared_access_reads": [],
+                "unresolved_effects": [
+                  1,
+                  2,
+                  3,
+                  7,
+                  10,
+                  14
+                ],
+                "conditional_contracts": {},
+                "contract": "Output-only is a dependency fact, not an effect-safety proof; retain native execution and validate descriptors, aliases and exceptions before predictive use."
+              },
+              "entry": 13,
+              "source_type": "AtlasProcessOutput",
+              "eligible": false,
+              "rejections": [
+                {
+                  "event": 14,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                }
+              ],
+              "outputs": [],
+              "frontier_independent_prefix": false,
+              "shared_access_reads": [],
+              "visit": -1,
+              "guard": {
+                "constant": true
+              },
+              "guard_fields": [],
+              "dispatch": [],
+              "external_dependencies": [
+                "origin identity",
+                "exact runtime dispatch",
+                "actor/ACL context"
+              ],
+              "sql_internal_dependencies": [],
+              "checkpoint_proof": "Entry follows origin/context binding; no shared guard input or mutable external threshold is admitted"
+            }
+          },
+          "regions": {
+            "0": {
+              "version": 1,
+              "kind": "output_tree",
+              "traversal": "visit_dependencies",
+              "source_digest": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66",
+              "ability": "dataset",
+              "source_type": "AtlasDataset",
+              "handlers": [
+                {
+                  "ability": "dataset",
+                  "source_type": "AtlasDataset"
+                },
+                {
+                  "ability": "process",
+                  "source_type": "AtlasProcess"
+                }
+              ],
+              "rules": [
+                {
+                  "rule_id": 0,
+                  "source_type": "AtlasDataset",
+                  "ability": "dataset",
+                  "hops": [
+                    [
+                      "AtlasProcessInput",
+                      null,
+                      1
+                    ]
+                  ],
+                  "predicates": [],
+                  "line": 24,
+                  "column": 15,
+                  "conditional": false,
+                  "traversal": true,
+                  "source_guards": [],
+                  "edge_visit": true
+                },
+                {
+                  "rule_id": 1,
+                  "source_type": "AtlasProcess",
+                  "ability": "process",
+                  "hops": [
+                    [
+                      "AtlasProcessOutput",
+                      null,
+                      2
+                    ]
+                  ],
+                  "predicates": [],
+                  "line": 33,
+                  "column": 15,
+                  "conditional": false,
+                  "traversal": true,
+                  "source_guards": [],
+                  "edge_visit": true
+                }
+              ],
+              "visits": [
+                {
+                  "rule_id": 0,
+                  "source": "AtlasDataset",
+                  "target": null,
+                  "ability": "dataset",
+                  "line": 24,
+                  "column": 9,
+                  "conditional": false
+                },
+                {
+                  "rule_id": 1,
+                  "source": "AtlasProcess",
+                  "target": null,
+                  "ability": "process",
+                  "line": 33,
+                  "column": 9,
+                  "conditional": false
+                }
+              ],
+              "model_inputs": {},
+              "self_inputs": {},
+              "private_fields": {
+                "seen": "set[str]",
+                "headers": "list[dict]",
+                "relations": "list[dict]"
+              },
+              "primitive_fields": {
+                "AtlasProcessInput": {
+                  "dataset_guid": "str",
+                  "process_guid": "str",
+                  "guid": "str"
+                },
+                "AtlasProcessOutput": {
+                  "process_guid": "str",
+                  "dataset_guid": "str",
+                  "guid": "str"
+                },
+                "AtlasDataset": {
+                  "guid": "str",
+                  "type_name": "str",
+                  "name": "str",
+                  "qualified_name": "str",
+                  "status": "str"
+                },
+                "AtlasProcess": {
+                  "guid": "str",
+                  "type_name": "str",
+                  "name": "str",
+                  "qualified_name": "str",
+                  "status": "str"
+                }
+              },
+              "builtins": [],
+              "memo_fields": {},
+              "dedup_fields": [
+                {
+                  "source_type": "AtlasDataset",
+                  "field": "guid",
+                  "container": "seen",
+                  "mutation": "self.seen.add(here.guid)"
+                }
+              ],
+              "conditional": false,
+              "max_depth": 64,
+              "min_expected_visits": 0.2,
+              "exit_abilities": [],
+              "dependency_proof": "Read-only current-origin paths; query-list aliases and scalar-key sorting preserve membership; native control/queue/cache/effects remain authoritative",
+              "edge_handlers": [
+                {
+                  "ability": "input_relation",
+                  "source_type": "AtlasProcessInput"
+                },
+                {
+                  "ability": "output_relation",
+                  "source_type": "AtlasProcessOutput"
+                }
+              ],
+              "entry": 0,
+              "templates": {
+                "open": {
+                  "sql": "WITH RECURSIVE walk(frontier,weights,fetched,depth) AS (SELECT ARRAY[CAST(:origin AS uuid)],ARRAY[1.0::double precision],ARRAY[CAST(:origin AS uuid)],0::bigint UNION ALL SELECT nxt.ids,nxt.weights,w.fetched||nxt.ids,w.depth+1 FROM walk w CROSS JOIN LATERAL (SELECT array_agg(c.target_id ORDER BY c.target_id) AS ids,array_agg(c.expected ORDER BY c.target_id) AS weights FROM (SELECT x.target_id,LEAST(1e12,sum(x.expected)) AS expected FROM unnest(w.frontier,w.weights) f(origin_id,expected) JOIN anchors s ON s.id=f.origin_id CROSS JOIN LATERAL (SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_0 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_0 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=f.origin_id OR (e.undirected AND e.src=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p2 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p2))) m WHERE s.arch_type=:p3 AND s.arch_module=:module_2 AND ((m.arch_type=:p0 AND m.arch_module=:module_2) OR (m.arch_type=:p1 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched)) UNION ALL SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_1 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_1 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=f.origin_id OR (e.undirected AND e.dst=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p6 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p6))) m WHERE s.arch_type=:p7 AND s.arch_module=:module_3 AND ((m.arch_type=:p4 AND m.arch_module=:module_2) OR (m.arch_type=:p5 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched))) x GROUP BY x.target_id HAVING sum(x.expected)>=:min_expected_visits LIMIT 2049) c) nxt WHERE w.depth<:max_depth AND cardinality(nxt.ids)>0 AND cardinality(w.fetched)+cardinality(nxt.ids)<=2048), reached AS (SELECT f.origin_id FROM walk w CROSS JOIN LATERAL unnest(w.frontier) f(origin_id)) SELECT * FROM (SELECT c.origin_id,NULL::uuid AS target_id,NULL::uuid AS edge_id,NULL::text AS arch_type,NULL::text AS arch_module,NULL::bigint AS ord,NULL::bigint AS arity,s.props AS source_props,NULL::jsonb AS target_props,s.arch_type AS source_type,s.arch_module AS source_module,-1::bigint AS rule_id ,NULL::text AS edge_type,NULL::text AS edge_module,NULL::jsonb AS edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,0::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=c.origin_id OR (e.undirected AND e.src=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p8 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p8))) m ON TRUE WHERE s.arch_type=:p9 AND s.arch_module=:module_2 AND TRUE UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,1::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=c.origin_id OR (e.undirected AND e.dst=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p10 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p10))) m ON TRUE WHERE s.arch_type=:p11 AND s.arch_module=:module_3 AND TRUE) paths ORDER BY origin_id,rule_id,ord LIMIT :row_limit",
+                  "params": {
+                    "p0": "AtlasDataset",
+                    "p1": "AtlasProcess",
+                    "p2": "AtlasProcessInput",
+                    "p3": "AtlasDataset",
+                    "p4": "AtlasDataset",
+                    "p5": "AtlasProcess",
+                    "p6": "AtlasProcessOutput",
+                    "p7": "AtlasProcess",
+                    "p8": "AtlasProcessInput",
+                    "p9": "AtlasDataset",
+                    "p10": "AtlasProcessOutput",
+                    "p11": "AtlasProcess"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "uuid",
+                      false
+                    ],
+                    [
+                      "row_limit",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "max_depth",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "min_expected_visits",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "module_0",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_1",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_2",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_3",
+                      "text",
+                      false
+                    ],
+                    [
+                      "mean_0",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "mean_1",
+                      "double precision",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": [
+                    "row_limit",
+                    "max_depth"
+                  ]
+                },
+                "gated": {
+                  "sql": "WITH RECURSIVE walk(frontier,weights,fetched,depth) AS (SELECT ARRAY[CAST(:origin AS uuid)],ARRAY[1.0::double precision],ARRAY[CAST(:origin AS uuid)],0::bigint UNION ALL SELECT nxt.ids,nxt.weights,w.fetched||nxt.ids,w.depth+1 FROM walk w CROSS JOIN LATERAL (SELECT array_agg(c.target_id ORDER BY c.target_id) AS ids,array_agg(c.expected ORDER BY c.target_id) AS weights FROM (SELECT x.target_id,LEAST(1e12,sum(x.expected)) AS expected FROM unnest(w.frontier,w.weights) f(origin_id,expected) JOIN anchors s ON s.id=f.origin_id CROSS JOIN LATERAL (SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_0 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_0 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=f.origin_id OR (e.undirected AND e.src=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p2 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p2)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m WHERE s.arch_type=:p3 AND s.arch_module=:module_2 AND ((m.arch_type=:p0 AND m.arch_module=:module_2) OR (m.arch_type=:p1 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched)) UNION ALL SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_1 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_1 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=f.origin_id OR (e.undirected AND e.dst=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p6 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p6)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m WHERE s.arch_type=:p7 AND s.arch_module=:module_3 AND ((m.arch_type=:p4 AND m.arch_module=:module_2) OR (m.arch_type=:p5 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched))) x GROUP BY x.target_id HAVING sum(x.expected)>=:min_expected_visits LIMIT 2049) c) nxt WHERE w.depth<:max_depth AND cardinality(nxt.ids)>0 AND cardinality(w.fetched)+cardinality(nxt.ids)<=2048), reached AS (SELECT f.origin_id FROM walk w CROSS JOIN LATERAL unnest(w.frontier) f(origin_id)) SELECT * FROM (SELECT c.origin_id,NULL::uuid AS target_id,NULL::uuid AS edge_id,NULL::text AS arch_type,NULL::text AS arch_module,NULL::bigint AS ord,NULL::bigint AS arity,s.props AS source_props,NULL::jsonb AS target_props,s.arch_type AS source_type,s.arch_module AS source_module,-1::bigint AS rule_id ,NULL::text AS edge_type,NULL::text AS edge_module,NULL::jsonb AS edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,0::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=c.origin_id OR (e.undirected AND e.src=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p8 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p8)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m ON TRUE WHERE s.arch_type=:p9 AND s.arch_module=:module_2 AND TRUE UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,1::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=c.origin_id OR (e.undirected AND e.dst=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p10 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p10)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m ON TRUE WHERE s.arch_type=:p11 AND s.arch_module=:module_3 AND TRUE) paths ORDER BY origin_id,rule_id,ord LIMIT :row_limit",
+                  "params": {
+                    "p0": "AtlasDataset",
+                    "p1": "AtlasProcess",
+                    "p2": "AtlasProcessInput",
+                    "p3": "AtlasDataset",
+                    "p4": "AtlasDataset",
+                    "p5": "AtlasProcess",
+                    "p6": "AtlasProcessOutput",
+                    "p7": "AtlasProcess",
+                    "p8": "AtlasProcessInput",
+                    "p9": "AtlasDataset",
+                    "p10": "AtlasProcessOutput",
+                    "p11": "AtlasProcess"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "uuid",
+                      false
+                    ],
+                    [
+                      "row_limit",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "max_depth",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "min_expected_visits",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "module_0",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_1",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_2",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_3",
+                      "text",
+                      false
+                    ],
+                    [
+                      "mean_0",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "mean_1",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "actor_uuid",
+                      "uuid",
+                      false
+                    ],
+                    [
+                      "actor_text",
+                      "text",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": [
+                    "row_limit",
+                    "max_depth"
+                  ]
+                }
+              },
+              "native_rules": {
+                "open": {
+                  "0": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessInput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  },
+                  "1": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessOutput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  }
+                },
+                "gated": {
+                  "0": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessInput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ],
+                      [
+                        "h1amu",
+                        "text",
+                        false
+                      ],
+                      [
+                        "h1amt",
+                        "text",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  },
+                  "1": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessOutput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ],
+                      [
+                        "h1amu",
+                        "text",
+                        false
+                      ],
+                      [
+                        "h1amt",
+                        "text",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  }
+                }
+              },
+              "origin_markers": true,
+              "sql_block_id": "visit-block:eb47a7490dce28f30691672d"
+            },
+            "9": {
+              "version": 1,
+              "kind": "output_tree",
+              "traversal": "visit_dependencies",
+              "source_digest": "eb47a7490dce28f30691672d071eaee532296472a55f98c20cfb008145c67a66",
+              "ability": "dataset",
+              "source_type": "AtlasDataset",
+              "handlers": [
+                {
+                  "ability": "dataset",
+                  "source_type": "AtlasDataset"
+                },
+                {
+                  "ability": "process",
+                  "source_type": "AtlasProcess"
+                }
+              ],
+              "rules": [
+                {
+                  "rule_id": 0,
+                  "source_type": "AtlasDataset",
+                  "ability": "dataset",
+                  "hops": [
+                    [
+                      "AtlasProcessInput",
+                      null,
+                      1
+                    ]
+                  ],
+                  "predicates": [],
+                  "line": 24,
+                  "column": 15,
+                  "conditional": false,
+                  "traversal": true,
+                  "source_guards": [],
+                  "edge_visit": true
+                },
+                {
+                  "rule_id": 1,
+                  "source_type": "AtlasProcess",
+                  "ability": "process",
+                  "hops": [
+                    [
+                      "AtlasProcessOutput",
+                      null,
+                      2
+                    ]
+                  ],
+                  "predicates": [],
+                  "line": 33,
+                  "column": 15,
+                  "conditional": false,
+                  "traversal": true,
+                  "source_guards": [],
+                  "edge_visit": true
+                }
+              ],
+              "visits": [
+                {
+                  "rule_id": 0,
+                  "source": "AtlasDataset",
+                  "target": null,
+                  "ability": "dataset",
+                  "line": 24,
+                  "column": 9,
+                  "conditional": false
+                },
+                {
+                  "rule_id": 1,
+                  "source": "AtlasProcess",
+                  "target": null,
+                  "ability": "process",
+                  "line": 33,
+                  "column": 9,
+                  "conditional": false
+                }
+              ],
+              "model_inputs": {},
+              "self_inputs": {},
+              "private_fields": {
+                "seen": "set[str]",
+                "headers": "list[dict]",
+                "relations": "list[dict]"
+              },
+              "primitive_fields": {
+                "AtlasProcessInput": {
+                  "dataset_guid": "str",
+                  "process_guid": "str",
+                  "guid": "str"
+                },
+                "AtlasProcessOutput": {
+                  "process_guid": "str",
+                  "dataset_guid": "str",
+                  "guid": "str"
+                },
+                "AtlasDataset": {
+                  "guid": "str",
+                  "type_name": "str",
+                  "name": "str",
+                  "qualified_name": "str",
+                  "status": "str"
+                },
+                "AtlasProcess": {
+                  "guid": "str",
+                  "type_name": "str",
+                  "name": "str",
+                  "qualified_name": "str",
+                  "status": "str"
+                }
+              },
+              "builtins": [],
+              "memo_fields": {},
+              "dedup_fields": [
+                {
+                  "source_type": "AtlasDataset",
+                  "field": "guid",
+                  "container": "seen",
+                  "mutation": "self.seen.add(here.guid)"
+                }
+              ],
+              "conditional": false,
+              "max_depth": 64,
+              "min_expected_visits": 0.2,
+              "exit_abilities": [],
+              "dependency_proof": "Read-only current-origin paths; query-list aliases and scalar-key sorting preserve membership; native control/queue/cache/effects remain authoritative",
+              "edge_handlers": [
+                {
+                  "ability": "input_relation",
+                  "source_type": "AtlasProcessInput"
+                },
+                {
+                  "ability": "output_relation",
+                  "source_type": "AtlasProcessOutput"
+                }
+              ],
+              "entry": 0,
+              "templates": {
+                "open": {
+                  "sql": "WITH RECURSIVE walk(frontier,weights,fetched,depth) AS (SELECT ARRAY[CAST(:origin AS uuid)],ARRAY[1.0::double precision],ARRAY[CAST(:origin AS uuid)],0::bigint UNION ALL SELECT nxt.ids,nxt.weights,w.fetched||nxt.ids,w.depth+1 FROM walk w CROSS JOIN LATERAL (SELECT array_agg(c.target_id ORDER BY c.target_id) AS ids,array_agg(c.expected ORDER BY c.target_id) AS weights FROM (SELECT x.target_id,LEAST(1e12,sum(x.expected)) AS expected FROM unnest(w.frontier,w.weights) f(origin_id,expected) JOIN anchors s ON s.id=f.origin_id CROSS JOIN LATERAL (SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_0 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_0 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=f.origin_id OR (e.undirected AND e.src=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p2 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p2))) m WHERE s.arch_type=:p3 AND s.arch_module=:module_2 AND ((m.arch_type=:p0 AND m.arch_module=:module_2) OR (m.arch_type=:p1 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched)) UNION ALL SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_1 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_1 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=f.origin_id OR (e.undirected AND e.dst=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p6 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p6))) m WHERE s.arch_type=:p7 AND s.arch_module=:module_3 AND ((m.arch_type=:p4 AND m.arch_module=:module_2) OR (m.arch_type=:p5 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched))) x GROUP BY x.target_id HAVING sum(x.expected)>=:min_expected_visits LIMIT 2049) c) nxt WHERE w.depth<:max_depth AND cardinality(nxt.ids)>0 AND cardinality(w.fetched)+cardinality(nxt.ids)<=2048), reached AS (SELECT f.origin_id FROM walk w CROSS JOIN LATERAL unnest(w.frontier) f(origin_id)) SELECT * FROM (SELECT c.origin_id,NULL::uuid AS target_id,NULL::uuid AS edge_id,NULL::text AS arch_type,NULL::text AS arch_module,NULL::bigint AS ord,NULL::bigint AS arity,s.props AS source_props,NULL::jsonb AS target_props,s.arch_type AS source_type,s.arch_module AS source_module,-1::bigint AS rule_id ,NULL::text AS edge_type,NULL::text AS edge_module,NULL::jsonb AS edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,0::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=c.origin_id OR (e.undirected AND e.src=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p8 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p8))) m ON TRUE WHERE s.arch_type=:p9 AND s.arch_module=:module_2 AND TRUE UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,1::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=c.origin_id OR (e.undirected AND e.dst=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p10 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p10))) m ON TRUE WHERE s.arch_type=:p11 AND s.arch_module=:module_3 AND TRUE) paths ORDER BY origin_id,rule_id,ord LIMIT :row_limit",
+                  "params": {
+                    "p0": "AtlasDataset",
+                    "p1": "AtlasProcess",
+                    "p2": "AtlasProcessInput",
+                    "p3": "AtlasDataset",
+                    "p4": "AtlasDataset",
+                    "p5": "AtlasProcess",
+                    "p6": "AtlasProcessOutput",
+                    "p7": "AtlasProcess",
+                    "p8": "AtlasProcessInput",
+                    "p9": "AtlasDataset",
+                    "p10": "AtlasProcessOutput",
+                    "p11": "AtlasProcess"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "uuid",
+                      false
+                    ],
+                    [
+                      "row_limit",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "max_depth",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "min_expected_visits",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "module_0",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_1",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_2",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_3",
+                      "text",
+                      false
+                    ],
+                    [
+                      "mean_0",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "mean_1",
+                      "double precision",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": [
+                    "row_limit",
+                    "max_depth"
+                  ]
+                },
+                "gated": {
+                  "sql": "WITH RECURSIVE walk(frontier,weights,fetched,depth) AS (SELECT ARRAY[CAST(:origin AS uuid)],ARRAY[1.0::double precision],ARRAY[CAST(:origin AS uuid)],0::bigint UNION ALL SELECT nxt.ids,nxt.weights,w.fetched||nxt.ids,w.depth+1 FROM walk w CROSS JOIN LATERAL (SELECT array_agg(c.target_id ORDER BY c.target_id) AS ids,array_agg(c.expected ORDER BY c.target_id) AS weights FROM (SELECT x.target_id,LEAST(1e12,sum(x.expected)) AS expected FROM unnest(w.frontier,w.weights) f(origin_id,expected) JOIN anchors s ON s.id=f.origin_id CROSS JOIN LATERAL (SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_0 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_0 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=f.origin_id OR (e.undirected AND e.src=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p2 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p2)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m WHERE s.arch_type=:p3 AND s.arch_module=:module_2 AND ((m.arch_type=:p0 AND m.arch_module=:module_2) OR (m.arch_type=:p1 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched)) UNION ALL SELECT m.target_id,LEAST(1e12,f.expected * (CASE WHEN CAST(:mean_1 AS double precision)<0 THEN 1.0 ELSE CAST(:mean_1 AS double precision) END)) AS expected FROM LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=f.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=f.origin_id OR (e.undirected AND e.dst=f.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p6 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p6)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m WHERE s.arch_type=:p7 AND s.arch_module=:module_3 AND ((m.arch_type=:p4 AND m.arch_module=:module_2) OR (m.arch_type=:p5 AND m.arch_module=:module_3)) AND TRUE AND NOT (m.target_id=ANY(w.fetched))) x GROUP BY x.target_id HAVING sum(x.expected)>=:min_expected_visits LIMIT 2049) c) nxt WHERE w.depth<:max_depth AND cardinality(nxt.ids)>0 AND cardinality(w.fetched)+cardinality(nxt.ids)<=2048), reached AS (SELECT f.origin_id FROM walk w CROSS JOIN LATERAL unnest(w.frontier) f(origin_id)) SELECT * FROM (SELECT c.origin_id,NULL::uuid AS target_id,NULL::uuid AS edge_id,NULL::text AS arch_type,NULL::text AS arch_module,NULL::bigint AS ord,NULL::bigint AS arity,s.props AS source_props,NULL::jsonb AS target_props,s.arch_type AS source_type,s.arch_module AS source_module,-1::bigint AS rule_id ,NULL::text AS edge_type,NULL::text AS edge_module,NULL::jsonb AS edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,0::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.dst=c.origin_id OR (e.undirected AND e.src=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p8 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p8)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m ON TRUE WHERE s.arch_type=:p9 AND s.arch_module=:module_2 AND TRUE UNION ALL SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,m.ord,m.arity,s.props AS source_props,m.target_props,s.arch_type AS source_type,s.arch_module AS source_module,1::bigint AS rule_id  ,m.edge_type,m.edge_module,m.edge_props FROM reached c JOIN anchors s ON s.id=c.origin_id LEFT JOIN LATERAL (SELECT n.id AS target_id,e.id AS edge_id,n.arch_type,n.arch_module,row_number() OVER (ORDER BY e.seq,e.id) AS ord,count(*) OVER () AS arity,n.props AS target_props ,e.arch_type AS edge_type,e.arch_module AS edge_module,e.props AS edge_props FROM anchors e JOIN anchors n ON n.id=CASE WHEN e.src=c.origin_id THEN e.dst ELSE e.src END WHERE e.kind='EdgeAnchor' AND (e.src=c.origin_id OR (e.undirected AND e.dst=c.origin_id)) AND n.kind='NodeAnchor' AND (e.arch_type=:p10 OR e.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor=:p10)) AND (n.root_id=CAST(:actor_uuid AS uuid) OR (n.props->'access'->>'all')::int > -1 OR (n.props->'access'->'roots'->'anchors') ? CAST(:actor_text AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind='EdgeAnchor' AND ge.src=CAST(:actor_uuid AS uuid) AND (n.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text)))) m ON TRUE WHERE s.arch_type=:p11 AND s.arch_module=:module_3 AND TRUE) paths ORDER BY origin_id,rule_id,ord LIMIT :row_limit",
+                  "params": {
+                    "p0": "AtlasDataset",
+                    "p1": "AtlasProcess",
+                    "p2": "AtlasProcessInput",
+                    "p3": "AtlasDataset",
+                    "p4": "AtlasDataset",
+                    "p5": "AtlasProcess",
+                    "p6": "AtlasProcessOutput",
+                    "p7": "AtlasProcess",
+                    "p8": "AtlasProcessInput",
+                    "p9": "AtlasDataset",
+                    "p10": "AtlasProcessOutput",
+                    "p11": "AtlasProcess"
+                  },
+                  "slots": [
+                    [
+                      "origin",
+                      "uuid",
+                      false
+                    ],
+                    [
+                      "row_limit",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "max_depth",
+                      "bigint",
+                      false
+                    ],
+                    [
+                      "min_expected_visits",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "module_0",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_1",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_2",
+                      "text",
+                      false
+                    ],
+                    [
+                      "module_3",
+                      "text",
+                      false
+                    ],
+                    [
+                      "mean_0",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "mean_1",
+                      "double precision",
+                      false
+                    ],
+                    [
+                      "actor_uuid",
+                      "uuid",
+                      false
+                    ],
+                    [
+                      "actor_text",
+                      "text",
+                      false
+                    ]
+                  ],
+                  "nonnegative_slots": [
+                    "row_limit",
+                    "max_depth"
+                  ]
+                }
+              },
+              "native_rules": {
+                "open": {
+                  "0": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessInput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  },
+                  "1": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessOutput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  }
+                },
+                "gated": {
+                  "0": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.dst = f0.id OR (e1.undirected AND e1.src = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessInput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ],
+                      [
+                        "h1amu",
+                        "text",
+                        false
+                      ],
+                      [
+                        "h1amt",
+                        "text",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  },
+                  "1": {
+                    "sql": "SELECT n1.id, e1.id FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) LEFT JOIN anchors s1 ON s1.id = f0.id JOIN anchors e1 ON e1.kind = 'EdgeAnchor' AND (e1.src = f0.id OR (e1.undirected AND e1.dst = f0.id)) AND (e1.arch_type = :h1et OR e1.arch_type IN (SELECT type_name FROM graph_types WHERE ancestor = :h1et)) JOIN anchors n1 ON n1.id = CASE WHEN e1.src = f0.id THEN e1.dst ELSE e1.src END AND n1.kind = 'NodeAnchor' AND (n1.root_id = CAST(:h1amu AS uuid) OR (n1.props->'access'->>'all')::int > -1 OR (n1.props->'access'->'roots'->'anchors') ? CAST(:h1amt AS text) OR EXISTS (SELECT 1 FROM anchors ge WHERE ge.kind = 'EdgeAnchor' AND ge.src = CAST(:h1amu AS uuid) AND (n1.props->'access'->'groups'->'anchors') ? CAST(ge.dst AS text))) ORDER BY f0.ord, e1.seq, e1.id",
+                    "params": {
+                      "h1et": "AtlasProcessOutput"
+                    },
+                    "slots": [
+                      [
+                        "origin",
+                        "text[]",
+                        false
+                      ],
+                      [
+                        "h1amu",
+                        "text",
+                        false
+                      ],
+                      [
+                        "h1amt",
+                        "text",
+                        false
+                      ]
+                    ],
+                    "nonnegative_slots": []
+                  }
+                }
+              },
+              "origin_markers": true,
+              "sql_block_id": "visit-block:eb47a7490dce28f30691672d"
+            }
+          },
+          "helper_policy": "Unresolved helpers are explicit barrier effects; no opaque call is assumed pure"
+        },
+        "walker_name": "AtlasLineageCollect",
+        "entries": {
+          "dataset": 0,
+          "input_relation": 6,
+          "process": 9,
+          "output_relation": 13
+        },
+        "handlers": {
+          "AtlasDataset": [
+            "dataset"
+          ],
+          "AtlasProcessInput": [
+            "input_relation"
+          ],
+          "AtlasProcess": [
+            "process"
+          ],
+          "AtlasProcessOutput": [
+            "output_relation"
+          ]
+        },
+        "dispatch": {
+          "4": [],
+          "11": []
+        },
+        "candidates": [
+          "dataset",
+          "process"
+        ],
+        "points": [
+          4,
+          11
+        ],
+        "events": [
+          {
+            "id": 0,
+            "kind": "entry",
+            "ability": "dataset",
+            "line": 19,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 1,
+            "kind": "barrier",
+            "ability": "dataset",
+            "line": 20,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 2,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 2,
+            "kind": "barrier",
+            "ability": "dataset",
+            "line": 21,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 3,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 3,
+            "kind": "barrier",
+            "ability": "dataset",
+            "line": 22,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 4,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 4,
+            "kind": "visit",
+            "ability": "dataset",
+            "line": 24,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [
+              [
+                "AtlasProcessInput",
+                null,
+                1
+              ]
+            ],
+            "origin": "here",
+            "next_id": 5,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 5,
+            "kind": "exit",
+            "ability": "dataset",
+            "line": 19,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": -1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 6,
+            "kind": "entry",
+            "ability": "input_relation",
+            "line": 26,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 7,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 7,
+            "kind": "barrier",
+            "ability": "input_relation",
+            "line": 27,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 8,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 8,
+            "kind": "exit",
+            "ability": "input_relation",
+            "line": 26,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": -1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 9,
+            "kind": "entry",
+            "ability": "process",
+            "line": 30,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 10,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 10,
+            "kind": "barrier",
+            "ability": "process",
+            "line": 31,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 11,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 11,
+            "kind": "visit",
+            "ability": "process",
+            "line": 33,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [
+              [
+                "AtlasProcessOutput",
+                null,
+                2
+              ]
+            ],
+            "origin": "here",
+            "next_id": 12,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 12,
+            "kind": "exit",
+            "ability": "process",
+            "line": 30,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": -1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 13,
+            "kind": "entry",
+            "ability": "output_relation",
+            "line": 35,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 14,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 14,
+            "kind": "barrier",
+            "ability": "output_relation",
+            "line": 36,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 15,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 15,
+            "kind": "exit",
+            "ability": "output_relation",
+            "line": 35,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": -1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          }
+        ],
+        "edges": [
+          {
+            "source": 0,
+            "target": 1,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 1,
+            "target": 2,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 2,
+            "target": 3,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 3,
+            "target": 4,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 4,
+            "target": 5,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 6,
+            "target": 7,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 7,
+            "target": 8,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 9,
+            "target": 10,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 10,
+            "target": 11,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 11,
+            "target": 12,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 13,
+            "target": 14,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 14,
+            "target": 15,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          }
+        ]
+      }
+    },
+    {
+      "walker": "AtlasLineageRead",
+      "diagnostics": [
+        "Unproved visit expression: Call"
+      ],
+      "certificate": null,
+      "plan": {
+        "version": 2,
+        "access_plan": {
+          "version": 4,
+          "abilities": {
+            "read": {
+              "trigger": "AtlasDataset",
+              "demands": [],
+              "rejections": [
+                {
+                  "file": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+                  "line": 42,
+                  "reason": "Unresolved call: AtlasLineageCollect",
+                  "calls": []
+                }
+              ],
+              "resumed_regions": []
+            }
+          },
+          "contract": "Access decides payload demand; Visit scheduling is separate. Unknown effects terminate speculative regions. Later native branch/body/join hooks bind live locals, without evaluating unknown conditions or reusing stale pre-call bindings. Loops and exception regions are not resumed yet.",
+          "background_sql": {
+            "version": 1,
+            "max_rows": 2048,
+            "programs": {
+              "read:-1": {
+                "trigger": "AtlasDataset",
+                "demands": [],
+                "fusion_pairs": [],
+                "finite_block": null
+              }
+            },
+            "contract": "Finite emitted demands only; unsupported is native, never continuation interpretation"
+          },
+          "sql_blocks": {},
+          "sql_regions": {}
+        },
+        "sql_templates": {
+          "version": 1,
+          "sites": [],
+          "batch": {},
+          "linear": {},
+          "native": {}
+        },
+        "interability_regions": {
+          "version": 1,
+          "summaries": {
+            "read": {
+              "ability": "read",
+              "access_slice": {
+                "version": 1,
+                "roots": [
+                  1,
+                  2,
+                  3
+                ],
+                "relevant": [
+                  1,
+                  2,
+                  3
+                ],
+                "output_only": [],
+                "shared_access_reads": [],
+                "unresolved_effects": [
+                  1,
+                  2,
+                  3
+                ],
+                "conditional_contracts": {},
+                "contract": "Output-only is a dependency fact, not an effect-safety proof; retain native execution and validate descriptors, aliases and exceptions before predictive use."
+              },
+              "entry": 0,
+              "source_type": "AtlasDataset",
+              "eligible": false,
+              "rejections": [
+                {
+                  "event": 1,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                },
+                {
+                  "event": 2,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                },
+                {
+                  "event": 3,
+                  "reason": "Unknown effect, loop, helper call, write or cancellation"
+                }
+              ],
+              "outputs": [],
+              "frontier_independent_prefix": false,
+              "shared_access_reads": [],
+              "visit": -1,
+              "guard": {
+                "constant": true
+              },
+              "guard_fields": [],
+              "dispatch": [],
+              "external_dependencies": [
+                "origin identity",
+                "exact runtime dispatch",
+                "actor/ACL context"
+              ],
+              "sql_internal_dependencies": [],
+              "checkpoint_proof": "Entry follows origin/context binding; no shared guard input or mutable external threshold is admitted"
+            }
+          },
+          "regions": {},
+          "helper_policy": "Unresolved helpers are explicit barrier effects; no opaque call is assumed pure"
+        },
+        "walker_name": "AtlasLineageRead",
+        "entries": {
+          "read": 0
+        },
+        "handlers": {
+          "AtlasDataset": [
+            "read"
+          ]
+        },
+        "dispatch": {},
+        "candidates": [],
+        "points": [],
+        "events": [
+          {
+            "id": 0,
+            "kind": "entry",
+            "ability": "read",
+            "line": 41,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 1,
+            "kind": "barrier",
+            "ability": "read",
+            "line": 42,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 2,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 2,
+            "kind": "barrier",
+            "ability": "read",
+            "line": 43,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 3,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 3,
+            "kind": "barrier",
+            "ability": "read",
+            "line": 44,
+            "column": 9,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": 4,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          },
+          {
+            "id": 4,
+            "kind": "exit",
+            "ability": "read",
+            "line": 41,
+            "column": 5,
+            "expression": "",
+            "writes": "",
+            "reads": [],
+            "targets": [],
+            "hop_chain": [],
+            "origin": "here",
+            "next_id": -1,
+            "true_id": -1,
+            "false_id": -1,
+            "effect": {},
+            "definitions": {}
+          }
+        ],
+        "edges": [
+          {
+            "source": 0,
+            "target": 1,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 1,
+            "target": 2,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 2,
+            "target": 3,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          },
+          {
+            "source": 3,
+            "target": 4,
+            "kind": "order",
+            "label": "",
+            "context": -1
+          }
+        ]
+      }
+    }
+  ]
+}

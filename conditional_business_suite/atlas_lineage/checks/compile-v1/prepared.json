@@ -1,0 +1,78 @@
+{
+  "source_dir": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/checks/compile-v1/prepared",
+  "environment": {
+    "TTG_DATASET": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/checks/compile-v1/prepared/dataset"
+  },
+  "fixture_metadata": {
+    "scale": "small",
+    "seed": 42,
+    "constructed_fixture": true,
+    "dataset_count": 9,
+    "process_count": 12,
+    "relationship_rows": 25,
+    "direction": "OUTPUT",
+    "depth": 0,
+    "depth_semantics": "Atlas V2 zero means unbounded hops",
+    "lineage_using_gremlin": false,
+    "lineage_on_demand": false,
+    "lineage_max_node_count": 9000,
+    "cycles": true,
+    "self_loop": true,
+    "shared_process": true,
+    "disconnected_empty_root": true,
+    "cache_scope": "Fresh request visited state; native object/query caches remain",
+    "header_subset": [
+      "guid",
+      "typeName",
+      "name",
+      "attributes.qualifiedName",
+      "status"
+    ],
+    "validated": {
+      "passed": true,
+      "nodes": 21,
+      "edges": 26,
+      "relationships": 25
+    },
+    "fixture": {
+      "path": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/checks/compile-v1/prepared/dataset/fixture.json",
+      "sha256": "9d9a69444736030b4269deb8bfd4a459c7ccedf15bae03f9cce778e77a661281"
+    },
+    "catalog_helper_walkers": [
+      "AtlasLineageCollect"
+    ],
+    "variant": "atlas-v2-output-unbounded-typed-edge-visits-v1",
+    "business_source": {
+      "path": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/app/server.jac",
+      "sha256": "d64fc6e71a8328f84c40625f01a72f7cba81d774b8e169222e75e616572b550b"
+    },
+    "oracle": {
+      "path": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/oracle.py",
+      "sha256": "dfb1132e014cbd38941399791e41517fef385c36cb97bee2d84d8acb43bb23eb"
+    },
+    "provenance": {
+      "path": "/home/baichuan/jaseci/jaseci_external_tools/conditional_business_suite/atlas_lineage/provenance.json",
+      "sha256": "6f435a0d3a53c0ff9fcfef901f795452353c7ef2b55e2700a214bc985597cacb"
+    }
+  },
+  "operations": [
+    {
+      "op_id": "cyclic_root",
+      "walker": "AtlasLineageRead",
+      "target_key": "dataset:main:0",
+      "body": {}
+    },
+    {
+      "op_id": "alternate_scc",
+      "walker": "AtlasLineageRead",
+      "target_key": "dataset:alternate:0",
+      "body": {}
+    },
+    {
+      "op_id": "isolated",
+      "walker": "AtlasLineageRead",
+      "target_key": "dataset:isolated",
+      "body": {}
+    }
+  ]
+}

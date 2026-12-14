@@ -1,0 +1,112 @@
+{
+  "app": "atlas_lineage",
+  "repository": "https://github.com/apache/atlas",
+  "commit": "22797f8164eec37b847b2abd0c5729d133245e86",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.upstream",
+  "license_blob_sha": "cdd4b9eea9710241e744228f1276615c0e9ed69f",
+  "sources": [
+    {
+      "local": "upstream/EntityLineageService.java",
+      "repo": "apache/atlas",
+      "commit": "22797f8164eec37b847b2abd0c5729d133245e86",
+      "path": "repository/src/main/java/org/apache/atlas/discovery/EntityLineageService.java",
+      "blob_sha": "fabdf98843b889f78ad4f49e730293889163156f",
+      "url": "https://github.com/apache/atlas/blob/22797f8164eec37b847b2abd0c5729d133245e86/repository/src/main/java/org/apache/atlas/discovery/EntityLineageService.java",
+      "local_sha256": "34b737e9d62f1d963a28d8612ba1e3fec6625405ed1907768c57fc358344456d",
+      "bytes": 34611
+    },
+    {
+      "local": "upstream/AtlasJanusVertex.java",
+      "repo": "apache/atlas",
+      "commit": "22797f8164eec37b847b2abd0c5729d133245e86",
+      "path": "graphdb/janus/src/main/java/org/apache/atlas/repository/graphdb/janus/AtlasJanusVertex.java",
+      "blob_sha": "c53a5009e4a820940c6bc580e88932b02f90add6",
+      "url": "https://github.com/apache/atlas/blob/22797f8164eec37b847b2abd0c5729d133245e86/graphdb/janus/src/main/java/org/apache/atlas/repository/graphdb/janus/AtlasJanusVertex.java",
+      "local_sha256": "4b0f41516da98df8cc724b776e70d5ae4098a0d4f8dfca7ad16f45ef32791564",
+      "bytes": 5047
+    },
+    {
+      "local": "upstream/AtlasLineageInfo.java",
+      "repo": "apache/atlas",
+      "commit": "22797f8164eec37b847b2abd0c5729d133245e86",
+      "path": "intg/src/main/java/org/apache/atlas/model/lineage/AtlasLineageInfo.java",
+      "blob_sha": "49d65966a896801095dc25a891471ea4ee2e20e5",
+      "url": "https://github.com/apache/atlas/blob/22797f8164eec37b847b2abd0c5729d133245e86/intg/src/main/java/org/apache/atlas/model/lineage/AtlasLineageInfo.java",
+      "local_sha256": "903790b7562911e07ca999d8439e991a9ddc86706996bda35947ce03ac0b361e",
+      "bytes": 13240
+    },
+    {
+      "local": "upstream/LineageREST.java",
+      "repo": "apache/atlas",
+      "commit": "22797f8164eec37b847b2abd0c5729d133245e86",
+      "path": "webapp/src/main/java/org/apache/atlas/web/rest/LineageREST.java",
+      "blob_sha": "ef3a94b46efc8569854582f86a13ba44e77815d3",
+      "url": "https://github.com/apache/atlas/blob/22797f8164eec37b847b2abd0c5729d133245e86/webapp/src/main/java/org/apache/atlas/web/rest/LineageREST.java",
+      "local_sha256": "06ab86630cfb134416ace2f368263b6468cd4a1e79915bed3e6f200d1570b423",
+      "bytes": 8919
+    },
+    {
+      "local": "upstream/AtlasConfiguration.java",
+      "repo": "apache/atlas",
+      "commit": "22797f8164eec37b847b2abd0c5729d133245e86",
+      "path": "intg/src/main/java/org/apache/atlas/AtlasConfiguration.java",
+      "blob_sha": "b1731f021d93e2b7597a48673c10f9a5b5a98ef5",
+      "url": "https://github.com/apache/atlas/blob/22797f8164eec37b847b2abd0c5729d133245e86/intg/src/main/java/org/apache/atlas/AtlasConfiguration.java",
+      "local_sha256": "afb2ace0c152aa7b10770a7fe7a7de6cb781826b46cbdf0636080cce2084b5dd",
+      "bytes": 10460
+    }
+  ],
+  "methods": [
+    "EntityLineageService.getLineageInfoV2",
+    "EntityLineageService.traverseEdges",
+    "EntityLineageService.addEdgeToResult",
+    "EntityLineageService.processEdge",
+    "AtlasLineageInfo.LineageRelation.equals/hashCode"
+  ],
+  "fixed_options": {
+    "root": "Dataset",
+    "direction": "OUTPUT",
+    "depth": 0,
+    "lineage_query_use_gremlin": false,
+    "lineage_on_demand_enabled": false,
+    "lineage_max_node_count": 9000
+  },
+  "semantic_subset": {
+    "immutable": true,
+    "all_entities_visible": true,
+    "active": true,
+    "unique_entity_and_relationship_guids": true,
+    "all_processes_have_inputs_and_outputs": true,
+    "parallel_same_process_label_dataset_edges": false,
+    "node_budget": 512,
+    "relationship_budget_exclusive": 1024,
+    "header_fields": [
+      "guid",
+      "typeName",
+      "name",
+      "attributes.qualifiedName",
+      "status"
+    ]
+  },
+  "migration": {
+    "source": "Java recursive DFS over JanusGraph vertices and edges",
+    "jac": "Entry-only visit walker over native typed edges and endpoint nodes; request-local dataset visited set",
+    "oracle": "Independent iterative DFS over raw fixture records",
+    "normalization": "Outer assembler only: entity map and relation triple set",
+    "extra_graph_reads_for_reification": false,
+    "changed_scheduling": "FIFO Jac visits rather than recursive DFS; equal immutable map/set result only for unbounded below-cap declared subset"
+  },
+  "exclusions": [
+    "Positive depth",
+    "INPUT/BOTH",
+    "Process-root API",
+    "Gremlin",
+    "On-demand lineage",
+    "Cap-binding requests",
+    "Missing vertices and unsupported type errors",
+    "Full authorization/scrubbing and rich metadata enrichment",
+    "Concurrent mutation"
+  ],
+  "compiler_attribution": "Unknown pending actual compilation/catalog; visit_dependencies may already accept cycles. This app does not by itself establish benefit caused by output_tree cycle repair."
+}

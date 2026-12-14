@@ -1,0 +1,76 @@
+{
+  "candidate_id": "atlas_lineage",
+  "app": "Apache Atlas dataset lineage (OUTPUT, unbounded, read-only subset)",
+  "package": "conditional_business_suite/atlas_lineage",
+  "suitability": "适合 VisitWeave：有环图的 typed-edge visit 跨 ability SQLBlock 融合",
+  "status": "用户明确确认列为适合应用；typed-edge 修复后 clarity1 larger 短测 12/12 cells、198 HTTP 正确，Base/Adaptive 等待点启用。",
+  "core_paper_dataset": true,
+  "performance_measured": true,
+  "accepted_modes": [
+    "off",
+    "base",
+    "adaptive"
+  ],
+  "measured_scales": [
+    "larger"
+  ],
+  "compiler_catalog_templates": 1,
+  "compiler_catalog_regions": 0,
+  "sqlregion_templates": 0,
+  "upstream": "https://github.com/apache/atlas/tree/22797f8164eec37b847b2abd0c5729d133245e86",
+  "source_contract": "conditional_business_suite/atlas_lineage/provenance.json",
+  "suitability_confirmation": {
+    "date": "2026-12-14",
+    "basis": "Explicit user classification after verified typed-edge compiler repair and native comparison",
+    "scope": "Declared immutable, fully visible, productive-process, below-cap Atlas OUTPUT lineage subset; larger constructed fixture",
+    "does_not_claim": "Full Apache Atlas API support, all requests speed up, conditional model accuracy, or a new complete-suite rerun"
+  },
+  "measurement_scope": "clarity1 PostgreSQL / local runtime; 3 fresh processes/mode; 1 cold + 2 warmup + 3 evaluation workflows; 3 HTTP/workflow; process means equally weighted; Base/Adaptive block wait enabled",
+  "native_results": {
+    "case": "atlas_lineage/larger",
+    "modes": {
+      "off": {
+        "mean_ms": 719.0201567777779,
+        "process_means_ms": [
+          714.6716163333334,
+          710.8567586666667,
+          731.5320953333334
+        ],
+        "sql_sent_per_workflow": 611.0,
+        "protocol_ready_cycles_per_workflow": 611.0,
+        "change_vs_off_pct": 0.0
+      },
+      "base": {
+        "mean_ms": 217.97037622222223,
+        "process_means_ms": [
+          220.969292,
+          214.95868299999998,
+          217.98315366666668
+        ],
+        "sql_sent_per_workflow": 65.0,
+        "protocol_ready_cycles_per_workflow": 45.0,
+        "change_vs_off_pct": -69.68508126405854
+      },
+      "adaptive": {
+        "mean_ms": 218.34715733333334,
+        "process_means_ms": [
+          216.250866,
+          223.144773,
+          215.645833
+        ],
+        "sql_sent_per_workflow": 65.0,
+        "protocol_ready_cycles_per_workflow": 45.0,
+        "change_vs_off_pct": -69.63267924061603
+      }
+    }
+  },
+  "evidence_report": "../project-notes/measurements/visitweave-atlas-edge-20261214/REPORT-zh.md",
+  "tracked_evidence": "conditional_business_suite/atlas_lineage/checks/edge-visit-v1",
+  "runtime_evidence_repository": "Gorgeous-Patrick/jaseci:benchmarks/ttg-sql/atlas-edge-visit-20261214",
+  "limits": [
+    "One compiled template is not one execution per workflow: 3 fused jobs across 3 requests. No certified SQLRegion in this example.",
+    "isolated request remains slower: Off 8.891 ms / Base 15.331 ms / Adaptive 15.312 ms.",
+    "Old zero-block diagnosis and slower full-study results remain historical evidence; never pooled with this new runtime.",
+    "Native callbacks, query ACLs, visited state, output construction and ordering remain authoritative. Conditional edge callbacks are not admitted."
+  ]
+}
