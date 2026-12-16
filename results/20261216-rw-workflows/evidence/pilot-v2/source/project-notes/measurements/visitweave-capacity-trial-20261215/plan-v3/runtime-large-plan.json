@@ -1,0 +1,76 @@
+{
+  "launch_argv": [
+    "bash",
+    "/home/baichuan/jaseci/reproduction/ttg-continuation-performance/runtime.sh"
+  ],
+  "python_paths": [
+    "/home/baichuan/jaseci/reproduction/visitweave-scale-db-20261215",
+    "/home/baichuan/jaseci/reproduction/ttg-probability-bench-20261202",
+    "/home/baichuan/jaseci/reproduction/ttg-background-pushdown-performance-20261115",
+    "/home/baichuan/jaseci/reproduction/ttg-continuation-performance"
+  ],
+  "observer_installers": [
+    {
+      "module": "compact_observer"
+    },
+    {
+      "module": "background_observer"
+    },
+    {
+      "module": "wire_observer"
+    },
+    {
+      "module": "wait_observer"
+    },
+    {
+      "module": "protocol_observer"
+    }
+  ],
+  "control_module": "control_server",
+  "metrics_source": {
+    "path": "/home/baichuan/jaseci/reproduction/ttg-probability-bench-20261202/metrics.py",
+    "sha256": "f8318424ff5d208faefa161c5c075a6ea6e5d1e9743f9dce6196bb002530f825"
+  },
+  "environment": {
+    "TTG_RUNTIME_SOURCE": "/home/baichuan/jaseci/project-notes/measurements/visitweave-capacity-trial-20261215/plan-v3/runtime-large",
+    "TTG_RUNTIME_CACHE": "/tmp/visitweave-alias-fix/cache",
+    "TTG_CACHE_DIR": "/tmp/visitweave-alias-fix/compiler",
+    "TTG_PYTHON": "/home/baichuan/jaseci/reproduction/ttg-littlex-freethreaded/python.sh",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TMPDIR": "/tmp"
+  },
+  "sources": {
+    "path": "/home/baichuan/jaseci/reproduction/visitweave-reformulator-20261211/replay-reference/dependency-manifest.json",
+    "sha256": "2e6ec054b07f4232e677f00c518624b7b1c17a1be1e6048673e9f12f11bf24af"
+  },
+  "source_freeze": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/visitweave-capacity-trial-20261215/plan-v3/runtime-large-source.json",
+    "sha256": "bf3273b82edc1dfc61bc0ccac8a214b232537909c61923dbe5d50a3ce68bdb5a"
+  },
+  "visitweave_commit": "3dceeed7f3b6be94f941a51d017447ab95cce758",
+  "runtime_source_commit": "3dceeed7f3b6be94f941a51d017447ab95cce758",
+  "runtime_diff": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/visitweave-capacity-trial-20261215/plan-v3/capacity-only.patch",
+    "sha256": "1f74fb8500fc739172f8bc15153ecdea5cd7109f18b59cf30faed9bd64a40401"
+  },
+  "parent_runtime_plan": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/visitweave-keycloak-direct-20261214/runtime-plan.json",
+    "sha256": "3272a4b84a4fe5b74a5cf53d07a6e2a0e18b4a467f55053592f4eace01d9be68"
+  },
+  "study": "visitweave-full-direct-20261214",
+  "runtime_ready": true,
+  "freeze_parent": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/visitweave-full-direct-20261214/runtime-v1/plan.json",
+    "sha256": "a5a383757682e296ee1b1c19dc2c9f92a546f32f3e588123489c1a3197e8f2a5"
+  },
+  "observer_policy": "Ordinary compact/background/wire; no hot per-resolver latency probes",
+  "block_wait": true,
+  "region_estimators": [
+    "learned",
+    "constant_one"
+  ],
+  "parent": {
+    "path": "/home/baichuan/jaseci/project-notes/measurements/visitweave-scale-db-20261215/scaling/plan-v4/runtime-plan.json",
+    "sha256": "9ab4d553bbaca24766afbfe42aa8c1f460a3c577cb9ce56ea73fe31d9d4f865e"
+  }
+}

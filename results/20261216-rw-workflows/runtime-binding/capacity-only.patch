@@ -1,0 +1,48 @@
+--- baseline/ttg_access_plan.py
++++ capacity16384/ttg_access_plan.py
+@@ -2087,7 +2087,7 @@
+         info = self.mem.store.conninfo
+         with self.mem._raw_lock:
+             excluded = tuple(set(self.mem.__mem__) | set(self.mem.__raw_mem__) | self.state.submitted)
+-        limit = min(2048, self.state.max_length - len(self.state.submitted))
++        limit = min(16384, self.state.max_length - len(self.state.submitted))
+         if limit <= 0:
+             slots.release()
+             return
+@@ -2296,7 +2296,7 @@
+                     if result.get('tree') or record.get('whole_finite'):
+                         # query_cache_put clears at the boundary even for an
+                         # overwrite. Reserve every put, not just distinct keys.
+-                        if len(self.mem._query_cache) + len(result['puts']) > 4096:
++                        if len(self.mem._query_cache) + len(result['puts']) > 32768:
+                             self.counts['native_declines'] += 1
+                             continue  # No mid-block capacity clear/partial publication.
+                     if result.get('tree'):
+--- baseline/ttg_visit_region_sql.py
++++ capacity16384/ttg_visit_region_sql.py
+@@ -75,8 +75,8 @@
+             "FROM walk w CROSS JOIN LATERAL (SELECT array_agg(c.target_id ORDER BY c.target_id) AS ids,"
+             "array_agg(c.expected ORDER BY c.target_id) AS weights FROM (SELECT x.target_id,LEAST(1e12,sum(x.expected)) AS expected "
+             "FROM unnest(w.frontier,w.weights) f(origin_id,expected) JOIN anchors s ON s.id=f.origin_id "
+-            f"CROSS JOIN LATERAL ({candidate}) x GROUP BY x.target_id HAVING sum(x.expected)>=:min_expected_visits LIMIT 2049) c) nxt "
+-            "WHERE w.depth<:max_depth AND cardinality(nxt.ids)>0 AND cardinality(w.fetched)+cardinality(nxt.ids)<=2048)",
++            f"CROSS JOIN LATERAL ({candidate}) x GROUP BY x.target_id HAVING sum(x.expected)>=:min_expected_visits LIMIT 16385) c) nxt "
++            "WHERE w.depth<:max_depth AND cardinality(nxt.ids)>0 AND cardinality(w.fetched)+cardinality(nxt.ids)<=16384)",
+             "reached AS (SELECT f.origin_id FROM walk w CROSS JOIN LATERAL unnest(w.frontier) f(origin_id))"]
+         output=['SELECT c.origin_id,NULL::uuid AS target_id,NULL::uuid AS edge_id,'
+             'NULL::text AS arch_type,NULL::text AS arch_module,NULL::bigint AS ord,NULL::bigint AS arity,'
+--- baseline/ttg_recursive_call_sql.py
++++ capacity16384/ttg_recursive_call_sql.py
+@@ -92,10 +92,10 @@
+                 "w.expected * CAST(:transition_mean AS double precision) FROM walk w "
+                 "CROSS JOIN LATERAL (SELECT ARRAY(SELECT DISTINCT candidate.target_id "
+                 "FROM unnest(w.frontier) f(origin_id) CROSS JOIN LATERAL (" + candidate +
+-                ") candidate LIMIT 2049) AS ids) next WHERE CAST(:adaptive AS boolean) "
++                ") candidate LIMIT 16385) AS ids) next WHERE CAST(:adaptive AS boolean) "
+                 "AND w.depth < :max_depth AND "
+                 "w.expected * CAST(:transition_mean AS double precision) >= :min_expected_visits "
+-                "AND cardinality(next.ids)>0 AND cardinality(w.fetched)+cardinality(next.ids)<=2048)",
++                "AND cardinality(next.ids)>0 AND cardinality(w.fetched)+cardinality(next.ids)<=16384)",
+                 "reached AS (SELECT f.origin_id,w.expected,w.depth FROM walk w "
+                 "CROSS JOIN LATERAL unnest(w.frontier) f(origin_id))"]
+         for rule in rules:
