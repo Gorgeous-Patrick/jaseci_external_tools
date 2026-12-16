@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-16T08:33:04.453678+00:00",
+  "host": "clarity1",
+  "active_root": "/data/fast/baichuan/visitweave/active",
+  "active_usage": [
+    "PGDATA",
+    "WAL",
+    "live server and query logs",
+    "restored database working copies"
+  ],
+  "cold_logs_root": "/home/baichuan/data/visitweave/cold-storage/logs",
+  "cold_db_images_root": "/home/baichuan/data/visitweave/cold-storage/db-images",
+  "legacy_cold_root": "/home/baichuan/data/visitweave",
+  "rules": [
+    "Future benchmark PGDATA, WAL and live logs must resolve to SSD storage, verified before launch.",
+    "Never start a benchmark directly from a cold database image; restore to a fresh owned SSD directory.",
+    "Archive logs only after capture stops; verify size and SHA256 before releasing a redundant source.",
+    "Preserve historical paths, failures and paused GB study. No mass relocation or deletion.",
+    "Keep fsync and synchronous_commit enabled; storage placement does not change durability semantics."
+  ],
+  "existing_data_moved": false,
+  "database_started": false,
+  "created_directories": [
+    "/data/fast/baichuan/visitweave",
+    "/data/fast/baichuan/visitweave/active",
+    "/home/baichuan/data/visitweave/cold-storage",
+    "/home/baichuan/data/visitweave/cold-storage/logs",
+    "/home/baichuan/data/visitweave/cold-storage/db-images"
+  ],
+  "hot": {
+    "free_bytes": 1958997254144,
+    "mount": {
+      "filesystems": [
+        {
+          "source": "/dev/sda1",
+          "target": "/data/fast",
+          "fstype": "ext4"
+        }
+      ]
+    }
+  },
+  "cold": {
+    "free_bytes": 1777039355904,
+    "mount": {
+      "filesystems": [
+        {
+          "source": "/dev/sdb1",
+          "target": "/home/baichuan/data",
+          "fstype": "ext4"
+        }
+      ]
+    }
+  }
+}

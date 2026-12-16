@@ -1,0 +1,157 @@
+{
+  "schema": "visitweave-region-wait-independent-review-v1",
+  "reviewer": "region_wait_fix",
+  "passed": true,
+  "scope": "Independent arithmetic and saved-output/counter audit, followed by revised Chinese report wording review. No database queries, native runs, tests or evidence alteration.",
+  "references": [
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/analyzed-final1/index.json",
+      "sha256": "12f4f1e69c7a67ba269bf1f44b22374e418c337b81725ef25b528c56dae42632"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/REPORT-zh.md",
+      "sha256": "92bca8892b6a5a84d6e2fddab5ad7b570a74d7a3a197fbf07c42a890d754f9b2"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/summary.json",
+      "sha256": "23611f9d8ba41a28223c7db1ad71f670c809975414bd17a852046c8673d13821"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/summary.csv",
+      "sha256": "4a600532744f0d2a640ad808e215c778ad6fed2b80adaba9be8c526619738da7"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/processes.json",
+      "sha256": "c35de10e741cc9d99e9f621e27d9313d197db04fdb8db451246f4a41a0f32f4a"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/requests.json",
+      "sha256": "2665f2898385eaadb75a18549556343bf46da91ea709f75390475e53fe06d927"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/mechanism.json",
+      "sha256": "20eb43f670740186f106ceef586d57bbbce6b1b505f39043151a8da76013aa35"
+    },
+    {
+      "path": "project-notes/measurements/visitweave-region-wait-fix-20261216/delivery-analyzed-v1/mechanism-check.json",
+      "sha256": "18ac26086a394a0ce6b523e98142aaa85ee4d1e49c558cc2bc67070d708a5d6c"
+    },
+    {
+      "path": "reproduction/visitweave-region-wait-analyzed-20261216/analyze.py",
+      "sha256": "7331a4924f20d4497f84cde7f6ccd46bd5bfc339487377fdad62590edebfe01b"
+    },
+    {
+      "path": "reproduction/visitweave-region-wait-analyzed-20261216/support.py",
+      "sha256": "e6b3b70344f6b40f56459ab9f221cae522b321cc2dbc5bc29a4eb10247b8db45"
+    }
+  ],
+  "counts": {
+    "accepted_processes": 72,
+    "workflows": 360,
+    "native_operations": 540,
+    "eval_workflows": 216,
+    "eval_operations": 324,
+    "statistics_before_receipts": 72,
+    "group_rows": 12,
+    "independent_processes_per_group_version": 3
+  },
+  "arithmetic": {
+    "per_process": "arithmetic mean of all three eval workflow times",
+    "group": "arithmetic mean of all three process means",
+    "change_percent": "100*(after/before-1)",
+    "paired_ratios": "after/before aligned by repeat",
+    "workflow_sum": "each saved workflow equals sum of its operation_ms",
+    "exact_recomputed_match": true,
+    "summary_csv_matches_json": true,
+    "unfavorable_samples_retained": true
+  },
+  "statistics": {
+    "all_passed": true,
+    "command": "ANALYZE",
+    "outside_timing": true,
+    "anchors_reltuples_equal_fixture_nodes_edges_and_root_inventory": true
+  },
+  "mechanism": {
+    "adaptive_ranges_match_saved_results": true,
+    "optimized_deep_operations_all_phases_base_adaptive": 180,
+    "deep_every_op": {
+      "enqueued": 1,
+      "block_wait_count": 1,
+      "published_paths": 784,
+      "stale": 0,
+      "worker_errors": 0
+    },
+    "openfga_adaptive_before_eval": {
+      "operations": 9,
+      "wait": 0,
+      "stale": 0,
+      "published_paths": 224,
+      "published_payloads": 160
+    },
+    "openfga_adaptive_after_eval": {
+      "operations": 9,
+      "wait": 1,
+      "stale": 0,
+      "published_paths": 224,
+      "published_payloads": 160
+    }
+  },
+  "rw_saved_outputs": {
+    "jdrive_rw": {
+      "checked_workflows": 90,
+      "entries_before": 193,
+      "entries_after": 97,
+      "trashed_before": false,
+      "trashed_after": true
+    },
+    "openfga_rw": {
+      "checked_workflows": 90,
+      "expires_before": 200,
+      "expires_after": 50,
+      "allowed_before": true,
+      "allowed_after": false
+    },
+    "persisted_state": "All producer full-state validation flags checked true; database state not independently queried by reviewer."
+  },
+  "five_percent_regressions": [
+    {
+      "app": "jdrive_rw",
+      "mode": "adaptive",
+      "change_percent": 67.77628344833484
+    },
+    {
+      "app": "openfga_rw",
+      "mode": "adaptive",
+      "change_percent": 14.634171746879488
+    }
+  ],
+  "long_eval_examples": [
+    {
+      "cell": "jdrive_rw-r1-adaptive-after",
+      "workflow_index": 2,
+      "operation_ms": 1481.9417502731085,
+      "block_wait_ms": 20.685171
+    },
+    {
+      "cell": "openfga_rw-r0-adaptive-after",
+      "workflow_index": 2,
+      "operation_ms": 789.4457383081317,
+      "block_wait_ms": 31.074949
+    }
+  ],
+  "report_wording": {
+    "adaptive_only_mechanism_label_fixed": true,
+    "earlier_stale_not_claimed_universal": true,
+    "final_old_version_published_successfully_explained": true,
+    "rw_average_regression_explicit": true,
+    "no_all_performance_unchanged_claim": true,
+    "native_not_http_timing_explicit": true,
+    "database_cache_and_small_n_limits_explicit": true,
+    "long_commit_evidence": "Report limits SQL-log association to process, not exact per-workflow attribution. New final-long-sql evidence was not independently re-audited in this receipt."
+  },
+  "limitations": [
+    "No causal attribution of complete timing differences to patch or GC.",
+    "Producer reports lifecycle/source/state checks; reviewer checked saved status, not live PostgreSQL.",
+    "No cross-batch pooling; original failed/fallback/diagnostic batches excluded from final arithmetic."
+  ]
+}
