@@ -5,7 +5,7 @@ from ..common import Candidate, Graph, SIZES, op, project, tree_tables
 APP = "contao_navigation"
 NODES = ("NavPage",)
 EDGES = ("NavChild",)
-HELPERS = ()
+HELPERS = ("NavigationVisit",)
 
 
 def operations(scale):

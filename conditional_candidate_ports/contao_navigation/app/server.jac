@@ -6,42 +6,50 @@ node NavPage {
 edge NavChild { has parent_id: str, published: bool, hidden: bool; }
 edge SuiteEntry {}
 
-walker ContaoNavigation {
+walker NavigationVisit {
     has member: bool, group_ids: list[str], show_protected: bool, max_level: int,
-        rows: list[dict] = [];
+        depths: dict[str, int], branches: set[str] = set(), rows: list[dict] = [];
 
-    def render_menu(page: NavPage, level: int) -> None {
-        pages = [page ->:NavChild:->[?:NavPage, published == True, hidden == False]];
-        pages.sort(key=lambda (p: NavPage) { p.position; });
-        # Batched existence probe over the child index, before membership checks.
-        branches: set[str] = set();
-        if pages {
-            links = [edge pages ->:NavChild:->];
-            for link in links {
-                if link.published and not link.hidden { branches.add(link.parent_id); }
-            }
-        }
-        for child in pages {
-            if child.guest_only and self.member { continue; }
-            if child.restricted and not self.show_protected {
+    can display with NavPage entry {
+        level = self.depths[here.key];
+        if level > 0 {
+            if here.guest_only and self.member { return; }
+            if here.restricted and not self.show_protected {
                 granted = False;
                 if self.member {
-                    for group_id in child.groups {
-                        if group_id in self.group_ids { granted = True; break; }
+                    for group_id in here.groups {
+                        if group_id in self.group_ids { granted = True; }
                     }
                 }
-                if not granted { continue; }
+                if not granted { return; }
             }
-            self.rows.append({"page": child.key, "parent": page.key, "title": child.title,
-                              "level": level, "protected": child.restricted});
-            if child.key in branches and (not self.max_level or level < self.max_level) {
-                self.render_menu(child, level + 1);
+            self.rows.append({"page": here.key, "parent": here.parent_id, "title": here.title,
+                              "level": level, "protected": here.restricted});
+            if here.key not in self.branches or (self.max_level and level >= self.max_level) {
+                return;
             }
         }
+        pages = [->:NavChild:->[?:NavPage, published == True, hidden == False]];
+        pages.sort(key=lambda (p: NavPage) { p.position; });
+        # The fixture verifies the visibility index equals the child fields.
+        # Retain one batched branch probe, including siblings not yet authorized.
+        if pages {
+            children = [pages ->:NavChild:->[?:NavPage, published == True, hidden == False]];
+            for child in children { self.branches.add(child.parent_id); }
+        }
+        for page in pages { self.depths[page.key] = level + 1; }
+        visit : 0 : pages;
     }
+}
+
+walker ContaoNavigation {
+    has member: bool, group_ids: list[str], show_protected: bool, max_level: int;
 
     can read with NavPage entry {
-        self.render_menu(here, 1);
-        report {"rows": self.rows};
+        menu = NavigationVisit(member=self.member, group_ids=self.group_ids,
+            show_protected=self.show_protected, max_level=self.max_level,
+            depths={here.key: 0});
+        menu spawn here;
+        report {"rows": menu.rows};
     }
 }
