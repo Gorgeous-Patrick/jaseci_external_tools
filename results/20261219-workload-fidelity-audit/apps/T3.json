@@ -1,0 +1,145 @@
+[
+  {
+    "upstream": "HMENU 取请求已有 localRootLine 并选 entryLevel，缓存未命中时祖先查询为递归 CTE",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:188–220 start；typo3/sysext/core/Classes/Utility/RootlineUtility.php:102–126,412–430,612–635 getRootlineRecords；typo3/sysext/core/Classes/Domain/Repository/PageAncestryRepository.php:98–115,167–233 findAncestry/executeAncestryQuery",
+    "jac": "从 current 反向逐层查父，检查重复和唯一父，走到根",
+    "js": "app/server.jac:37–54 TypoMenuRead.read",
+    "change": "Modified",
+    "impact": "Changes dependency structure | May increase database work | Changes optimization opportunities",
+    "severity": "High",
+    "why": "从菜单入口看增加图访问。普通无挂载页的冷祖先链也从递归 CTE 变成链长相关的依赖，且页面已带 parent_id。额外开销可稀释加速比，此处独立单读没有自动计为区域收益。",
+    "dims": "1,2,3,4,5,6,9,10,12,13,14,15,16,17"
+  },
+  {
+    "upstream": "默认层以当前父页取普通子页，按 sorting 顺序",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:446–454,506–511 prepareMenuItems；typo3/sysext/core/Classes/Domain/Repository/PageRepository.php:860–867,925–994 getMenu/getSubpagesForPages",
+    "jac": "查出边目标，按 position 排序",
+    "js": "app/server.jac:25–26 TypoMenuVisit.display；../common.py:71–82 tree_tables",
+    "change": "Equivalent reformulation",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "在单父、唯一序号、无叠加的页集合上保留兄弟顺序与分支依赖。排序改在应用端，改变 CPU 时间位置。",
+    "dims": "6,7,19"
+  },
+  {
+    "upstream": "pages 的 pid IN、启用、语言和组限制，随后覆盖与菜单过滤",
+    "us": "typo3/sysext/core/Classes/Domain/Repository/PageRepository.php:934–994 getSubpagesForPages；typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:416–440,1105–1152 removeInaccessiblePages/filterMenuPages；typo3/sysext/core/Configuration/TCA/pages.php:8–26 ctrl",
+    "jac": "一个 enabled 在两次子页访问上筛选",
+    "js": "app/server.jac:2–6,25–30 MenuPage/display；prepare.py:25–41 make_fixture",
+    "change": "Simplified",
+    "impact": "Changes dependency structure | May decrease database work | Changes optimization opportunities",
+    "severity": "High",
+    "why": "上游同一页可随时间、用户组、语言与站点变动。固定布尔列足以表达所测单一视图，去掉动态筛选和额外校验，降低分支变化，实际扇出方向未知。",
+    "dims": "1,2,3,7,8,10,11,12,15,16,17,18,19"
+  },
+  {
+    "upstream": "父键既可单值也可数组，通常取页记录",
+    "us": "typo3/sysext/core/Classes/Domain/Repository/PageRepository.php:860–867,943–968 getMenu/getSubpagesForPages",
+    "jac": "节点和边分存，关系先取 ID，再按缺失装载对象",
+    "js": "app/server.jac:2–6,25–30 MenuPage/display；../common.py:21–31 Graph",
+    "change": "Modified",
+    "impact": "May increase database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "Jac 物化机制引入额外阶段与缓存复用空间。父子依赖真实，但上游一条 SELECT 可得同层页，未要求每页单发查询。",
+    "dims": "2,3,4,5,9,10,12,13,15,16,17"
+  },
+  {
+    "upstream": "实际子菜单由 expAll、isNext 或自定义子数组触发，还要配置下一层",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/TextMenuContentObject.php:130–136 writeMenu；typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:285–312,1296–1342,1349–1360 subMenu/isNext",
+    "jac": "深度限制，expand_all、rootline 或 always_open 命中则展开",
+    "js": "app/server.jac:22–25,50–54 display/read",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "单树、普通层级且层数对应时，路径在同层只命中一个孩子。保留下一次是否读子页的控制依赖。",
+    "dims": "4,5,6,7,8,14,17"
+  },
+  {
+    "upstream": "alwaysActivePIDlist 使指定 PID 同时 isNext 和 isActive",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:198–202,1349–1378 isNext/isActive",
+    "jac": "always_open 只控制展开，active 只看路径",
+    "js": "app/server.jac:17–24 display；prepare.py:20,62–69 reference",
+    "change": "Modified",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "pinned 的 root/0 在移植输出为 inactive。若按上游 alwaysActivePIDlist 映射则应 active。差异在输出标记，未改变此次扩展选择。",
+    "dims": "8,19"
+  },
+  {
+    "upstream": "按状态配置触发 IFSUB，汇集兄弟 UID 一次取下一层，再按 PID 判断",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:1162–1182,1435–1475,1528–1555 processItemStates/isSubMenu/isItemState",
+    "jac": "一个列表作为批量起点，按孙页 parent_id 建集合",
+    "js": "app/server.jac:27–30 display",
+    "change": "Equivalent reformulation",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "单树、只判断启用、IFSUB 打开时保留同层批量读取，没有把兄弟拆成逐页探测。",
+    "dims": "1,7,15"
+  },
+  {
+    "upstream": "缓存下一层字段与每页判断，明确无子可跳过后续 getMenu",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:508–511,1437–1466,1508–1516,1822–1825 prepareMenuItems/isSubMenu/getRuntimeCache",
+    "jac": "has_children 只写输出，不当负缓存",
+    "js": "app/server.jac:19–30 display",
+    "change": "Removed",
+    "impact": "May increase database work | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "父级若探测到某非末层无有效孩子，Jac 后续仍可做空查询。本夹具所有可达非末层都有孩子，未观察到这种额外空查。具体缓存行为依 Jac 原生机制。",
+    "dims": "1,2,3,9,10,15,16,17"
+  },
+  {
+    "upstream": "起始位置、上限、占位页、回调与特殊菜单模式",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:335–382,446–505 makeMenu/prepareMenuItems",
+    "jac": "固定根、定深、按条件展开所有可见兄弟",
+    "js": "app/server.jac:22–33,50–54 display/read",
+    "change": "Removed",
+    "impact": "May increase database work | May decrease database work | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "启用条目上限会减少后续展开，特殊菜单和回调可能引入异质读。只适用于无这些配置的路径。",
+    "dims": "1,2,4,6,7,8,11,14,17,18,19"
+  },
+  {
+    "upstream": "挂载、语言、快捷页、链接目标和链接缓存",
+    "us": "typo3/sysext/core/Classes/Domain/Repository/PageRepository.php:971–994,1016–1037 getSubpagesForPages/addMountPointParameterToPage；typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:1203–1267 link",
+    "jac": "普通同站页面，不做 URL 或挂载替换",
+    "js": "app/server.jac:1–6,14–21 MenuPage/display",
+    "change": "Removed",
+    "impact": "Changes dependency structure | May decrease database work | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "可能省去其他目标和链接解析的读。无动态替换和跨树后继，融合及预测环境简化。",
+    "dims": "1,2,3,4,5,6,9,10,11,12,14,16,18,19"
+  },
+  {
+    "upstream": "文本菜单递归拼接或 MenuProcessor 构造 children 和链接",
+    "us": "typo3/sysext/frontend/Classes/ContentObject/Menu/TextMenuContentObject.php:115–138 writeMenu；typo3/sysext/frontend/Classes/ContentObject/Menu/AbstractMenuContentObject.php:1935–2000 getMenuItems",
+    "jac": "前序行投影，保留层次、父键、标题及状态",
+    "js": "app/server.jac:15–21,32–33,55 display/read；prepare.py:54–71 reference",
+    "change": "Simplified",
+    "impact": "Changes dependency structure",
+    "severity": "Low",
+    "why": "前序顺序有参照，模板回调和嵌套输出计算减少。HTTP 字节与可重叠计算变化，不能从中单独归因数据库收益。",
+    "dims": "14,19"
+  },
+  {
+    "upstream": "中间件按请求判断是否复用页面缓存",
+    "us": "typo3/sysext/frontend/Classes/Middleware/PrepareTypoScriptFrontendRendering.php:106–124,158–188 process",
+    "jac": "直接调用 walker",
+    "js": "app/server.jac:37–55 TypoMenuRead.read",
+    "change": "Removed",
+    "impact": "May increase database work | Changes optimization opportunities",
+    "severity": "High",
+    "why": "若命中包含该菜单的缓存页面，重建菜单可能完全跳过。Jac 测量以需要重建为前提，上游实际命中未知。",
+    "dims": "1,2,3,9,10,11,12,13,17,18"
+  },
+  {
+    "upstream": "MenuProcessor 提供 levels、expandAll，默认一层并全展开",
+    "us": "typo3/sysext/frontend/Classes/DataProcessing/MenuProcessor.php:139–145,203–215,240–262 buildConfiguration/process",
+    "jac": "固定四层、五叉、五种输入，其中四种关闭全展开",
+    "js": "prepare.py:9–41 operations/make_fixture",
+    "change": "Added",
+    "impact": "Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "expand_all 只占一次但贡献多数输出与读。重复相同路径、深度和禁用规则改变训练与测试分布，无法据此归纳生产菜单分布。",
+    "dims": "1,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19"
+  }
+]

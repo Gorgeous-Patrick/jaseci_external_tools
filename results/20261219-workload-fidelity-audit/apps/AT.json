@@ -1,0 +1,123 @@
+[
+  {
+    "upstream": "GET 按 GUID、方向、深度请求",
+    "us": "LineageREST.java:97-110 getLineageGraph，EntityLineageService.java:201-221 validateEntityTypeAndCheckIfDataSet",
+    "jac": "指定目标仅 Dataset",
+    "js": "server.jac:40-45 AtlasLineageRead，fixtures.py:67-70",
+    "change": "Simplified",
+    "impact": "May decrease database work | Changes dependency structure",
+    "severity": "Medium",
+    "why": "省去按 GUID 找入口及部分参数判断，Jac 仍要解析请求目标。未覆盖错误类型或 Process 根分支",
+    "dims": "1,2,3,4,8,14"
+  },
+  {
+    "upstream": "GUID 缓存未中才查询",
+    "us": "AtlasGraphUtilsV2.java:486-500 findByGuid，GraphTransactionInterceptor.java:55,77-96",
+    "jac": "按已映射的 target_key 进入",
+    "js": "fixtures.py:67-70 operations，server.jac:40-45",
+    "change": "Modified",
+    "impact": "Changes dependency structure | Unknown",
+    "severity": "Medium",
+    "why": "不能把上游校验和查起点视为必发两次远端查询。图缓存与 Session 不同",
+    "dims": "2,3,9,10,13"
+  },
+  {
+    "upstream": "带分类实体鉴权、遍历后脱敏",
+    "us": "EntityGraphRetriever.java:301-321 toAtlasEntityHeaderWithClassifications，EntityLineageService.java:201-221,692-700",
+    "jac": "固定 ACTIVE、同一合法 owner，字段投影",
+    "js": "server.jac:7-12，oracle.py:39-48，assemble.py:11-15",
+    "change": "Removed",
+    "impact": "May decrease database work | Changes optimization opportunities",
+    "severity": "High",
+    "why": "减少外围读、属性解析与结果清理，不覆盖鉴权失败。后置脱敏本身并不省去已遍历的边",
+    "dims": "1,2,8,11,12,13,19"
+  },
+  {
+    "upstream": "V1 可提交 Gremlin；V2 为默认",
+    "us": "AtlasConfiguration.java:83-86，EntityLineageService.java:110-120,273-305,634-647 getLineageInfo",
+    "jac": "固定 V2 路径",
+    "js": "fixtures.py:58-65，server.jac:17-45",
+    "change": "Simplified",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "只比较逐步发现的 V2，V1 把遍历交给脚本，网络边界可能不同。未删除一个 V2 已启用的批处理",
+    "dims": "2,3,4,5,14,15,16,17"
+  },
+  {
+    "upstream": "DataSet 取入向 inputs，Process 取出向 outputs",
+    "us": "0010-base_model.json:74-93,212-227，EntityLineageService.java:457-477 traverseEdges",
+    "jac": "反向 typed input 与正向 typed output",
+    "js": "server.jac:19-37 dataset/process",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "两步均从上一步实际端点继续，Process 存在于原数据模型",
+    "dims": "1,4,5,6,7,14"
+  },
+  {
+    "upstream": "顶点直接提供边迭代器与端点",
+    "us": "AtlasJanusVertex.java:47-60 getEdges，EntityLineageService.java:462-471",
+    "jac": "edge visit 获取边和目标的 ID 与对象",
+    "js": "server.jac:24,33，data/impl/query_planner.impl.jac:557-626 resolve_query_edges",
+    "change": "Modified",
+    "impact": "May increase database work | Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "缓存未中时多出显式关系、边和端点物化阶段，能被预取覆盖，不能量化与图存储的差值",
+    "dims": "1,2,3,4,5,10,12,13,15,16,17"
+  },
+  {
+    "upstream": "V2 深度 0 转负数，沿 DFS 先发射再递归",
+    "us": "EntityLineageService.java:309-325,453-480",
+    "jac": "无界 FIFO 和按 dataset GUID 的 seen",
+    "js": "server.jac:17-37，runtime/osp_kernel.jac:150-206",
+    "change": "Equivalent reformulation",
+    "impact": "Changes dependency structure | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "当前静态无限深集合相同。调度顺序影响相邻读取、复用距离与可提前工作，有限深度不能套用",
+    "dims": "5,6,8,9,10,14,17,18,19"
+  },
+  {
+    "upstream": "仅在存在非空输出端点时加入输入关系",
+    "us": "EntityLineageService.java:468-476 traverseEdges",
+    "jac": "输入边 entry 立即收集，限定有产出",
+    "js": "server.jac:26-29 input_relation，oracle.py:47-49",
+    "change": "Modified",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "无输出时会暴露额外关系与头。当前验收条件排除，提前发射解除输入边输出对后续读取的依赖",
+    "dims": "4,7,8,11,13,16,18"
+  },
+  {
+    "upstream": "实体 GUID 从边端点解析",
+    "us": "EntityLineageService.java:653-671 processEdge",
+    "jac": "边冗余 process_guid 和 dataset_guid",
+    "js": "server.jac:13-14,26-37，fixtures.py:30-41",
+    "change": "Added",
+    "impact": "May decrease database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "关系组装不必再从对象求键，代价是更宽边，节点仍用于遍历及 header。净传输量未知",
+    "dims": "4,12,13,14,16,19"
+  },
+  {
+    "upstream": "按 GUID 去重并限制关系数量",
+    "us": "EntityLineageService.java:582-619,653-684，AtlasLineageInfo.java:227-243 equals",
+    "jac": "先累积再转三元组集合，保留有边引用的头",
+    "js": "assemble.py:4-20，oracle.py:32-49",
+    "change": "Simplified",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "Medium",
+    "why": "有效域内投影相同，未保留上限和在线去重，可能增加暂存与末尾计算，不应据上限推断少查了边",
+    "dims": "6,9,11,12,13,19"
+  },
+  {
+    "upstream": "后端图形状开放",
+    "us": "0010-base_model.json:212-227 输入输出为集合",
+    "jac": "固定两个强连通分量、共享 Process、自环及孤点",
+    "js": "fixtures.py:24-70 make_fixture",
+    "change": "Added",
+    "impact": "Changes optimization opportunities",
+    "severity": "High",
+    "why": "回边命中和重复模式有意构造，适合验证终止和融合，不能推断生产中的扇出、深度或平均收益",
+    "dims": "5,6,7,8,9,10,11,16,17,18"
+  }
+]

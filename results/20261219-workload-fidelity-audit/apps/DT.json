@@ -1,0 +1,123 @@
+[
+  {
+    "upstream": "从 uidBean 确定用户，按账户筛持仓",
+    "us": "TradeAppServlet.java:146-166 dispatch，TradeDirect.java:1983-1985 getHoldingsForUserSQL",
+    "jac": "已认证 Root 出发",
+    "js": "server.jac:20-26 get_holdings",
+    "change": "Equivalent reformulation",
+    "impact": "Changes dependency structure",
+    "severity": "Medium",
+    "why": "所选持仓在隔离实例内对应，关系边取代 account/profile 子查询，索引形态改变，语句数未必减少",
+    "dims": "1,2,4,14"
+  },
+  {
+    "upstream": "通知过滤器取关闭订单并可能写状态",
+    "us": "OrdersAlertFilter.java:35,59-96 doFilter，TradeDirect.java:694-723 getClosedOrders",
+    "jac": "仅投资组合操作",
+    "js": "server.jac:20-46 PortfolioRead",
+    "change": "Removed",
+    "impact": "May decrease database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "删除额外读写、事务及可能的失效边界，缩小非优化路径占比，不能外推完整页面收益",
+    "dims": "1,2,3,4,10,12,16,19"
+  },
+  {
+    "upstream": "持仓集合为空走提示分支",
+    "us": "TradeServletAction.java:435-459 doPortfolio",
+    "jac": "无子节点时直接汇总空列表",
+    "js": "server.jac:20-25,41-46 finish",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "相同空输入均不进入查价，提示文字不同",
+    "dims": "1,8,11"
+  },
+  {
+    "upstream": "每个持仓请求一次报价",
+    "us": "TradeServletAction.java:440-451 doPortfolio，TradeAction.java:454-467 getQuote",
+    "jac": "逐 Holding entry 读 QuotedBy",
+    "js": "server.jac:26-30 get_quote",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "有效输入按出现次数读取，共用报价仍重复发起逻辑查找",
+    "dims": "1,9,14"
+  },
+  {
+    "upstream": "持仓已经包含 symbol，Direct 直接按主键查",
+    "us": "TradeDirect.java:796-811,1576-1579,1994 getQuote，Table.ddl:24-33,46-57,100",
+    "jac": "节点同时存 symbol 与到 Quote 的边",
+    "js": "server.jac:8-18,27-30，fixtures.py:17-25",
+    "change": "Modified",
+    "impact": "May increase database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "应用本可用 symbol 集合批查，图化后先按源解析邻接再载入对象，增加可融合的寻址工作。不是上游新增一层业务判定",
+    "dims": "1,2,3,4,5,9,10,12,13,15,16,17"
+  },
+  {
+    "upstream": "默认 EJB Criteria 与 EAGER Quote，随后 find",
+    "us": "TradeConfig.java:34-37，TradeSLSBBean.java:418-424,472-489，HoldingDataBean.java:65-74,151-156，daytrader-ee7-ejb/src/main/resources/META-INF/persistence.xml:32",
+    "jac": "Off 按需图取数",
+    "js": "server.jac:23-30",
+    "change": "Modified",
+    "impact": "May increase database work | Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "移除持仓加载时满足报价关系的机会。若 provider 合并或复用，原执行会少发请求。是否发生未知",
+    "dims": "2,3,4,5,9,10,12,13,15,16"
+  },
+  {
+    "upstream": "每个 Direct 取数方法显式调用提交与释放",
+    "us": "TradeDirect.java:775-794,868-900 getQuote/getHoldings",
+    "jac": "一次 walker 请求",
+    "js": "server.jac:20-46 PortfolioRead",
+    "change": "Modified",
+    "impact": "May decrease database work | Changes dependency structure | Unknown",
+    "severity": "Medium",
+    "why": "未逐项复刻提交边界，可能减少控制消息，不能等同独立事务下的可见性",
+    "dims": "2,3,10,13,19"
+  },
+  {
+    "upstream": "非法 symbol 返回占位，Direct 无行可返回 null",
+    "us": "TradeAction.java:458-465，TradeDirect.java:796-812",
+    "jac": "强制唯一报价且符号一致",
+    "js": "server.jac:27-30 get_quote，oracle.py:31-42",
+    "change": "Modified",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "Medium",
+    "why": "异常域收紧，合法夹具没有该分支，缺失输入不等价",
+    "dims": "1,8,11,18"
+  },
+  {
+    "upstream": "JSP 先按 symbol 覆盖再逐行计算",
+    "us": "portfolio.jsp:168-193,225-230",
+    "jac": "按读取值立即累计整数分",
+    "js": "server.jac:31-45 finish",
+    "change": "Simplified",
+    "impact": "No material impact | Unknown",
+    "severity": "Low",
+    "why": "静止价格、正整数数量下金额一致，应用计算时间位置改变，可重叠工作不同。并发改价或百分比输出不在等价域",
+    "dims": "9,13,19"
+  },
+  {
+    "upstream": "SQL 无显式排序，页面沿集合顺序",
+    "us": "TradeDirect.java:868-887,1983-1985，portfolio.jsp:175-189",
+    "jac": "按持仓 ID 排序后校验",
+    "js": "prepare.py:66-70 compare",
+    "change": "Simplified",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "仅验证口径放宽，排序在计时外，未校验页面顺序",
+    "dims": "1,19"
+  },
+  {
+    "upstream": "建库随机持仓和符号",
+    "us": "TradeBuildDB.java:148-154，TradeConfig.java:65,81,394",
+    "jac": "固定 100 持仓与 50 报价",
+    "js": "fixtures.py:2-34 make_fixture",
+    "change": "Modified",
+    "impact": "May increase database work | Changes optimization opportunities",
+    "severity": "High",
+    "why": "超过原生成器默认上限，重复模式固定，增大可批量工作和重复对象复用，无法由此估算原始收益",
+    "dims": "1,2,3,7,9,10,11,12,13,15,16,17,18,19"
+  }
+]

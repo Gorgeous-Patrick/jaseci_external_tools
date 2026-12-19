@@ -1,0 +1,134 @@
+[
+  {
+    "upstream": "OIDC 调用方读取会话与配置，再映射 claim",
+    "us": "services/src/main/java/org/keycloak/protocol/oidc/mappers/UserAttributeMapper.java setClaim:96–104",
+    "jac": "固定用户，属性名和聚合标志直接传入",
+    "js": "fixtures.py operations:41–45, app/server.jac AttributeRead.read:37–40",
+    "change": "Simplified",
+    "impact": "May decrease database work | Unknown",
+    "severity": "Medium",
+    "why": "跳过会话、其他 mapper 与配置加载，减少潜在无关读取，也失去同次签发复用。",
+    "dims": "1,2,3,9,10,13,14,19"
+  },
+  {
+    "upstream": "用户本地非空且不聚合返回列表",
+    "us": "server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java resolveAttribute:624–632",
+    "jac": "按行位置返回列表含重复值",
+    "js": "app/server.jac AttributeRead.read:38–54",
+    "change": "Equivalent reformulation",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "按声明行序可保持重复与提前返回。不能保证上游持久化后的列表顺序。",
+    "dims": "8,9,19"
+  },
+  {
+    "upstream": "内建字段走直接属性访问",
+    "us": "model/jpa/src/main/java/org/keycloak/models/jpa/UserAdapter.java getAttributeStream:276–287",
+    "jac": "限定为自定义属性",
+    "js": "fixtures.py operations:41–45",
+    "change": "Removed",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "Medium",
+    "why": "未混入可直接从用户对象获得的字段，使结果只适用于自定义属性。",
+    "dims": "1,3,4,8,15,16,17"
+  },
+  {
+    "upstream": "读取成员 ID 流并按 ID 装配",
+    "us": "model/jpa/src/main/java/org/keycloak/models/jpa/UserAdapter.java createGetGroupsQuery:378–392, getGroupsStream:410–416",
+    "jac": "MemberOf 关系得到直接组",
+    "js": "app/server.jac AttributeRead.read:55–57",
+    "change": "Equivalent reformulation",
+    "impact": "Unknown",
+    "severity": "Medium",
+    "why": "直接组集合一次取得后才逐组解析；上游模型层可按 ID 复用，Jac 通过关系查询和对象物化，成本方向不确定。",
+    "dims": "1,2,3,4,7,10,11,12,15"
+  },
+  {
+    "upstream": "按组名排序，缓存路径还过滤 REALM 组",
+    "us": "model/jpa/src/main/java/org/keycloak/models/jpa/JpaRealmProvider.java getGroupsStream:569–608; model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/UserAdapter.java getGroupsStream:419–446",
+    "jac": "不设组类型，预设 port_order",
+    "js": "app/server.jac AttributeRead.read:55–62, fixtures.py make_fixture:7–17",
+    "change": "Modified",
+    "impact": "May increase database work | May decrease database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "排序改变首次命中的位置，可能改变短路前检查的整条链数量甚至值。无跨域或组织组。",
+    "dims": "1,2,3,4,5,6,7,8,9,10,11,12,13,16,17,18,19"
+  },
+  {
+    "upstream": "用户、组对象的属性集合内按名筛选",
+    "us": "model/jpa/src/main/java/org/keycloak/models/jpa/UserAdapter.java getAttributeStream:276–287; model/jpa/src/main/java/org/keycloak/models/jpa/GroupAdapter.java getAttributeStream:244–247",
+    "jac": "具名 HasAttribute 读取，属性是图节点",
+    "js": "app/server.jac AttributeRead.group_values:21–25, read:37–44",
+    "change": "Modified",
+    "impact": "May increase database work | May decrease database work | Changes optimization opportunities",
+    "severity": "High",
+    "why": "按名限制可减少无关对象，空属性仍可能产生关系请求。失去一次装载属性集合后跨名称复用，能否下推和净收益依运行时。",
+    "dims": "1,2,3,7,8,9,10,11,12,13,15,16,17,19"
+  },
+  {
+    "upstream": "非聚合命中即停，聚合向祖先求并",
+    "us": "server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java resolveAttribute:616–645",
+    "jac": "递归合并并在非聚合时首个命中退出",
+    "js": "app/server.jac AttributeRead.group_values:21–34, read:57–64",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "父链仍由结果控制。共享祖先不做全局业务去重，组结果集合化。",
+    "dims": "4,5,6,8,9,14,18"
+  },
+  {
+    "upstream": "组已含父 ID，直接查父模型",
+    "us": "model/jpa/src/main/java/org/keycloak/models/jpa/GroupAdapter.java getParent:86–94; model/jpa/src/main/java/org/keycloak/models/jpa/JpaRealmProvider.java getGroupById:511–516",
+    "jac": "先看 parent_key，再查 ParentGroup，复核目标",
+    "js": "app/server.jac AttributeRead.group_values:26–32",
+    "change": "Modified",
+    "impact": "May increase database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "每个实际父跳增加一次关系端点查找。发现父 ID 本来无需查边，加载父模型仍有必要且可能命中缓存。",
+    "dims": "1,2,3,4,5,9,10,12,13,14,15,16,17"
+  },
+  {
+    "upstream": "缓存组对象、父 ID 和延迟属性",
+    "us": "model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/RealmCacheSession.java getGroupById:953–974; model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/entities/CachedGroup.java:48–65; model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/DefaultLazyLoader.java get:40–45",
+    "jac": "未移植 Keycloak 模型缓存，仅依赖 Jac 运行时",
+    "js": "app/server.jac AttributeRead.group_values:21–34, read:37–64",
+    "change": "Removed",
+    "impact": "May increase database work | Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "暖缓存可能直接满足组与属性，逐层链的外部 SQL 代价未知。不能由逻辑读取推算缓存命中。",
+    "dims": "2,3,5,9,10,12,13,15,16,17,19"
+  },
+  {
+    "upstream": "返回解析出的 Collection",
+    "us": "server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java resolveAttribute:616–645",
+    "jac": "集合排序成列表，附组访问、父访问和用户属性轨迹",
+    "js": "app/server.jac AttributeRead.read:48–66, group_values:22–27",
+    "change": "Added",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "不额外查边，增加应用计算与序列化量；HTTP 时间含这些工作。",
+    "dims": "19"
+  },
+  {
+    "upstream": "父组与域由 provider 管理",
+    "us": "model/jpa/src/main/java/org/keycloak/models/jpa/JpaRealmProvider.java getGroupById:511–516; model/jpa/src/main/java/org/keycloak/models/jpa/entities/GroupEntity.java:45–76",
+    "jac": "在导入前校验树、外键一致性",
+    "js": "oracle.py validate_fixture:5–31, app/server.jac AttributeRead.group_values:26–31",
+    "change": "Simplified",
+    "impact": "Unknown",
+    "severity": "Medium",
+    "why": "合法单域无环图上可比，不覆盖失效、并发删除、联邦存储或非法父链访问。",
+    "dims": "1,4,5,6,8,11,14"
+  },
+  {
+    "upstream": "层数和命中位置由数据与名称决定",
+    "us": "server-spi-private/src/main/java/org/keycloak/models/utils/KeycloakModelUtils.java resolveAttribute:616–645",
+    "jac": "8 条深 48 的链，五个固定请求",
+    "js": "fixtures.py make_fixture/operations:5–45",
+    "change": "Added",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "大部分进入点在长链上，近端固定命中首组；固定请求在预热和测试中重复，真实分布未知。",
+    "dims": "1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19"
+  }
+]

@@ -1,0 +1,123 @@
+[
+  {
+    "upstream": "服务参数为已解析 Concept",
+    "us": "api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java getConceptsByConceptSet:709–715",
+    "jac": "从给定概念目标启动",
+    "js": "fixtures.py operations:35–37, app/server.jac read:34–38",
+    "change": "Equivalent reformulation",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "输入已知，二者均从该概念开始。调用前按 ID 解析的成本在服务语义范围外。",
+    "dims": "1,4,14"
+  },
+  {
+    "upstream": "前置检查与返回权限过滤",
+    "us": "api/src/main/java/org/openmrs/api/ConceptService.java getConceptsByConceptSet:791–802",
+    "jac": "只校验全可见字典输出",
+    "js": "app/server.jac read:34–38, prepare.py compare:52–55",
+    "change": "Removed",
+    "impact": "May decrease database work | Unknown",
+    "severity": "Uncertain",
+    "why": "省去潜在的权限读取和结果裁剪。若调用被拒则原本连展开也不会发生。后置过滤本身不能剪去已完成的展开。",
+    "dims": "1,2,3,8,11,13,19"
+  },
+  {
+    "upstream": "按 ID 记忆已展开集合",
+    "us": "api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java explodeConceptSetHelper:927–942",
+    "jac": "按字符串唯一键去重",
+    "js": "app/server.jac ConceptSetRead.expand:18–22",
+    "change": "Equivalent reformulation",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "根即使无成员仍查一次；遇环和共享子集时均在读取成员前早退。",
+    "dims": "1,6,8,9,11"
+  },
+  {
+    "upstream": "按单个父概念请求成员列表",
+    "us": "api/src/main/java/org/openmrs/api/db/hibernate/HibernateConceptDAO.java getConceptSetsByConcept:866–875",
+    "jac": "每个新入口查 HasMember",
+    "js": "app/server.jac ConceptSetRead.expand:19–23",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "未把上游整树批读拆为按层单读。这里对齐的是发起列表读取的次数。",
+    "dims": "1,4,5,6"
+  },
+  {
+    "upstream": "数据库按 Double 权重排序",
+    "us": "api/src/main/java/org/openmrs/api/db/hibernate/HibernateConceptDAO.java getConceptSetsByConcept:866–875; api/src/main/java/org/openmrs/ConceptSet.java:33–61,99–100",
+    "jac": "取回后按无并列整数排序",
+    "js": "app/server.jac ConceptSetRead.expand:22–23, oracle.py validate_fixture:18–25",
+    "change": "Modified",
+    "impact": "Unknown",
+    "severity": "Medium",
+    "why": "唯一次序保留，排序成本从数据库移到客户端；有并列时不保证递归顺序。",
+    "dims": "5,8,13,18,19"
+  },
+  {
+    "upstream": "成员行携带子 FK，实体可懒加载",
+    "us": "api/src/main/java/org/openmrs/ConceptSet.java:33–61,99–100",
+    "jac": "成员节点后另查 MemberConcept 边",
+    "js": "app/server.jac ConceptSetRead.expand:24–27, fixtures.py member:15–19",
+    "change": "Modified",
+    "impact": "May increase database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "原本可由成员行交付的一组 ID 变成每成员一条新关系查找，使串行发现更细、层内融合更有价值。",
+    "dims": "1,2,3,4,5,6,7,9,11,12,13,14,15,16,17,19"
+  },
+  {
+    "upstream": "Concept 可批取、二级缓存或 Session 复用",
+    "us": "api/src/main/resources/org/openmrs/api/db/hibernate/Concept.hbm.xml:18–20,84–90; api/src/main/resources/hibernate.default.properties:32–45",
+    "jac": "仅有 Jac 物化与本机缓存路径",
+    "js": "app/server.jac ConceptSetRead.expand:22–30",
+    "change": "Removed",
+    "impact": "May increase database work | Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "移植没有沿用 Hibernate 缓存层及批量策略。若上游代理能成批命中，逐行取对象的可节省成本会缩小，实际命中率未知。",
+    "dims": "2,3,9,10,12,13,15,16,17"
+  },
+  {
+    "upstream": "读取子 set 标志，按发生顺序追加并递归",
+    "us": "api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java explodeConceptSetHelper:927–942",
+    "jac": "追加键后按 is_set 递归",
+    "js": "app/server.jac ConceptSetRead.expand:27–30",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "合法布尔输入上，返回发生次数、非退休过滤和 DFS 顺序一致。",
+    "dims": "4,5,6,8,9,11,14"
+  },
+  {
+    "upstream": "返回 Concept 列表，存在名称、描述和子类映射",
+    "us": "api/src/main/resources/org/openmrs/api/db/hibernate/Concept.hbm.xml:65–80,118–135; api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java explodeConceptSetHelper:927–942",
+    "jac": "只返回键，不建完整概念对象",
+    "js": "app/server.jac:8–9,34–38",
+    "change": "Simplified",
+    "impact": "May decrease database work | Unknown",
+    "severity": "Medium",
+    "why": "缩窄对象可能减小传输和物化。名称和描述可懒加载，不能假定本 API 每次都查询。",
+    "dims": "2,3,10,12,13,19"
+  },
+  {
+    "upstream": "服务不返回调试轨迹",
+    "us": "api/src/main/java/org/openmrs/api/impl/ConceptServiceImpl.java explodeConceptSetHelper:927–942",
+    "jac": "附加展开键、成员键与计数",
+    "js": "app/server.jac ConceptSetRead.expand:21,28,34–38",
+    "change": "Added",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "使用已读字段，增加应用计算和 HTTP 体积，未识别额外关系读取。",
+    "dims": "1,19"
+  },
+  {
+    "upstream": "允许调用方选择任意概念",
+    "us": "api/src/main/java/org/openmrs/api/ConceptService.java getConceptsByConceptSet:791–802",
+    "jac": "固定二叉主干与三种入口",
+    "js": "fixtures.py make_fixture/operations:5–37",
+    "change": "Added",
+    "impact": "Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "固定深度和共享位置使跨次分支统计稳定；生产分布不明。",
+    "dims": "4,5,6,7,8,9,10,11,12,13,15,16,17,18,19"
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "upstream": "由页面 trail 和 levelOffset 选根，指定根还查详情",
+    "us": "core-bundle/contao/modules/ModuleNavigation.php:29–47,53–83 generate/compile；core-bundle/contao/models/PageModel.php:877–880 findWithDetails",
+    "jac": "起始页固定 root",
+    "js": "prepare.py:11–19 operations；app/server.jac:45–53 ContaoNavigation.read",
+    "change": "Simplified",
+    "impact": "Changes dependency structure | May decrease database work",
+    "severity": "Medium",
+    "why": "省去定位和可能的站点、根节点详情读取，起点分布更集中。",
+    "dims": "1,2,3,4,5,6,9,10,14,18"
+  },
+  {
+    "upstream": "tl_page 以 pid 筛子页和孙页，排序并过滤类型、隐藏、发布及生效区间",
+    "us": "core-bundle/contao/modules/Module.php:468–481 getPublishedSubpagesByPid；core-bundle/contao/dca/tl_page.php:62–72 sql.keys",
+    "jac": "固定普通页和发布时刻，两次图查询均限定 published 与 hidden",
+    "js": "app/server.jac:2–6,32–38 NavigationVisit.display；prepare.py:31–40 make_fixture",
+    "change": "Simplified",
+    "impact": "Changes dependency structure | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "保留可见性筛选下推，去掉预览、不可路由类型与时变条件，分支稳定性增加，返回量方向依内容而定。",
+    "dims": "1,2,7,8,10,11,12,13,16,18"
+  },
+  {
+    "upstream": "在子页 ID 语句中用相关 EXISTS 一并计算 hasSubpages",
+    "us": "core-bundle/contao/modules/Module.php:468–496 getPublishedSubpagesByPid",
+    "jac": "另以兄弟节点列表为起点批取可见孙页，以其 parent_id 判分支",
+    "js": "app/server.jac:32–38 NavigationVisit.display",
+    "change": "Modified",
+    "impact": "May increase database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "上游返回布尔，Jac 另有依赖 Access 并可能物化孙页，甚至先读未获准孩子的后代。一次批量不等于每兄弟一查。对象预热也可能减少下一层负载，速度方向不能预设。",
+    "dims": "1,2,3,4,5,6,7,9,10,11,12,13,15,16,17,19"
+  },
+  {
+    "upstream": "整组 ID 预装，注册表只对缺失模型组 IN，再逐项 findById",
+    "us": "core-bundle/contao/modules/Module.php:484–496 getPublishedSubpagesByPid；core-bundle/contao/library/Contao/Model.php:954–977,1030–1089,1289–1308 findById/findMultipleByIds/find",
+    "jac": "边节点经 ID 结果及原生对象层装载",
+    "js": "app/server.jac:32–41 display；prepare.py:32–40 make_fixture",
+    "change": "Modified",
+    "impact": "Changes dependency structure | Changes optimization opportunities | Unknown",
+    "severity": "High",
+    "why": "两边都有批量能力，不能把上游循环当逐页 SQL。Jac 另存边、对候选页执行排序，物化与模型注册表作用范围不同。",
+    "dims": "1,2,3,4,9,10,12,13,15,16,17,19"
+  },
+  {
+    "upstream": "loadDetails 在权限判断前回溯父链，保护与组可继承；已加载直接返回",
+    "us": "core-bundle/contao/modules/Module.php:312–330 renderNavigation；core-bundle/contao/models/PageModel.php:815–830,921–961,1007–1011 loadDetails/findParentsById；core-bundle/contao/library/Contao/Model.php:484–509 convertToPhpValue",
+    "jac": "仅判断本页 restricted 和本页 groups",
+    "js": "app/server.jac:15–27 NavigationVisit.display；reproduction/visitweave-menu-reformulator-20261218/shapes.py:12–17 adapter",
+    "change": "Removed",
+    "impact": "May decrease database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "父页模型常有机会命中注册表，不能按层数等同 SQL。移植删除继承与祖先依赖，可能改变返回标记和从任意内页起步的可见性；根起步父级已放行时未必改变路径。",
+    "dims": "1,2,3,4,5,8,9,10,11,14,16,17,18,19"
+  },
+  {
+    "upstream": "会员不可见 guests 页，showProtected 可跳过组测试，普通组允许交集",
+    "us": "core-bundle/contao/modules/Module.php:320–335 renderNavigation；core-bundle/src/Security/Voter/MemberGroupVoter.php:42–66 vote",
+    "jac": "同一判断顺序，普通组用存在匹配",
+    "js": "app/server.jac:15–25 display",
+    "change": "Preserved",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "映射到已激活且已鉴权的普通正整数用户组、无继承差异的条件下，许可后才深入。guest_only 在实测中恒假。",
+    "dims": "4,6,8,14"
+  },
+  {
+    "upstream": "权限投票会筛数字，空组拒绝，非前台用户或二次认证有特殊组 -1；用户可在加载时读取有效组",
+    "us": "core-bundle/src/Security/Voter/MemberGroupVoter.php:36–66 vote；core-bundle/contao/classes/FrontendUser.php:175–205 setUserFromDb；core-bundle/contao/models/MemberGroupModel.php:75–101 findPublishedById/findAllActive",
+    "jac": "直接传入会员布尔和字符串组",
+    "js": "prepare.py:11–19 operations；app/server.jac:16–24 display",
+    "change": "Simplified",
+    "impact": "Changes dependency structure | May decrease database work | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "字符串只可视作正整数 ID 的重命名，不可直接喂原权限类。用户身份准备移到请求外，特殊例外及失效条件缺失。上游登录相关查询并非必在每次模块调用发生。",
+    "dims": "1,2,3,4,8,10,14,18,19"
+  },
+  {
+    "upstream": "有可见下级且未超过硬深度才递归，showLevel 为零时不限",
+    "us": "core-bundle/contao/modules/Module.php:330–336 renderNavigation",
+    "jac": "先判 branches，max_level=0 不限，限层仍输出边界页",
+    "js": "app/server.jac:26–32,40–41 display",
+    "change": "Equivalent reformulation",
+    "impact": "No material impact",
+    "severity": "Low",
+    "why": "上游检查已自增的下一层级，Jac 对当前层做大于等于比较。硬上限和普通页面上判定一致。",
+    "dims": "4,6,8,14"
+  },
+  {
+    "upstream": "非硬上限可沿当前页路径继续，检查后代时按 pid IN 递归",
+    "us": "core-bundle/contao/modules/Module.php:333–335 renderNavigation；core-bundle/contao/library/Contao/Database.php:462–504 getChildRecords",
+    "jac": "无软上限及路径例外",
+    "js": "app/server.jac:28–30 display",
+    "change": "Removed",
+    "impact": "May decrease database work | Changes dependency structure | Changes optimization opportunities",
+    "severity": "Medium",
+    "why": "若启用软上限，移植无法代表额外子树读及跨层批量。对已明确的硬限配置无此读。",
+    "dims": "1,2,3,4,5,6,7,8,11,15,17"
+  },
+  {
+    "upstream": "转发页可另查目标，链接异常跳过，导航项包含 trail、链接、保护状态及嵌套结果",
+    "us": "core-bundle/contao/modules/Module.php:338–375,389–430 renderNavigation/compileNavigationRow；core-bundle/contao/models/PageModel.php:1062–1088 loadDetails",
+    "jac": "普通页预序扁平行，只含局部字段",
+    "js": "app/server.jac:26–27,41,53 display/read；prepare.py:55–71 reference",
+    "change": "Simplified",
+    "impact": "May decrease database work | Changes dependency structure",
+    "severity": "Medium",
+    "why": "原实现可在递归后丢弃条目，域名回退与转发目标会另有读。移植无这些错误和查找路径，模板计算与重叠机会减少。",
+    "dims": "1,2,3,4,5,8,11,12,13,14,19"
+  },
+  {
+    "upstream": "父关联、发布和隐藏在 tl_page 行，保护及组字段见 DCA",
+    "us": "core-bundle/contao/dca/tl_page.php:62–72,473–487 sql.keys/fields；core-bundle/contao/modules/Module.php:475 getPublishedSubpagesByPid",
+    "jac": "NavChild 也冗余保存 parent_id、published、hidden",
+    "js": "app/server.jac:2–6,32–38 NavChild/display；prepare.py:46–52 validate_fixture",
+    "change": "Added",
+    "impact": "Unknown",
+    "severity": "Low",
+    "why": "移植核对一致性；实际这两次 Access 的布尔条件都落在 NavPage。不能由冗余列推断用了覆盖索引或免查目标。",
+    "dims": "2,3,12,13,16"
+  },
+  {
+    "upstream": "站点实际用户、栏目和组分布由内容与配置决定",
+    "us": "core-bundle/contao/modules/Module.php:288–335 renderNavigation；core-bundle/contao/modules/ModuleNavigation.php:53–83 compile",
+    "jac": "四层五叉站，前两层每组一个公开栏目、四个部门，其后放开，五种身份和深度重复",
+    "js": "prepare.py:11–42 operations/make_fixture；reproduction/visitweave-menu-reformulator-20261218/shapes.py:6–22 adapter",
+    "change": "Added",
+    "impact": "Changes dependency structure | Changes optimization opportunities",
+    "severity": "High",
+    "why": "窄角色和一次展示保护页的输入并存。低展开率是构造参数，限制频率改变访问数、适合的预取深度及误取损失。",
+    "dims": "1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19"
+  }
+]
