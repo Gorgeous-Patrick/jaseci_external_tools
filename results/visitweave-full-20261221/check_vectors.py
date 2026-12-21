@@ -31,9 +31,9 @@ def vector(r):
     return [x for op in v for x in op['accesses']]
 def pairs():
     for app in ids:
-        a,b=[load(next((H/'other').glob(f'counts-{app}-main-*-{m}.json.gz')))['graph']for m in ['off','base']]
+        a,b=[load(next((H/'other-v2').glob(f'counts-{app}-main-*-{m}.json.gz')))['graph']for m in ['off','base']]
         if a['vector']==b['vector']:continue
-        yield app,[load(next((H/'other').glob(f'counts-{app}-main-*-{m}.json.gz')))for m in ['off','base']]
+        yield app,[load(next((H/'other-v2').glob(f'counts-{app}-main-*-{m}.json.gz')))for m in ['off','base']]
 if __name__=='__main__':
     os.umask(0o077);P.mkdir(exist_ok=True)
     for app,rows in pairs():

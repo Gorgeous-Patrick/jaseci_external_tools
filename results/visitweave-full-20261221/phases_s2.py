@@ -76,7 +76,13 @@ def diagnostics(item,work,extra):
         ver['environment']['VW_UTIL_DISPATCH_DIR']=str(dispatch)
     else:
         drv=module((RC if app in RWAPPS else DIA)/'adapter.py','diag_full')
-    vr=write(work/'version.json',adapt(ver))
+    ver=adapt(ver)
+    if util:
+        # Observe the final worker functions, including combined transport and lazy loads.
+        ins=ver['observer_installers']
+        assert [r['module'] for r in ins[-2:]]==['http_install','runtime_check']
+        ins[-2:]=[ins[-1],dict(module='util_joined'),ins[-2]]
+    vr=write(work/'version.json',ver)
     closure=check(b['source_closure_ref'] if util else b['source_closure'])
     closure.update(version=vr,files=rebind(closure['files'],old,extra+[vr]),runtime_binding=ref(RT/'files.json'))
     cr=write(work/'closure.json',closure)
@@ -195,6 +201,7 @@ def menus(item,work,extra):
             d=loc/'dispatch';d.mkdir()
             alias=c['mode'] in ('adaptive','adaptive-one')
             v['python_paths'][:0]=[str(T),str(U)] if alias else [str(U)]
+            v['observer_installers'].append(dict(module='util_joined'))
             v['observer_installers'].append(dict(module='menu_alias_observer' if alias else 'http_install'))
             v['environment'].update(VW_UTILIZATION_DIAGNOSTIC='1',VW_UTIL_DISPATCH_DIR=str(d))
         v['menu_parent']=vr
@@ -228,7 +235,9 @@ def compact(item,rec,work):
     elif kind=='counts':out['graph']=project_count(item,rec,s,work)
     elif kind=='prediction':out['prediction']=rec['prediction']
     elif kind=='util':
-        u=check(rec['utilization']);out.update(complete=rec['complete'],usage=u['business_workflows'])
+        u=check(rec['utilization'])
+        assert not any('observer_error' in row['unknown_reasons'] for row in u['business_workflows']), 'Observer error'
+        out.update(complete=rec['complete'],usage=u['business_workflows'])
     elif kind=='external':
         a=check(rec.get('analysis') or rec['diagnostic'])
         out['times']=a.get('business_phases') or a['phases']
@@ -260,14 +269,14 @@ def capture(seq,i,work):
     write(work/'compact.json',compact(item,rec,work))
 def build():
     items=schedule()
-    srcs=[Path(__file__),Z/'combined_shapes.py',H/'menus/large-binding.json',Z/'corrected.py',Z/'menu_current.py',Z/'graph_current.py',Z/'js_wire.py',Z/'batch_v3.py',Z/'roll.py',Z/'runtime_check.py',Z/'probe_abl.py',Z/'bg_prepared.py',Z/'fresh.py',*G.glob('*.py'),*T.glob('*.py'),*U.glob('*.py'),*L.glob('*.py'),*RW.glob('*.py'),*RC.glob('*.py'),*DIA.glob('*.py'),*F.glob('*.py')]
+    srcs=[Path(__file__),Z/'util_joined.py',Z/'combined_shapes.py',H/'menus/large-binding.json',Z/'corrected.py',Z/'menu_current.py',Z/'graph_current.py',Z/'js_wire.py',Z/'batch_v3.py',Z/'roll.py',Z/'runtime_check.py',Z/'probe_abl.py',Z/'bg_prepared.py',Z/'fresh.py',*G.glob('*.py'),*T.glob('*.py'),*U.glob('*.py'),*L.glob('*.py'),*RW.glob('*.py'),*RC.glob('*.py'),*DIA.glob('*.py'),*F.glob('*.py')]
     return dict(commit=REV,items=items,sources=[ref(p) for p in sorted(set(srcs))],workloads=ref(H/'workloads.csv'),runtime=ref(RT/'files.json'))
 def run_next(schedule_path,slug,limit):
     lock=(H/'controller.lock').open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     assert len(list((H/'accepted').glob('*.json')))==272
     seq=read(schedule_path);verify(seq['sources'])
-    out=H/'other';out.mkdir(exist_ok=True)
+    out=H/'other-v2';out.mkdir(exist_ok=True)
     for i,item in enumerate(seq['items'][:limit]):
         key=item['key'];target=out/(key+'.json.gz')
         if target.exists():

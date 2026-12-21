@@ -18,7 +18,7 @@ def csvfile(path,rows):
 def load(path):
     return json.loads(gzip.decompress(path.read_bytes())) if path.suffix=='.gz' else read(path)
 def records():
-    for folder,glob in [('accepted','*.json'),('other','*.json.gz')]:
+    for folder,glob in [('accepted','*.json'),('other-v2','*.json.gz')]:
         for p in sorted((H/folder).glob(glob)):
             r=load(p);c=r['item'];a=check(r['archive'])
             assert r['passed'] and a['passed'] and a['verified_members']>0

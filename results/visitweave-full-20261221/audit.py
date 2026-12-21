@@ -5,7 +5,7 @@ from batch_v3 import REV
 def stamp(t):
     return dt.datetime.fromtimestamp(t,dt.timezone.utc).isoformat()
 def reconcile():
-    schedules=[read(H/f) for f in ('e2e17-v4.json','remaining-v4.json')]
+    schedules=[read(H/f) for f in ('e2e17-v4.json','remaining-v5.json')]
     assert all(s['commit']==REV for s in schedules)
     assert len(schedules[1]['items'])==753
     for s in schedules:

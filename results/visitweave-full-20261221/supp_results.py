@@ -74,7 +74,7 @@ def collect(strict=True):
     sizes={x['app']:int(x['database_bytes']) for x in load(H/'workloads.csv')}
     for app in A:
         assert f'{app}-database_total-6500000000-reuse' in sched['reference_only']
-        for f in sorted((H/'other').glob('external-'+app+'-main-*.json.gz')):
+        for f in sorted((H/'other-v2').glob('external-'+app+'-main-*.json.gz')):
             src=json.loads(gzip.decompress(f.read_bytes()));assert src['passed']
             item=src['item']
             c=dict(app=app,arm=item['mode'],repeat=item['cell']['repeat'],dimension='database_total',point=6500000000,layer='two_dbtime_log_on')

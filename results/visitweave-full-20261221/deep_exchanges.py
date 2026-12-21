@@ -95,12 +95,12 @@ if __name__=='__main__':
     folder=H/'deep_protocol';folder.mkdir(exist_ok=True)
     paths=[p for a in DEEP for p in sorted((H/'accepted').glob(a+'-main-*.json'))]
     assert len(paths)==120
-    rw=[p for a in RWAPPS for p in sorted((H/'other').glob('external-'+a+'-main-*.json.gz'))]
+    rw=[p for a in RWAPPS for p in sorted((H/'other-v2').glob('external-'+a+'-main-*.json.gz'))]
     assert len(rw)==36
-    extra=sorted((H/'other').glob('external-openmrs_concept_set-main-*-jac-base-wait.json.gz'))
+    extra=sorted((H/'other-v2').glob('external-openmrs_concept_set-main-*-jac-base-wait.json.gz'))
     assert len(extra)==3
     (H/'review_protocol').mkdir(exist_ok=True)
-    rest=sorted(p for p in (H/'accepted').glob('*-main-*.json') if p not in paths)+sorted((H/'other').glob('e2e-*-main-*.json.gz'))
+    rest=sorted(p for p in (H/'accepted').glob('*-main-*.json') if p not in paths)+sorted((H/'other-v2').glob('e2e-*-main-*.json.gz'))
     assert len(rest)==132
     for i,p in enumerate(paths+extra+rw+rest):
         r=json.loads(gzip.decompress(p.read_bytes())) if p.suffix=='.gz' else read(p)
