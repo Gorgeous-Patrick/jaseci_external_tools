@@ -33,7 +33,7 @@ def plan():
         assert all(not x.get('outcome')for x in v['cells'])
         rows.append(dict(ordinal=i,key=a['key'],parent=ix['plan'],cells=len(v['cells']),stage=v['stage']))
     assert sum(x['cells']for x in rows[:9])==66 and sum(x['cells']for x in rows[9:])==540
-    write(O/'schedule.json',dict(points=rows,sources=sources,reference_only=[x['entry']['key']for x in s['completed'][33:]]))
+    write(O/'schedule-v2.json',dict(points=rows,sources=sources,reference_only=[x['entry']['key']for x in s['completed'][33:]]))
     print('source-plan',len(rows))
 def adapt(v,cache):
     e=v['environment']
@@ -60,11 +60,11 @@ def bind_point(row):
         else:v['versions'][layer]=src
     v['catalog']=binding['jac'].compile_catalog(binding['prepared'],parent,p/'catalog.json',timeout=600)
     assert get(v['catalog'])['passed']
-    v['sources']=[r for r in v['sources'] if not r['path'].startswith(old+'/')]+read(H/'snapshot/files.json')+read(O/'schedule.json')['sources']+[v['catalog'],src,v['context_proof'],*v['versions'].values()]
+    v['sources']=[r for r in v['sources'] if not r['path'].startswith(old+'/')]+read(H/'snapshot/files.json')+read(O/'schedule-v2.json')['sources']+[v['catalog'],src,v['context_proof'],*v['versions'].values()]
     assert unchanged(v['sources'])
     v.update(previous_image_provenance=ref(Path(v['image']['image'])),reexecution_input=row['parent'],output=None,pilot=None)
     if v['stage']=='main':
-        pilot=next(x for x in read(O/'schedule.json')['points'][:9] if x['key'].startswith(v['app']+'-'+v['dimension']+'-'))
+        pilot=next(x for x in read(O/'schedule-v2.json')['points'][:9] if x['key'].startswith(v['app']+'-'+v['dimension']+'-'))
         receipt=O/'closed'/(pilot['key']+'.json')
         pilot_ms=read(receipt)
         assert pilot_ms['passed'] and len(pilot_ms['cells'])==pilot['cells']
@@ -146,7 +146,7 @@ def run(tag):
     lock=(H/'controller.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     dependencies()
     import supp_roll
-    schedule=read(O/'schedule.json');assert unchanged(schedule['sources'])
+    schedule=read(O/'schedule-v2.json');assert unchanged(schedule['sources'])
     RAM.mkdir(exist_ok=True,mode=0o700)
     assert RAM.resolve()==RAM and RAM.stat().st_uid==os.getuid() and RAM.stat().st_mode&0o077==0
     for row in schedule['points']:
@@ -179,6 +179,6 @@ if __name__=='__main__':
     if sys.argv[1]=='plan':plan()
     elif sys.argv[1]=='run':run(sys.argv[2])
     else:
-        row=read(O/'schedule.json')['points'][int(sys.argv[2])]
+        row=read(O/'schedule-v2.json')['points'][int(sys.argv[2])]
         if sys.argv[1]=='bind':bind_point(row)
         elif sys.argv[1]=='cell':cell(row,int(sys.argv[3]),Path(sys.argv[4]))

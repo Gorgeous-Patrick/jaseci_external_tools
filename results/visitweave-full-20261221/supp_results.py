@@ -55,7 +55,7 @@ def request(r):
         wanted[item['relative']]=[key,ref['sha256']]
     return dict(path=arc['path'],archive_sha=arc['sha256'],wanted=wanted)
 def collect(strict=True):
-    checks=[];data=[];sched=read(O/'schedule.json')
+    checks=[];data=[];sched=read(O/'schedule-v2.json')
     for point in sched['points']:
         key=point['key'];f=O/'closed'/(key+'.json')
         if not strict and not f.exists():continue

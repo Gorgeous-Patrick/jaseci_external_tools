@@ -152,6 +152,13 @@ def install(emit):
  def batch(self,statements,isolation=None):
   job=getattr(state,'job',None)
   if job and job.get('tree') and isolation is not None and len(statements)>1 and statements[-2][0]=='SELECT pg_backend_pid()':
+   # The joined projection supplies only target nodes. Edge visits and
+   # edge probes also consume edge anchors. Keep the original path batch
+   # open for load_full() on that same snapshot in these cases.
+   cert=job['tree']
+   if cert.get('traversal')=='visit_dependencies' and any(
+     rule.get('edge_visit') or 'edge_probe' in rule for rule in cert['rules']):
+    return original_batch(self,statements,isolation)
    sql,params=statements[-1]
    if re.search(r'order by "?origin_id"?(?: ASC)?,\s*(?:"?rule_id"?(?: ASC)?,\s*)?"?ord"?(?: ASC)?\s+limit',sql,re.I):
     query=joined(sql,params,True,None if local_only else set(job['excluded']))

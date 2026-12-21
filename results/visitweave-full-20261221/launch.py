@@ -29,13 +29,13 @@ def main(tag):
     seqfile=M/'visitweave-db-volume-images-20261216/sequences/corrected-dec20-v1/index.json'
     assert read(seqfile)['passed']
     if not (H/'workloads.csv').exists():stage('new-database-'+tag,'corrected.py','finish')
-    if not (H/'e2e17-v3.json').exists():stage('main-plan-'+tag,'batch_v3.py','plan')
-    if not (H/'remaining-v3.json').exists():stage('diagnostics-plan-'+tag,'phases_s2.py','plan',H/'remaining-v3.json')
-    a,b=[read(H/n)['items'] for n in ['e2e17-v3.json','remaining-v3.json']]
+    if not (H/'e2e17-v4.json').exists():stage('main-plan-'+tag,'batch_v3.py','plan')
+    if not (H/'remaining-v4.json').exists():stage('diagnostics-plan-'+tag,'phases_s2.py','plan',H/'remaining-v4.json')
+    a,b=[read(H/n)['items'] for n in ['e2e17-v4.json','remaining-v4.json']]
     assert len(a)==272 and len(b)==753 and len({r['key'] for r in a+b})==1025
     stage('e2e-'+tag,'batch_v3.py','run',tag,272)
     assert len(list((H/'accepted').glob('*.json')))==272
-    stage('phases-'+tag,'phases_s2.py','run',H/'remaining-v3.json',tag,753)
+    stage('phases-'+tag,'phases_s2.py','run',H/'remaining-v4.json',tag,753)
     assert len(list((H/'other').glob('*.json.gz')))==753
     stage('audit-'+tag,'audit.py',H/'audit.csv')
     stage('protocol-'+tag,'deep_exchanges.py')

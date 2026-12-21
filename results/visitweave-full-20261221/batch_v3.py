@@ -163,7 +163,7 @@ def run(seq,slug,limit):
     print('stage completed',limit,flush=True)
 if __name__=='__main__':
     os.umask(0o077)
-    path=H/'e2e17-v3.json'
+    path=H/'e2e17-v4.json'
     if sys.argv[1]=='plan':
         print(write(path,freeze()))
     else:
