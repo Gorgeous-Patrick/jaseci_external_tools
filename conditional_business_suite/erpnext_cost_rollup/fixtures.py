@@ -3,7 +3,7 @@ import random
 
 def make_fixture(scale='larger',seed=42):
  n={'small':7,'moderate':63,'larger':255}[scale]
- nodes=[dict(id=f'bom:{i}',type='BOM',fields=dict(key=f'bom:{i}',operating_cost=float(2*(i%7+1)),quantity=0.0 if i%19==0 else 2.0)) for i in range(n)]
+ nodes=[dict(id=f'bom:{i}',type='BOM',fields=dict(key=f'bom:{i}',operating_cost=float(2*(i%7+1)),quantity=1.0 if i%19==0 else 2.0)) for i in range(n)]
  edges=[dict(source='@actor',type='SuiteEntry',target='bom:0')]
  def row(i,j,k,status=1):
   key=f'item:{i}:{k}'
@@ -18,4 +18,4 @@ def make_fixture(scale='larger',seed=42):
  return dict(nodes=nodes,edges=edges,metadata=dict(scale=scale,seed=seed,bom_count=n,constructed_fixture=True,shared_subassemblies=True,cycles=False,cache_scope='Request memo plus native anchor cache; no cross-request Redis cache'))
 
 def operations():
- return [dict(op_id=name,walker='CostRollup',target_key=key,body={'initial_cost':initial}) for name,key,initial in [('root','bom:0',3.0),('subassembly','bom:1',0.0),('leaf','bom:6',7.0)]]
+ return [dict(op_id=name,walker='CostRollup',target_key=key,body={'initial_cost':initial}) for name,key,initial in [('root','bom:0',3.0),('subassembly','bom:1',0.0),('bom_6','bom:6',7.0)]]

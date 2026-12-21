@@ -12,20 +12,24 @@ walker TypoMenuVisit {
         rows: list[dict] = [];
 
     can display with MenuPage entry {
-        level = self.depths[here.key];
+        level = self.depths.pop(here.key);
+        active = here.key in self.rootline or here.key in self.always_open;
         if level > 0 {
             self.rows.append({"page": here.key, "title": here.caption,
                  "parent": here.parent_id, "level": level,
-                 "active": here.key in self.rootline, "current": here.key == self.current_id,
+                 "active": active, "current": here.key == self.current_id,
                  "submenu_state": here.key in self.has_children});
         }
-        if level >= self.max_level { return; }
-        if level > 0 and not self.expand_all and here.key not in self.rootline
-            and here.key not in self.always_open { return; }
+        if level >= self.max_level or (level > 0 and not self.expand_all and not active) {
+            return;
+        }
+        # isSubMenu caches a decision. Only a known negative skips getMenu.
+        if level > 0 and self.show_substate and here.key not in self.has_children {
+            return;
+        }
         children = [->:MenuChild:->[?:MenuPage, enabled == True]];
         children.sort(key=lambda (p: MenuPage) { p.position; });
         if self.show_substate and children {
-            # The IFSUB state loads the next level for all siblings just once.
             grandchildren = [children ->:MenuChild:->[?:MenuPage, enabled == True]];
             for page in grandchildren { self.has_children.add(page.parent_id); }
         }

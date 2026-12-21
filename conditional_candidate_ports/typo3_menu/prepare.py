@@ -1,6 +1,6 @@
 """Native suite adapter, constructed graph and reference for typo3_menu."""
 import sys
-from ..common import Candidate, Graph, SIZES, op, project, tree_tables
+from ..common import Candidate, Graph, SIZES, op, tree_tables
 
 APP = "typo3_menu"
 NODES = ("MenuPage",)
@@ -52,20 +52,26 @@ def validate_fixture(f):
 
 
 def reference(f, operation):
-    _, kids = tree_tables(f, "MenuPage", "MenuChild")
+    data, kids = tree_tables(f, "MenuPage", "MenuChild")
     current, b = operation["target_key"], operation["body"]
-    # Fixture keys are materialized paths. The Jac version has to follow actual edges.
+    # The page table supplies the path. Never infer ancestry from spelling.
+    active_ids = set(b["always_open"])
+    page = current
+    while page:
+        active_ids.add(page)
+        page = data[page]["parent_id"]
+
     def emit(parent, depth):
         rows = []
         for child in kids[parent]:
             if not child["enabled"]:
                 continue
             key = child["key"]
-            active = current == key or current.startswith(key + "/")
+            active = key in active_ids
             rows.append(dict(page=key, parent=parent, title=child["caption"], level=depth,
                              active=active, current=current == key,
                              submenu_state=b["show_substate"] and any(c["enabled"] for c in kids[key])))
-            if depth < b["max_level"] and (b["expand_all"] or active or key in b["always_open"]):
+            if depth < b["max_level"] and (b["expand_all"] or active):
                 rows.extend(emit(key, depth + 1))
         return rows
     return {"rows": emit("root", 1)}

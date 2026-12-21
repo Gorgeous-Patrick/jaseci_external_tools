@@ -1,6 +1,6 @@
 """Native suite adapter, constructed graph and reference for contao_navigation."""
 import sys
-from ..common import Candidate, Graph, SIZES, op, project, tree_tables
+from ..common import Candidate, Graph, SIZES, op, tree_tables
 
 APP = "contao_navigation"
 NODES = ("NavPage",)
@@ -45,6 +45,10 @@ def make_fixture(scale="moderate", seed=42):
 
 def validate_fixture(f):
     data, kids = tree_tables(f, "NavPage", "NavChild")
+    assert data["root"]["parent_id"] == ""
+    for key, page in data.items():
+        assert key == page["key"]
+        assert type(page["groups"]) is list and all(type(g) is str for g in page["groups"])
     for e in f["edges"]:
         if e["type"] == "NavChild":
             page = data[e["target"]]
@@ -53,26 +57,54 @@ def validate_fixture(f):
 
 
 def reference(f, operation):
-    _, kids = tree_tables(f, "NavPage", "NavChild")
+    # Recompute effective permissions from the page table, independently of
+    # the walker's inherited state, visit order and batched lookahead.
+    data, kids = tree_tables(f, "NavPage", "NavChild")
     b = operation["body"]
-    groups = set(b["group_ids"]) if b["member"] else set()
-    todo = [(child, 1) for child in reversed(kids[operation["target_key"]])]
-    rows = []
-    while todo:
-        page, depth = todo.pop()
-        if (page["hidden"] or not page["published"] or
-                (page["guest_only"] and b["member"]) or
-                (page["restricted"] and not b["show_protected"] and groups.isdisjoint(page["groups"]))):
-            continue
-        rows.append(dict(page=page["key"], parent=page["parent_id"], title=page["title"],
-                         protected=page["restricted"], level=depth))
-        if b["max_level"] == 0 or depth < b["max_level"]:
-            todo.extend((c, depth + 1) for c in reversed(kids[page["key"]]))
-    return {"rows": rows}
+    # The upstream member-group voter reserves -1 for anonymous visitors.
+    # Ordinary fixture labels are symbolic aliases for positive group IDs.
+    groups = set(b["group_ids"]) if b["member"] else {"-1"}
+
+    def restriction(page):
+        while not page["restricted"]:
+            if not page["parent_id"]:
+                return None
+            page = data[page["parent_id"]]
+        return set(page["groups"])
+
+    def render(parent, level):
+        for page in kids[parent]:
+            if page["hidden"] or not page["published"]:
+                continue
+            if page["guest_only"] and b["member"]:
+                continue
+            allowed = restriction(page)
+            if allowed is not None and not b["show_protected"] and groups.isdisjoint(allowed):
+                continue
+            yield dict(page=page["key"], parent=parent, title=page["title"],
+                       protected=allowed is not None, level=level)
+            if not b["max_level"] or level < b["max_level"]:
+                yield from render(page["key"], level + 1)
+
+    return {"rows": list(render(operation["target_key"], 1))}
 
 
 def adapter(app=APP, scale="moderate", seed=42):
-    return Candidate(sys.modules[__name__], app, scale, seed)
+    if scale not in ("departments", "open"):
+        return Candidate(sys.modules[__name__], app, scale, seed)
+    # Retain the published shape and role labels from the December 18 adapter.
+    port = Candidate(sys.modules[__name__], app, "larger", seed)
+    for node in port.fixture["nodes"]:
+        page = node["fields"]
+        level = page["key"].count("/")
+        role = (None, "staff", "partner", "editor", "admin")[page["position"]] if level in (1, 2) else None
+        page.update(guest_only=False, groups=[role] if role else [],
+                    restricted=scale == "departments" and bool(role))
+    port.fixture["metadata"].update(scale=scale, underlying_scale="larger",
+                                     scenario=scale, role_levels=[1, 2])
+    port.scale = scale
+    port.shape = validate_fixture(port.fixture)
+    return port
 
 
 def prepare_case(app, scale, seed, directory):
