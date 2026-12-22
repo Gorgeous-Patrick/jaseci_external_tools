@@ -1,0 +1,137 @@
+--- /home/baichuan/jaseci/reproduction/visitweave-postwrite-20261221/prototype/probe123.py	2026-12-21 19:08:31.214095812 -0500
++++ reproduction/visitweave-atlas-post4-20261222/prototype/probe123.py	2026-12-22 17:03:16.247816211 -0500
+@@ -27,7 +27,7 @@
+   root_id=uid(r[5]),src=uid(r[6]),dst=uid(r[7]),undirected=r[8],
+   props=r[9] if isinstance(r[9],dict) else json.loads(r[9]),version=int(r[10]),
+   adjacency=None if lazy or r[1]!='NodeAnchor' else list(dict.fromkeys(uid(x) for x in (r[11] or '').split(',') if x)))
+-def joined(sql,params,worker,excluded):
++def joined(sql,params,worker,excluded,with_edges=False):
+  # Keep every native ordered result row; attach each target payload once.
+  # Worker templates explicitly order by origin,rule,ord; native uses unique ordinality,seq,id.
+  if worker:
+@@ -55,7 +55,62 @@
+  SELECT p.*,{project} FROM vw_paths p
+  LEFT JOIN picked k ON k.vw_order=p.vw_order
+  LEFT JOIN anchors a ON a.id=k.target_id ORDER BY p.vw_order"""
++ if with_edges:
++  # Every path (including empty markers) survives. An edge and a node
++  # may each appear multiple times. Deduplicate their payloads separately.
++  assert local_only and lazy and not excluded
++  assert worker and ordering=='r.origin_id,r.rule_id,r.ord'
++  edge_project=columns.replace('a.', 'b.')+'NULL::text'
++  text=f'''WITH vw_paths AS MATERIALIZED ({sub}),
++    picked AS (SELECT target_id,min(vw_order) AS vw_order FROM vw_paths
++                WHERE target_id IS NOT NULL GROUP BY target_id),
++    picked_edges AS (SELECT edge_id,min(vw_order) AS vw_order FROM vw_paths
++                WHERE edge_id IS NOT NULL GROUP BY edge_id)
++    SELECT p.*,{project.replace("a.props","NULL::jsonb")},{edge_project.replace("b.props","NULL::jsonb")} FROM vw_paths p
++    LEFT JOIN picked k ON k.vw_order=p.vw_order
++    LEFT JOIN anchors a ON a.id=k.target_id
++    LEFT JOIN picked_edges j ON j.vw_order=p.vw_order
++    LEFT JOIN anchors b ON b.id=j.edge_id ORDER BY p.vw_order'''
+  return text,params
++def native_edges(sql):
++ # Both anchor aliases are already in the native join. No second join and
++ # no new filters. Keep ordinality, ACL predicates and positional parameters.
++ assert lazy and local_only
++ return sql.replace('SELECT n1.id, e1.id FROM ',
++  'SELECT n1.id, e1.id, '+project.replace('a.','n1.')+', '+project.replace('a.','e1.')+' FROM ',1)
++
++def unpack_native(rows):
++ paths=[];objects={}
++ for r in rows:
++  if len(r)!=26:raise ValueError('Invalid edge projection')
++  paths.append((r[0],r[1]))
++  for key,raw,kind in ((r[0],r[2:14],'NodeAnchor'),(r[1],r[14:],'EdgeAnchor')):
++   if not key or uid(raw[0])!=uid(key) or raw[1]!=kind:raise ValueError('Invalid edge identity')
++   if uid(key) not in objects:objects[uid(key)]=parse(raw)
++ return paths,objects
++
++def unpack_edges(rows):
++ paths=[];objects={};required=set()
++ for r in rows:
++  path=tuple(r[:-25])
++  if len(path)!=15 or int(r[-25])!=len(paths)+1:
++   raise ValueError('Invalid path width/order')
++  paths.append(path)
++  pair=path[1:3]
++  if (pair[0] is None)!=(pair[1] is None):
++   raise ValueError('Partial edge path')
++  for key,raw,kind in zip(pair,(r[-24:-12],r[-12:]),('NodeAnchor','EdgeAnchor')):
++   if key is not None:required.add(uid(key))
++   if raw[0] is not None:
++    # Reuse the same props already projected for the 15-column validator.
++    attrs=path[8] if kind=='NodeAnchor' else path[14]
++    obj=parse((*raw[:9],attrs,*raw[10:]))
++    if obj.id!=uid(key) or obj.kind!=kind or obj.id in objects:
++     raise ValueError('Invalid edge join identity/kind')
++    objects[obj.id]=obj
++ if required!=objects.keys():raise ValueError('Incomplete edge join')
++ return paths,objects
++
+ def unpack(rows):
+  paths=[];objs={}
+  for row in rows:
+@@ -154,13 +209,15 @@
+    return oldget(self,k)
+   NodeAnchor.__getattribute__=get
+  if not fused:return
+- # Fuse only read-only, exact one-hop node-pair projections.
++ # Exact one-hop node projections and explicit edge visits only.
+  oldpairs=qp._sql_pairs
+  def pairs(mem,origin_ids,q,upto,*a,**kw):
+   prev=getattr(state,'mem',None)
+-  state.mem=mem if not q.edges_only and len(q.hops)==1 and upto==1 and not mem._dirty and not mem._deleted else None
++  old_edge=getattr(state,'include_edges',False)
++  state.include_edges=bool(q.edges_only and q.from_visit and local_only and lazy)
++  state.mem=mem if (not q.edges_only or state.include_edges) and len(q.hops)==1 and upto==1 and not mem._dirty and not mem._deleted else None
+   try:return oldpairs(mem,origin_ids,q,upto,*a,**kw)
+-  finally:state.mem=prev
++  finally:state.mem=prev;state.include_edges=old_edge
+  qp._sql_pairs=pairs
+  oldrows=PgStore.rows
+  def rows(self,sql,params):
+@@ -168,7 +225,9 @@
+   if mem is None or mem.store is not self or not sql.startswith('SELECT n1.id, e1.id FROM ') or not sql.endswith('ORDER BY f0.ord, e1.seq, e1.id'):
+    return oldrows(self,sql,params)
+   skip=None if local_only else set(mem.__mem__) | set(mem.__raw_mem__)
+-  if lazy and local_only and ' JOIN anchors n1 ON ' in sql and ' JOIN anchors e1 ON ' in sql:
++  if state.include_edges:
++   paths,objs=unpack_native(oldrows(self,native_edges(sql),params))
++  elif lazy and local_only and ' JOIN anchors n1 ON ' in sql and ' JOIN anchors e1 ON ' in sql:
+    paths,objs=decode_native(oldrows(self,native_project(sql),params))
+   else:
+    paths,objs=unpack(oldrows(self,*joined(sql,params,False,skip)))
+@@ -191,21 +250,24 @@
+  def batch(self,statements,isolation=None):
+   job=getattr(state,'job',None)
+   if job and job.get('tree') and isolation is not None and len(statements)>1 and statements[-2][0]=='SELECT pg_backend_pid()':
+-   # The joined projection supplies only target nodes. Edge visits and
+-   # edge probes also consume edge anchors. Keep the original path batch
+-   # open for load_full() on that same snapshot in these cases.
+    cert=job['tree']
+-   if cert.get('traversal')=='visit_dependencies' and any(
+-     rule.get('edge_visit') or 'edge_probe' in rule for rule in cert['rules']):
+-    return original_batch(self,statements,isolation)
++   edges=False
++   if cert.get('traversal')=='visit_dependencies':
++    rules=cert['rules']
++    if any('edge_probe' in rule for rule in rules):return original_batch(self,statements,isolation)
++    if any(r.get('edge_visit') for r in rules):
++     edges=bool(local_only and lazy and all(r.get('edge_visit') for r in rules))
++     if not edges:return original_batch(self,statements,isolation)
+    sql,params=statements[-1]
+    if re.search(r'order by "?origin_id"?(?: ASC)?,\s*(?:"?rule_id"?(?: ASC)?,\s*)?"?ord"?(?: ASC)?\s+limit',sql,re.I):
+     sql,params=bg(sql,params,job,statements)
+-    query=joined(sql,params,True,None if local_only else set(job['excluded']))
++    if edges and 'rule_id' not in sql.lower().rsplit('order by',1)[-1]:
++     return original_batch(self,statements,isolation)
++    query=joined(sql,params,True,None if local_only else set(job['excluded']),edges)
+     # Setup, combined data statement and original cleanup use one Sync.
+     import bg_prepared
+     first=bg_prepared.finish(self,statements[:-1]+[query],job)[:len(statements)]
+-    paths,objects=unpack(first[-1]);first[-1]=paths
++    paths,objects=unpack_edges(first[-1]) if edges else unpack(first[-1]);first[-1]=paths
+     state.combined=objects
+     return first
+   return original_batch(self,statements,isolation)
