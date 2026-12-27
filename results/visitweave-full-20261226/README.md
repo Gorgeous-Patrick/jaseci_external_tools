@@ -1,6 +1,6 @@
 # VisitWeave · Dec 26 checkpoint
 
-The [E2E round](e2e/README.md) is complete for 21 workloads. The remaining large-database and supplemental stages are paused. This checkpoint includes no partial workload aggregates from those stages except the independently completed OpenMRS groups identified below.
+The [E2E round](e2e/README.md) is complete for 21 workloads. The remaining large-database and supplemental stages were abandoned on Dec 27. See the [cancellation record](../visitweave-fused-rows-20261226/ABANDONED-a26.json). The subsequent projection candidate has only short-test evidence. This checkpoint includes no partial workload aggregates from those stages except the independently completed OpenMRS groups identified below.
 
 * [E2E configuration](e2e/e2e-config.json) binds the Jac revision, runtime snapshot, plan and four overlay modules. See [capture sources](reproduction/visitweave-e2e-native-20261226/) and the [post4 + Atlas implementation](../visitweave-atlas-post4-20261222/). Only Base uses the native single-read checkpoint shortcut. Source files preserve the original experiment layout and depend on the lab harness for capture.
 * [OpenMRS investigation](openmrs/DIAGNOSIS-zh.md) distinguishes the three-process E2E and protocol groups from additional, timestamped diagnostic runs. The timing instrumentation preserves the original query logic. Results from these extra runs are excluded from the formal round.
