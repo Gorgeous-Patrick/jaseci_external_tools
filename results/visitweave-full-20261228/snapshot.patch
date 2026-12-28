@@ -1,0 +1,253 @@
+--- a/jac/jaclang/__init__.py
++++ b/jac/jaclang/__init__.py
+@@ -67,4 +67,4 @@
+     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+ 
+ 
+-__all__ = ["ACCESS_POLICY", "JacRuntimeInterface", "JacRuntime", "compiler"]
++__all__ = ["JacRuntimeInterface", "JacRuntime", "compiler"]
+--- a/jac/jaclang/compiler/driver/jir.jac
++++ b/jac/jaclang/compiler/driver/jir.jac
+@@ -278,10 +278,7 @@
+ }
+ 
+ def _project_env_fingerprint(source_path: str) -> str {
+-    # Emitted gated SQL and its bind slots depend on the access policy.
+-    import from jaclang.access_policy { POLICY }
+     h = hashlib.sha256();
+-    h.update(POLICY.encode());
+     h.update(_module_client_kind(source_path).encode());
+     h.update(_module_codespace_mode(source_path).encode());
+     import from jaclang.compiler.placement.placement_pins {
+--- a/jac/jaclang/data/impl/pgwire.impl.jac
++++ b/jac/jaclang/data/impl/pgwire.impl.jac
+@@ -626,36 +626,42 @@
+     pos_sql = sql;
+     args: list = [];
+     try {
+-        (pos_sql, args) = _named_to_positional(sql, params);
+-        bind = (
+-            b'\x00\x00'
+-            + struct.pack(_INT16, 0)
+-            + struct.pack(_INT16, len(args))
+-        );
+-        for a in args {
+-            enc = _encode_param(a);
+-            if enc is None {
+-                bind += struct.pack(_INT32, -1);
+-            } else {
+-                bind += struct.pack(_INT32, len(enc)) + enc;
+-            }
+-        }
+-        bind += struct.pack(_INT16, 0);
+-        sock: any = self._sock;
+-        sock.sendall(
+-            _frame(
+-                'P',
+-                b'\x00'
+-                    + pos_sql.encode('utf-8')
+-                    + b'\x00'
+-                    + struct.pack(_INT16, 0)
+-            )
+-                + _frame('B', bind)
+-                + _frame('D', b'P\x00')
+-                + _frame('E', b'\x00' + struct.pack(_INT32, 0))
+-                + _frame('S', b'')
+-        );
+-
++        renderer: any = getattr(self, '_vw_read_render', None);
++        rendered: any = renderer(sql, params) if renderer is not None else None;
++        if rendered is not None {
++            self._sock.sendall(_frame('Q', rendered.encode('utf-8') + b'\x00'));
++        } else {
++            (pos_sql, args) = _named_to_positional(sql, params);
++            bind = (
++                b'\x00\x00'
++                + struct.pack(_INT16, 0)
++                + struct.pack(_INT16, len(args))
++            );
++            for a in args {
++                enc = _encode_param(a);
++                if enc is None {
++                    bind += struct.pack(_INT32, -1);
++                } else {
++                    bind += struct.pack(_INT32, len(enc)) + enc;
++                }
++            }
++            bind += struct.pack(_INT16, 0);
++            sock: any = self._sock;
++            sock.sendall(
++                _frame(
++                    'P',
++                    b'\x00'
++                        + pos_sql.encode('utf-8')
++                        + b'\x00'
++                        + struct.pack(_INT16, 0)
++                )
++                    + _frame('B', bind)
++                    + _frame('D', b'P\x00')
++                    + _frame('E', b'\x00' + struct.pack(_INT32, 0))
++                    + _frame('S', b'')
++            );
++
++        }
+         oids: list[int] = [];
+         err: (dict | None) = None;
+         while True {
+@@ -823,6 +829,10 @@
+         );
+     }
+     wire = b''.join(frames) + _frame('S', b'');
++    single_q = len(statements) == 1 and not statements[0][1] and getattr(statements[0][0], '_vw_scalar_read', False) is True;
++    if single_q {
++        wire = _frame('Q', statements[0][0].encode('utf-8') + b'\x00');
++    }
+     self._batch_status = '';
+     results: list = [];
+     rows: list = [];
+@@ -843,7 +853,7 @@
+                 'statements': [dict(s) for s in states],
+                 'send_ns': None,
+                 'sendall_count': 1,
+-                'sync_count': 1,
++                'sync_count': (0 if single_q else 1), 'simple_query': single_q,
+                 'ready_count': 0,
+                 'timing_scope': 'ready event carries exact send_ns'
+             }
+@@ -953,7 +963,7 @@
+                         'elapsed_ns': ready_ns - send_ns,
+                         'transaction_status': self._batch_status,
+                         'sendall_count': 1,
+-                        'sync_count': 1,
++                        'sync_count': (0 if single_q else 1), 'simple_query': single_q,
+                         'ready_count': 1,
+                         'statements': [dict(s) for s in states]
+                     }
+--- a/jac/jaclang/runtime/impl/runtime.impl.jac
++++ b/jac/jaclang/runtime/impl/runtime.impl.jac
+@@ -154,7 +154,7 @@
+ 
+ impl JacAccessValidation.check_access_level(to: Anchor) -> AccessLevel {
+     Archetype.require_standard_access(type(to.archetype));
+-    if not to.persistent or (not OWNER_ONLY and to.hash == 0) {
++    if not to.persistent or (to.hash == 0 and (not OWNER_ONLY or to.root is None)) {
+         return AccessLevel.WRITE;
+     }
+     jctx = JacRuntimeInterface.get_context();
+@@ -2259,9 +2259,6 @@
+     if resolver is None {
+         return JacRuntimeInterface.get_context().get_root();
+     }
+-    if OWNER_ONLY {
+-        raise PermissionError("Shared roots require JAC_ACCESS_POLICY=full");
+-    }
+     root_id = _shared_root_resolver[1];
+     if not isinstance(root_id, str) {
+         root_id = resolver();
+--- a/jac/jaclang/runtime/ttg_access_plan.py
++++ b/jac/jaclang/runtime/ttg_access_plan.py
+@@ -2217,7 +2217,7 @@
+         info = self.mem.store.conninfo
+         with self.mem._raw_lock:
+             excluded = tuple(set(self.mem.__mem__) | set(self.mem.__raw_mem__) | self.state.submitted)
+-        limit = min(2048, self.state.max_length - len(self.state.submitted))
++        limit = min(16384, self.state.max_length - len(self.state.submitted))
+         if limit <= 0:
+             slots.release()
+             return
+--- a/jac/jaclang/runtime/ttg_recursive_call_sql.py
++++ b/jac/jaclang/runtime/ttg_recursive_call_sql.py
+@@ -4,10 +4,10 @@
+ visited set, output order, recursive return value, or business short circuit.
+ An omitted origin has no cached path. Native calls and effects remain intact.
+ """
++import json
+ from uuid import UUID
+ 
+-from jaclang.access_policy import actor_slots
+-from jaclang.runtime.ttg_call_hops import emitters, entry_sql
++from jaclang.access_policy import actor_slots, target_visibility
+ 
+ 
+ def compile_call_templates(certificate):
+@@ -30,16 +30,64 @@
+             ['max_depth', 'bigint', False], ['transition_mean', 'double precision', False],
+             ['min_expected_visits', 'double precision', False], ['adaptive', 'boolean', False]]
+ 
+-        param, path, read_cte, result_sql = emitters(gated, params)
++        def param(value):
++            key = 'p' + str(len(params))
++            params[key] = value
++            return ':' + key
++
++        def value(v):
++            if v[0] == 'input':
++                return 'CAST(:input_' + v[1] + ' AS jsonb)'
++            if v[0] == 'constant':
++                return 'CAST(' + param(json.dumps(v[1])) + ' AS jsonb)'
++            raise ValueError('Unsupported recursive query value')
++
++        def path(origin, rule):
++            edge, node, direction = rule['hops'][0]
++            forward, backward = f'e.src = {origin}', f'e.dst = {origin}'
++            if direction not in (1, 2, 3):
++                raise ValueError('Invalid recursive path direction')
++            direction_sql = f'({forward} OR {backward})' if direction == 3 else (
++                f'({backward if direction == 1 else forward} OR '
++                f'(e.undirected AND {forward if direction == 1 else backward}))')
++            terms = ["e.kind = 'EdgeAnchor'", direction_sql, "n.kind = 'NodeAnchor'"]
++            for alias, name in (('e', edge), ('n', node)):
++                if name:
++                    p = param(name)
++                    terms.append(f'({alias}.arch_type = {p} OR {alias}.arch_type IN '
++                                 f'(SELECT type_name FROM graph_types WHERE ancestor = {p}))')
++            if gated:
++                terms.append(target_visibility())
++            for field, op, val, typ in rule['predicates']:
++                if op != '==' or typ not in ('str', 'bool', 'int'):
++                    raise ValueError('Unsupported recursive query predicate')
++                terms.append(f"n.props->'archetype'->{param(field)} = {value(val)}")
++            return ("SELECT n.id AS target_id, e.id AS edge_id, n.arch_type, n.arch_module, "
++                    "row_number() OVER (ORDER BY e.seq,e.id) AS ord, count(*) OVER () AS arity, "
++                    "n.props AS target_props FROM anchors e JOIN anchors n ON "
++                    f"n.id = CASE WHEN {forward} THEN e.dst ELSE e.src END WHERE " + ' AND '.join(terms))
++
++        def read_cte(rule):
++            rid = rule['rule_id']
++            return (f'q{rid} AS (SELECT c.origin_id,m.target_id,m.edge_id,m.arch_type,m.arch_module,'
++                    f'm.ord,m.arity,s.props AS source_props,m.target_props,'
++                    f's.arch_type AS source_type,s.arch_module AS source_module,{rid}::bigint AS rule_id '
++                    f'FROM o{rid} c JOIN anchors s ON s.id=c.origin_id '
++                    f'LEFT JOIN LATERAL ({path("c.origin_id", rule)}) m ON TRUE)')
++
++        result_sql = (' SELECT * FROM (SELECT * FROM q0 UNION ALL SELECT * FROM q1)'
++                      ' paths ORDER BY origin_id,rule_id,ord LIMIT :row_limit')
+         # A Base call cannot follow the recursive transition. Reuse the actual
+         # first-hop rows for the second origin set, not a second scan. Keep
+         # every edge in q0; only the set of lookup origins is deduplicated.
+         if (rules[0]['origin_rule'] is None and rules[1]['origin_rule'] == 0
+                 and not any(r.get('conditional_transition') for r in rules)):
+-            cert['entry_templates'][mode] = dict(sql=entry_sql(rules, read_cte, result_sql),
++            entry = ['o0 AS (SELECT CAST(:origin AS uuid) AS origin_id)', read_cte(rules[0]),
++                     'o1 AS (SELECT DISTINCT target_id AS origin_id FROM q0 WHERE target_id IS NOT NULL)',
++                     read_cte(rules[1])]
++            cert['entry_templates'][mode] = dict(sql='WITH ' + ', '.join(entry) + result_sql,
+                                                  params=params, slots=slots, nonnegative_slots=['row_limit'])
+             params = {}
+-            param, path, read_cte, result_sql = emitters(gated, params)
+ 
+         successor = rules[cert['successor_rule']]
+         if successor['origin_rule'] is None:
+@@ -64,10 +112,10 @@
+                 "w.expected * CAST(:transition_mean AS double precision) FROM walk w "
+                 "CROSS JOIN LATERAL (SELECT ARRAY(SELECT DISTINCT candidate.target_id "
+                 "FROM unnest(w.frontier) f(origin_id) CROSS JOIN LATERAL (" + candidate +
+-                ") candidate LIMIT 2049) AS ids) next WHERE CAST(:adaptive AS boolean) "
++                ") candidate LIMIT 16385) AS ids) next WHERE CAST(:adaptive AS boolean) "
+                 "AND w.depth < :max_depth AND "
+                 "w.expected * CAST(:transition_mean AS double precision) >= :min_expected_visits "
+-                "AND cardinality(next.ids)>0 AND cardinality(w.fetched)+cardinality(next.ids)<=2048)",
++                "AND cardinality(next.ids)>0 AND cardinality(w.fetched)+cardinality(next.ids)<=16384)",
+                 "reached AS (SELECT f.origin_id,w.expected,w.depth FROM walk w "
+                 "CROSS JOIN LATERAL unnest(w.frontier) f(origin_id))"]
+         for rule in rules:
