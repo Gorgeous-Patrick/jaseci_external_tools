@@ -12,7 +12,7 @@ groups={}
 for r in main:
     groups.setdefault(r['app'],{})[r['arm']]=r
 assert len(groups)==21
-body="""# DBridge reproduction · 大库重测 2026-12-27
+body="""# DBridge reproduction · 大库重测 2026-12-28
 
 仅增加数据库指标。主实验见 [main-7.csv](main-7.csv)，扩展实验见 [supplemental-6.csv](supplemental-6.csv)。两张表分别合并本轮第七组与 [本轮六组](../../visitweave-full-20261228/all21/results.csv)，不改变此前的论文数据。本次 DBridge 仅测量数据库指标。其余组的 E2E、动态图分组、预测准确性和利用率见本轮主测。DBridge 与六组分阶段测量。
 
