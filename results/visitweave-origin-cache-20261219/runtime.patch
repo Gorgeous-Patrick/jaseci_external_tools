@@ -1,0 +1,170 @@
+diff --git a/jac/jaclang/data/impl/query_planner.impl.jac b/jac/jaclang/data/impl/query_planner.impl.jac
+index 55a624303..1a904bd35 100644
+--- a/jac/jaclang/data/impl/query_planner.impl.jac
++++ b/jac/jaclang/data/impl/query_planner.impl.jac
+@@ -297,7 +297,24 @@ impl _sql_pairs(
+         );
+         eff.from_visit = q.from_visit;
+     }
+-    cq = compile_query(eff, upto, promotions=store?.promotions, acl_root=acl_root);
++    # Only unbounded native single-hop node queries factor by origin.
++    # The same SQL, predicates, actor and transaction must apply to each part.
++    epoch = None;
++    if 1 < len(origin_ids) <= 1024 and upto == 1 and len(q.hops) == 1
++        and not q.edges_only and not q.order and q.slc is None
++        and q.limit is None and not q.offset {
++        import os;
++        import from jaclang.data.store { TxnIsolation }
++        import from jaclang.server.session { _query_cache_enabled }
++        if os.environ.get('JAC_QUERY_CACHE_BY_ORIGIN') == '1' and _query_cache_enabled()
++            and (not access_gated() or acl_root is not None)
++            and len(set(origin_ids)) == len(origin_ids)
++            and store.txn_isolation() in (TxnIsolation.SERIALIZABLE, TxnIsolation.SNAPSHOT_READ_ONLY) {
++            epoch = mem._query_cache;
++        }
++    }
++    cq = compile_query(eff, upto, promotions=store?.promotions, acl_root=acl_root,
++        partition_origins=epoch is not None);
+     tail: list[QPred] = [];
+     if cq.residual {
+         last = upto - 1;
+@@ -335,12 +352,31 @@ impl _sql_pairs(
+         }
+     }
+     out: list[tuple[(UUID | None), (UUID | None)]] = [];
+-    for r in store.rows(cq.sql, cq.params) {
++    split = epoch is not None and cache_key is not None and bool(cq.partition_sql);
++    buckets: list = [[] for _ in origin_ids] if split else [];
++    for r in store.rows(cq.partition_sql if split else cq.sql, cq.params) {
+         nid = UUID(str(r[0])) if r[0] is not None else None;
+         eid = UUID(str(r[1])) if r[1] is not None else None;
+         out.append((nid, eid));
++        if split {
++            # Preserve edge order and multiplicity before native node dedup.
++            pos = int(r[2]);
++            if pos < 1 or pos > len(origin_ids) {
++                raise ValueError('Invalid origin ordinal');
++            }
++            buckets[pos - 1].append(out[-1]);
++        }
+     }
+-    if cache_key is not None {
++    if split {
++        aliases: dict = {};
++        params = dict(cq.params);
++        for (i, uid) in enumerate(origin_ids) {
++            params['origin'] = [str(uid)];
++            key = _query_cache_key("pairs", cq.sql, params, upto);
++            aliases[key] = (tuple(buckets[i]), ());
++        }
++        mem.query_cache_put_batch(epoch, cache_key, (tuple(out), ()), aliases);
++    } elif cache_key is not None {
+         mem.query_cache_put(cache_key, (tuple(out), tuple(tail)));
+     }
+     return (out, tail);
+diff --git a/jac/jaclang/data/impl/sqlcompile.impl.jac b/jac/jaclang/data/impl/sqlcompile.impl.jac
+index 27b397947..46e5f2e24 100644
+--- a/jac/jaclang/data/impl/sqlcompile.impl.jac
++++ b/jac/jaclang/data/impl/sqlcompile.impl.jac
+@@ -229,7 +229,8 @@ impl compile_query(
+     promotions: (dict | None) = None,
+     count_only: bool = False,
+     acl_root: (str | None) = None,
+-    include_type: bool = False
++    include_type: bool = False,
++    partition_origins: bool = False
+ ) -> CompiledQuery {
+     out = CompiledQuery();
+     params: dict = {};
+@@ -336,15 +337,20 @@ impl compile_query(
+         tail += f" OFFSET {int(q.offset)}";
+     }
+     type_column = f", n{n}.arch_type, n{n}.arch_module" if include_type else '';
+-    out.sql = (
+-        f"SELECT n{n}.id, e{n}.id{type_column} "
+-        f"FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) "
++    projection = f"SELECT n{n}.id, e{n}.id{type_column}";
++    body = (
++        f" FROM unnest(CAST(:origin AS uuid[])) WITH ORDINALITY AS f0(id, ord) "
+         f"LEFT JOIN anchors s1 ON s1.id = f0.id "
+         + ' '.join(joins)
+         + ' ORDER BY f0.ord, '
+         + ', '.join(order)
+         + tail
+     );
++    out.sql = projection + body;
++    # Keep the canonical query text unchanged for cache and wait keys.
++    if partition_origins and n == 1 and not tail and not q.order and not out.residual {
++        out.partition_sql = projection + ', f0.ord' + body;
++    }
+     out.params = params;
+     return out;
+ }
+diff --git a/jac/jaclang/data/sqlcompile.jac b/jac/jaclang/data/sqlcompile.jac
+index f4e23cec9..16fa1237f 100644
+--- a/jac/jaclang/data/sqlcompile.jac
++++ b/jac/jaclang/data/sqlcompile.jac
+@@ -10,7 +10,8 @@ glob logger = logging.getLogger(__name__),
+ obj CompiledQuery {
+     has sql: str = '',
+         params: dict = {},
+-        residual: dict[int, list[QPred]] = {};
++        residual: dict[int, list[QPred]] = {},
++        partition_sql: str = '';
+ }
+ 
+ 
+@@ -20,5 +21,6 @@ def compile_query(
+     promotions: (dict | None) = None,
+     count_only: bool = False,
+     acl_root: (str | None) = None,
+-    include_type: bool = False
++    include_type: bool = False,
++    partition_origins: bool = False
+ ) -> CompiledQuery;
+diff --git a/jac/jaclang/server/impl/session.impl.jac b/jac/jaclang/server/impl/session.impl.jac
+index 021beae63..1a09f6960 100644
+--- a/jac/jaclang/server/impl/session.impl.jac
++++ b/jac/jaclang/server/impl/session.impl.jac
+@@ -892,6 +892,29 @@ impl Session.query_cache_put(key: any, value: any) -> None {
+ }
+ 
+ 
++# Publish only completed foreground batches. Optional aliases must not evict
++# unrelated results, replace a prior answer or survive an epoch transition.
++impl Session.query_cache_put_batch(epoch: dict, key: tuple, value: tuple, aliases: dict) -> None {
++    if not _query_cache_enabled() {
++        return;
++    }
++    with self._query_cache_lock {
++        if self._query_cache is not epoch {
++            return;
++        }
++        if len(epoch) >= 4096 {
++            epoch.clear();
++        }
++        epoch[key] = value;
++        if len(epoch) + len(aliases) < 4096 {
++            for (alias, pairs) in aliases.items() {
++                epoch.setdefault(alias, pairs);
++            }
++        }
++    }
++}
++
++
+ impl Session.invalidate_topology_index -> None {
+     lock = self?._topology_lock;
+     if lock is not None {
+diff --git a/jac/jaclang/server/session.jac b/jac/jaclang/server/session.jac
+index fda90e6c0..1030ed929 100644
+--- a/jac/jaclang/server/session.jac
++++ b/jac/jaclang/server/session.jac
+@@ -187,6 +187,7 @@ obj Session {
+     def invalidate_query_cache -> None;
+     def query_cache_get(key: any) -> any;
+     def query_cache_put(key: any, value: any) -> None;
++    def query_cache_put_batch(epoch: dict, key: tuple, value: tuple, aliases: dict) -> None;
+     def invalidate_topology_index -> None;
+     def warm_topology_for_nodes(ids: Iterable[UUID]) -> any;
+     def warm_topology_for_hop(

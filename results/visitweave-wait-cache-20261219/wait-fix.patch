@@ -1,0 +1,179 @@
+--- a/jac/jaclang/data/impl/query_planner.impl.jac
++++ b/jac/jaclang/data/impl/query_planner.impl.jac
+@@ -265,14 +265,15 @@
+         }
+     }
+     background = getattr(mem, '_ttg_background_sql', None);
+-    if background is not None and bool(getattr(background, 'block_wait', False))
+-        and upto == len(q.hops) and emitted_key is not None
+-        and (not access_gated() or acl_root is not None) {
++    exact = upto == len(q.hops) and (not access_gated() or acl_root is not None);
++    join = exact and background is not None and bool(getattr(background, 'block_wait', False));
++    # With an empty cache we can still join by shape before compiling SQL.
++    # Otherwise first check BOTH identities, including native batch aliases.
++    early_join = join and emitted_key is not None and not mem._query_cache;
++    if early_join {
+         background.wait_for_query(emitted_key);
+     }
+-    if upto == len(q.hops)
+-        and emitted_key is not None
+-        and (not access_gated() or acl_root is not None) {
++    if exact and emitted_key is not None {
+         emitted = mem.query_cache_get(emitted_key);
+         if emitted is not None {
+             if observation is not None {
+@@ -338,12 +339,24 @@
+     cache_key: (tuple | None) = None;
+     if not cq.residual {
+         cache_key = _query_cache_key("pairs", cq.sql, cq.params, upto);
+-        if upto == len(q.hops)
+-            and background is not None and bool(getattr(background, 'block_wait', False))
+-            and (not access_gated() or acl_root is not None) {
++        cached = mem.query_cache_get(cache_key);
++        if join and not early_join and emitted_key is not None {
++            import from jaclang.runtime.ttg_access_plan { payloads_resident }
++            if cached is None or not payloads_resident(mem, [p[0] for p in cached[0]]) {
++                background.wait_for_query(emitted_key);
++                emitted = mem.query_cache_get(emitted_key);
++                if emitted is not None {
++                    if observation is not None {
++                        probability[0].hit(observation, emitted_key);
++                    }
++                    return (list(emitted[0]), list(emitted[1]));
++                }
++            }
++        }
++        if join and cached is None {
+             background.wait_for_query(cache_key);
+-        }
+-        cached = mem.query_cache_get(cache_key);
++            cached = mem.query_cache_get(cache_key);
++        }
+         if cached is not None {
+             if observation is not None {
+                 probability[0].hit(observation, cache_key);
+@@ -421,7 +434,8 @@
+             and upto == len(q.hops) {
+             import from jaclang.runtime.ttg_templates { cache_key as emitted_cache_key }
+             actor = _acl_pushdown_root(q, upto, mem);
+-            if not access_gated() or actor is not None {
++            import from jaclang.runtime.ttg_access_plan { payloads_resident }
++            if (not access_gated() or actor is not None) and not payloads_resident(mem, topo_ids) {
+                 background.wait_for_query(emitted_cache_key(q, sql_ids, actor));
+             }
+         }
+--- a/jac/jaclang/runtime/ttg_access_plan.py
++++ b/jac/jaclang/runtime/ttg_access_plan.py
+@@ -1710,6 +1710,84 @@
+     return result
+ 
+ 
++def payloads_resident(mem, ids):
++    """Owner-side, no-I/O test for the two tiers used by Session.batch_get."""
++    if not ids:
++        return True
++    with mem._raw_lock:
++        loaded = getattr(mem, '__mem__', {})
++        deleted = getattr(mem, '_deleted', ())
++        for uid in ids:
++            if uid is None or uid in deleted:
++                return False
++            anchor = loaded.get(uid)
++            if anchor is not None:
++                if not anchor.is_populated():
++                    return False
++            elif uid not in mem.__raw_mem__:
++                return False
++    return True
++
++
++def _only_unbound_locals(program, origins):
++    """Each such demand would be omitted by _background_batch_demands.
++
++    A local list is not a bound scalar Node. Leave its native batch intact.
++    """
++    return bool(program['demands']) and all(
++        d['path']['origin'] == 'local' and d['path']['local_name'] not in origins
++        for d in program['demands'])
++
++
++def _finite_block_cached(mem, block, program, shapes, actor, root, origins):
++    """Skip a whole finite submission only with current, complete native evidence.
++
++    Check all members, including empty paths. A pending job or a known origin
++    alone proves neither full membership nor payload availability.
++    """
++    if (block.template.kind != 'finite' or block.epoch is not mem._query_cache
++            or not block.epoch or not mem.store.in_txn()
++            or mem._dirty or mem._deleted or mem._txn_changed
++            or program.get('sql_region') or not program.get('demands')):
++        return False
++    from jaclang.data.query_planner import _query_cache_key
++    from jaclang.runtime.ttg_templates import bind_template
++    try:
++        if (block.template.member_ids != tuple(str(d['id']) for d in program['demands'])
++                or block.actor != (UUID(actor) if actor is not None else None)):
++            return False
++        for demand in program['demands']:
++            if (demand['access_kind'] != 'graph_query' or demand.get('guards')
++                    or demand.get('recurrence') or demand.get('linear')):
++                return False
++            spec = demand['path']
++            if spec['origin'] == 'here':
++                uid = block.origin
++            elif spec['origin'] == 'root' and root is not None:
++                uid = root.id
++            elif spec['origin'] == 'local':
++                uid = origins[spec['local_name']]
++            else:
++                return False
++            shape = shapes.get(demand['id'])
++            hit = None
++            if shape:
++                hit = mem.query_cache_get(('ttg_compiled_pairs_v1', (uid,), shape, actor))
++            if hit is None:
++                # Same unbounded descriptor and slot values as worker publication.
++                native = demand['templates']['gated' if actor else 'open']['native']
++                values = {name: actor for name, _, _ in native['slots']}
++                values['origin'] = (str(uid),)
++                query = bind_template(native, values)
++                hit = mem.query_cache_get(_query_cache_key(
++                    'pairs', query.sql, query.params, len(spec['hops'])))
++            if hit is None or hit[1] or not payloads_resident(mem, [p[0] for p in hit[0]]):
++                return False
++    except (KeyError, TypeError, ValueError):
++        return False
++    return block.epoch is mem._query_cache
++
++
+ def _background_wait_keys(job):
+     """Known entry-origin aliases only; never guess recursive descendants.
+ 
+@@ -1816,7 +1894,8 @@
+                            snapshot_exports=0, native_declines=0, worker_errors=0,
+                            tree_proofs=0, tree_publications=0, tree_cache_paths=0,
+                            tree_declines=0)
+-        self.counts.update(block_wait_enabled=self.block_wait, block_wait_count=0,
++        self.counts.update(finite_cache_skips=0, unbound_origin_skips=0,
++                           block_wait_enabled=self.block_wait, block_wait_count=0,
+                            block_wait_ns=0, block_wait_ready=0, block_wait_fallback=0)
+         self.state.fusion['background_sql'] = self.counts
+         self.counts['sql_blocks'] = self.block_bindings.summary
+@@ -2083,6 +2162,17 @@
+             if tree is not None:
+                 self.counts['tree_declines'] += 1
+             return
++        # Activation has already been bound. Avoid snapshot export, the queue
++        # and the wait only for entirely covered, non-expanding blocks.
++        if (self.block_wait and self.probability is None and tree is None
++                and sql_region is None and bound_block is not None
++                and bound_block.template.kind == 'finite'):
++            if _only_unbound_locals(program, origins):
++                self.counts['unbound_origin_skips'] += 1
++                return
++            if _finite_block_cached(self.mem, bound_block, program, shapes, actor, root, origins):
++                self.counts['finite_cache_skips'] += 1
++                return
+         profile_records = []
+         if self.probability is not None and sql_region is None:
+             try:

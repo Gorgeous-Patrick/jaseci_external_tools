@@ -1,0 +1,447 @@
+diff --git a/jac/jaclang/runtime/ttg_visit_dependencies.py b/jac/jaclang/runtime/ttg_visit_dependencies.py
+index 677fb4fda..cb65559fa 100644
+--- a/jac/jaclang/runtime/ttg_visit_dependencies.py
++++ b/jac/jaclang/runtime/ttg_visit_dependencies.py
+@@ -16,6 +16,7 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+     from jaclang.runtime.ttg_output_tree import _text
+     from jaclang.runtime.ttg_access_plan import AccessCompiler
+     from jaclang.runtime.ttg_visit_guards import parse_guard
++    from jaclang.runtime.ttg_visit_subset import filtered_loop, prove_predicate
+     def fail(message):
+         raise ValueError(message)
+     def text(node):
+@@ -37,7 +38,14 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+         own = fields(arch)
+         methods = list(arch.get_methods())
+         handlers, edge_handlers, node_methods, edge_methods = [], [], [], []
++        helpers, predicates, appends = {}, {}, set()
+         for a in methods:
++            if isinstance(a.signature, u.FuncSignature):
++                name = a.py_resolve_name()
++                if name in helpers or name in own:
++                    fail('Ambiguous predicate binding')
++                helpers[name] = a
++                continue
+             if not isinstance(a.signature, u.EventSignature) or a.signature.event.value != 'entry':
+                 fail('Visit dependency grammar requires entry handlers only')
+             names = a.event_trigger_type_names() or []
+@@ -56,6 +64,8 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+             return None
+         rules, visits, caches, required, inputs, written, builtins, dedups = [], [], {}, {}, {}, set(), set(), []
+         mutations = []
++        borrowed_lists = set()
++        indirect_mutations = []
+         conditional = False
+         def field(kind, name):
+             typ = (nodes | edge_types).get(kind, {}).get(name)
+@@ -103,6 +113,20 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                     value = safe(v, env, source)
+                     if isinstance(value, tuple) and value[0] in ('node', 'query'): fail('Node escapes into private mapping')
+                 return 'safe'
++            if isinstance(n, ast.IfExp):
++                # Native selection between a checked string field and inherited
++                # private state. Never use this selection as an SQL condition.
++                safe(n.test,env,source)
++                base=n.body
++                if isinstance(base,ast.Attribute) and isinstance(base.value,ast.Name):
++                    node=env.get(base.value.id)
++                    if (isinstance(node,tuple) and node[0]=='node'
++                            and nodes[node[1]].get(base.attr)=='list[str]'
++                            and safe(n.orelse,env,source)=='optional_strings'):
++                        borrowed_lists.add((node[1],base.attr))
++                        required.setdefault(node[1],{})[base.attr]='list[str]'
++                        return 'optional_strings'
++                fail('Unproved conditional selection')
+             if isinstance(n, ast.BinOp) and isinstance(n.op,(ast.Add,ast.Sub,ast.Mult,ast.Div)):
+                 for operand in (n.left,n.right):
+                     value=safe(operand,env,source)
+@@ -133,6 +157,11 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                         fail('Query membership mutation')
+                     if isinstance(base,tuple) and base[0] == 'private':
+                         written.add(base[1]); mutations.append((base[1], ast.unparse(n)))
++                    if (n.func.attr in ('append','add','pop')
++                            and not (isinstance(n.func.value, ast.Attribute)
++                                     and isinstance(n.func.value.value, ast.Name)
++                                     and n.func.value.value.id == 'self')):
++                        indirect_mutations.append(n)
+                     if n.func.attr == 'sort':
+                         if not (isinstance(base,tuple) and base[0]=='query' and not n.args
+                                 and len(n.keywords)==1 and n.keywords[0].arg=='key'):
+@@ -148,6 +177,9 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                         for arg in n.args:
+                             value=safe(arg,env,source)
+                             if isinstance(value,tuple) and value[0] in ('node','query'):fail('Node escapes through private mutation')
++                    if (n.func.attr=='pop' and isinstance(base,tuple) and base[0]=='private'
++                            and own[base[1]]=='dict[str,list[str]|None]' and len(n.args)==1):
++                        return 'optional_strings'
+                     return 'safe'
+             fail('Unproved visit expression: '+type(n).__name__)
+         native_batches = []
+@@ -209,6 +241,7 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                 env[left.id]=value;return
+             if isinstance(left,ast.Attribute) and isinstance(left.value,ast.Name) and left.value.id=='self' and left.attr in own:
+                 if isinstance(value,tuple) and value[0] in ('node','query'):fail('Node escapes through walker assignment')
++                indirect_mutations.append(left)
+                 written.add(left.attr);mutations.append((left.attr,'assignment'));return
+             if isinstance(left,ast.Subscript) and isinstance(left.value,ast.Attribute) and isinstance(left.value.value,ast.Name) and left.value.value.id=='self':
+                 name=left.value.attr
+@@ -228,6 +261,8 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+             nonlocal conditional
+             skip_consumer=False
+             for pos,s in enumerate(items):
++                if id(s) in appends:
++                    continue
+                 if skip_consumer:
+                     skip_consumer=False
+                     continue
+@@ -235,7 +270,7 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                     if len(s.target)!=1 or s.aug_op is not None or s.value is None:fail('Unsupported assignment')
+                     if isinstance(s.value,u.EdgeRefTrailer) and s.value.chain and isinstance(s.value.chain[0],u.Name):
+                         alias=env.get(s.value.chain[0].value)
+-                        if isinstance(alias,tuple) and alias[0]=='query':
++                        if isinstance(alias,tuple) and alias[0] in ('query','subset'):
+                             # Accept just a scalar projection into a private set.
+                             # Check the whole consumer, then keep both locals
+                             # out of the environment (no graph object escape).
+@@ -264,7 +299,14 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                     value=query(s.value,source,ability,guarded,guards) if isinstance(s.value,u.EdgeRefTrailer) else safe(py(s.value),env,source)
+                     assign(py(s.target[0]),value,env,source)
+                 elif isinstance(s,u.IfStmt):
+-                    condition=py(s.condition);safe(condition,env,source)
++                    condition=py(s.condition)
++                    if (isinstance(condition,ast.Call) and isinstance(condition.func,ast.Attribute)
++                            and isinstance(condition.func.value,ast.Name) and condition.func.value.id=='self'
++                            and condition.func.attr in helpers):
++                        name=condition.func.attr
++                        predicates[name]=prove_predicate(helpers[name],condition,env,py,text,u,field,own,builtins)
++                    else:
++                        safe(condition,env,source)
+                     # A seen-set return is a fetch-dedup certificate, provided
+                     # the key is unique in validated rows and entry state empty.
+                     is_seen=(isinstance(condition,ast.Compare) and len(condition.ops)==1 and isinstance(condition.ops[0],ast.In)
+@@ -315,6 +357,15 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                         value='safe'
+                     else:
+                         value=safe(collection,env,source)
++                    filtered = None
++                    if not guarded and isinstance(value,tuple) and value[0]=='query':
++                        filtered=filtered_loop(items,pos,env,py,text,u)
++                        if filtered:
++                            dest,append=filtered
++                            if any(isinstance(x,u.Assignment) and any(text(t)==s.target.value for t in x.target)
++                                   for x in s.get_all_sub_nodes(u.Assignment)) or s.get_all_sub_nodes(u.InForStmt):
++                                fail('Filtered frontier iterator may be rebound')
++                            appends.add(id(append))
+                     inner=dict(env)
+                     inner[s.target.value]=('node',rules[value[1]]['hops'][0][1]) if isinstance(value,tuple) and value[0]=='query' else 'safe'
+                     statements(s.body,inner,source,ability,True,guards)
+@@ -322,6 +373,10 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                     # outer query alias overwritten by the loop body.
+                     for name in list(env):
+                         if inner.get(name)!=env[name]:env.pop(name,None)
++                    if filtered:
++                        if dest not in env or inner.get(s.target.value)!=('node',rules[value[1]]['hops'][0][1]):
++                            fail('Filtered frontier lost its provenance')
++                        env[dest]=('subset',value[1])
+                     # An exact scalar early-exit scan licenses NOT EXISTS for
+                     # subsequent reads. It does not translate arbitrary loops
+                     # or execute private output updates in the database.
+@@ -341,7 +396,7 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                     if s.else_body is not None:fail('Visit else is unproved')
+                     if s.insert_loc is not None and text(s.insert_loc) not in ('0','-1'):fail('Dynamic visit insertion')
+                     value=query(s.target,source,ability,guarded,guards) if isinstance(s.target,u.EdgeRefTrailer) else safe(py(s.target),env,source)
+-                    if not isinstance(value,tuple) or value[0]!='query':fail('Visit has no unique query provenance')
++                    if not isinstance(value,tuple) or value[0] not in ('query','subset'):fail('Visit has no unique query provenance')
+                     rid=value[1];target=rules[rid]['hops'][0][1]
+                     if target is not None and target not in {h['source_type'] for h in handlers}:fail('Visit leaves dispatch closure')
+                     if rules[rid]['traversal']:fail('Repeated visit of the same query needs separate transition proof')
+@@ -350,6 +405,9 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+                         front_insertions.add(rid)
+                     visits.append(dict(rule_id=rid,source=source,target=target,ability=ability,
+                         line=s.loc.first_line,column=s.loc.col_start,conditional=guarded))
++                    if value[0]=='subset':
++                        visits[-1].update(conditional=True,filtered_subset=True)
++                        conditional=True
+                     conditional |= guarded
+                 else:
+                     source_text=text(s)
+@@ -387,6 +445,11 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+             if any(re.search(r'\bself\s*\.\s*'+re.escape(name)+r'\b',_text(a)) for name in edge_outputs):
+                 fail('Edge output is observed by a node handler')
+             statements(AccessCompiler.body(a),{'here':('node',h['source_type'])},h['source_type'],h['ability'])
++        # A group inherited from a node can remain referenced by the native
++        # walker. Reject writes through aliases, including after a map lookup.
++        if borrowed_lists and (indirect_mutations or not appends or not predicates):
++            fail('Unproved ownership of borrowed node list')
++        if set(helpers)!=set(predicates):fail('Unproved walker helper')
+         if not visits or not rules or len(rules)>32:return None
+         if any(not rules[b['origin_rule']]['traversal'] for b in native_batches):
+             fail('Batch origin is not a visit frontier')
+@@ -418,6 +481,8 @@ def compile_visit_certificate(arch, diagnostics=None, graph=None):
+             primitive_fields=required,builtins=sorted(builtins),memo_fields=caches,dedup_fields=dedups,
+             conditional=conditional,max_depth=64,min_expected_visits=0.2,exit_abilities=[],
+             dependency_proof='Read-only current-origin paths; query-list aliases and scalar-key sorting preserve membership; native control/queue/cache/effects remain authoritative')
++        if predicates:
++            result['native_predicates']=predicates
+         if edge_handlers:
+             result['edge_handlers']=edge_handlers
+         if native_batches:
+diff --git a/jac/jaclang/runtime/ttg_visit_region_runtime.py b/jac/jaclang/runtime/ttg_visit_region_runtime.py
+index 49f04e450..f3fbcb2da 100644
+--- a/jac/jaclang/runtime/ttg_visit_region_runtime.py
++++ b/jac/jaclang/runtime/ttg_visit_region_runtime.py
+@@ -18,6 +18,14 @@ def bind_visit(cert, graph, wlk, mem, scope):
+     for name in cert['builtins']:
+         inherited=bi.get(name) if type(bi)is dict else getattr(bi,name,None)
+         if namespace.get(name,inherited)is not getattr(builtins,name):raise ValueError('Visit builtin shadowed')
++    if cert.get('native_predicates'):
++        from types import FunctionType
++        for name, proof in cert['native_predicates'].items():
++            fn = vars(type(wlk)).get(name)
++            if (name in vars(wlk) or type(fn) is not FunctionType or fn.__globals__ is not namespace
++                    or fn.__name__ != name or fn.__code__.co_firstlineno != proof['line']
++                    or list(fn.__code__.co_varnames[:fn.__code__.co_argcount]) != proof['args']):
++                raise ValueError('Visit predicate binding changed')
+     types,bindings={},{}
+     primitives={'str':str,'int':int,'bool':bool,'float':float}
+     edge_names={h['source_type'] for h in cert.get('edge_handlers',[])}
+diff --git a/jac/jaclang/runtime/ttg_visit_subset.py b/jac/jaclang/runtime/ttg_visit_subset.py
+new file mode 100644
+index 000000000..51b7a9e49
+--- /dev/null
++++ b/jac/jaclang/runtime/ttg_visit_subset.py
+@@ -0,0 +1,147 @@
++"""Read-only native predicates and order-preserving subsets of a query.
++
++These proofs license speculation only. Neither the predicate nor membership
++in the resulting list is evaluated by the database.
++"""
++import ast
++
++
++def filtered_loop(items, pos, env, py, text, u):
++    """Recognize fresh list + one loop + optional empty exit / batch + visit.
++
++    Reject every other reference to the list, including aliases, reads before
++    construction, extra mutations, rebinding and reuse after visit.
++    """
++    loop = items[pos]
++    if pos == 0 or not isinstance(loop.collection, u.Name):
++        return None
++    init = items[pos - 1]
++    if not (isinstance(init, u.Assignment) and len(init.target) == 1
++            and isinstance(init.target[0], u.Name) and text(init.value).replace(' ', '') == '[]'):
++        return None
++    dest = init.target[0].value
++    if dest in (loop.target.value, loop.collection.value) or env.get(dest) != 'safe':
++        return None
++    body = list(loop.body)
++    while body and isinstance(body[-1], u.IfStmt) and body[-1].else_body is None:
++        body = list(body[-1].body)
++    if not body or not isinstance(body[-1], u.ExprStmt):
++        return None
++    call = py(body[-1])
++    if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
++            and isinstance(call.func.value, ast.Name) and call.func.value.id == dest
++            and call.func.attr == 'append' and not call.keywords and len(call.args) == 1
++            and isinstance(call.args[0], ast.Name) and call.args[0].id == loop.target.value):
++        return None
++    # Count syntactic uses, not strings in comments or literals. Each allowed
++    # statement has precisely one, at a position checked here or by the caller.
++    def occurrences(stmt):
++        return sum(n.value == dest for n in stmt.get_all_sub_nodes(u.Name))
++    if sum(occurrences(s) for s in items[:pos + 1]) != 2:
++        raise ValueError('Filtered frontier aliased or mutated')
++    visited = False
++    for stmt in items[pos + 1:]:
++        count = occurrences(stmt)
++        if not count:
++            continue
++        if visited or count != 1:
++            raise ValueError('Ambiguous filtered frontier use')
++        if isinstance(stmt, u.VisitStmt) and isinstance(stmt.target, u.Name) and stmt.target.value == dest:
++            visited = True
++            continue
++        if isinstance(stmt, u.IfStmt) and stmt.else_body is None:
++            cond = py(stmt.condition)
++            if (isinstance(cond, ast.UnaryOp) and isinstance(cond.op, ast.Not)
++                    and isinstance(cond.operand, ast.Name) and cond.operand.id == dest
++                    and len(stmt.body) == 1 and text(stmt.body[0]) == 'return'):
++                continue
++            candidates = list(stmt.body)
++        else:
++            candidates = [stmt]
++        if any(isinstance(s, u.Assignment) and isinstance(s.value, u.EdgeRefTrailer)
++               and s.value.chain and isinstance(s.value.chain[0], u.Name)
++               and s.value.chain[0].value == dest for s in candidates):
++            continue  # full batch and consumer proof in compile_visit_certificate
++        raise ValueError('Filtered frontier escapes')
++    if not visited:
++        raise ValueError('Filtered frontier lacks a visit')
++    return dest, body[-1]
++
++
++def prove_predicate(method, call, env, py, text, u, field, own, builtins):
++    """Closed Boolean guards and early returns. No helper dispatch in SQL."""
++    sig = method.signature
++    params = list(sig.params)
++    if (call.keywords or len(call.args) != len(params) or not params
++            or sig.varargs or sig.kwargs or sig.kwonlyargs or sig.posonly_params
++            or text(sig.return_type) != 'bool' or getattr(method, 'decorators', None)
++            or getattr(method, 'is_async', False) or getattr(method, 'is_static', False)):
++        raise ValueError('Unproved visit predicate signature')
++    local = {}
++    for param, arg in zip(params, call.args):
++        name = param.name.value
++        if (name in ('self', 'here', 'any') or not isinstance(arg, ast.Name)
++                or arg.id not in env):
++            raise ValueError('Unproved visit predicate argument')
++        kind = env[arg.id]
++        annotation = text(param).replace(' ', '')
++        if isinstance(kind, tuple) and kind[0] == 'node':
++            declared = kind[1]
++        elif kind == 'optional_strings':
++            declared = 'list[str]|None'
++        elif kind == 'strings':
++            declared = 'list[str]'
++        else:
++            raise ValueError('Visit predicate requires a node or checked strings')
++        if annotation != name + ':' + declared:
++            raise ValueError('Visit predicate type mismatch')
++        local[name] = kind
++
++    def boolean(n):
++        if isinstance(n, ast.Constant) and type(n.value) is bool:
++            return
++        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name):
++            k = local.get(n.value.id)
++            if n.value.id == 'self' and own.get(n.attr) == 'bool':
++                return
++            if isinstance(k, tuple) and k[0] == 'node' and field(k[1], n.attr) == 'bool':
++                return
++        if isinstance(n, ast.BoolOp):
++            for sub in n.values:
++                boolean(sub)
++            return
++        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
++            return boolean(n.operand)
++        if (isinstance(n, ast.Compare) and len(n.ops) == 1 and isinstance(n.ops[0], (ast.Is, ast.IsNot))
++                and isinstance(n.left, ast.Name) and local.get(n.left.id) == 'optional_strings'
++                and isinstance(n.comparators[0], ast.Constant) and n.comparators[0].value is None):
++            return
++        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'any'
++                and len(n.args) == 1 and not n.keywords and isinstance(n.args[0], ast.GeneratorExp)
++                and len(n.args[0].generators) == 1):
++            gen = n.args[0].generators[0]
++            test = n.args[0].elt
++            if (not gen.is_async and not gen.ifs and isinstance(gen.target, ast.Name)
++                    and gen.target.id != 'self' and isinstance(gen.iter, ast.Name)
++                    and local.get(gen.iter.id) in ('strings', 'optional_strings')
++                    and isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], ast.In)
++                    and isinstance(test.left, ast.Name) and test.left.id == gen.target.id
++                    and isinstance(test.comparators[0], ast.Attribute)
++                    and isinstance(test.comparators[0].value, ast.Name)
++                    and test.comparators[0].value.id == 'self'
++                    and own.get(test.comparators[0].attr) == 'list[str]'):
++                builtins.add('any')
++                return
++        raise ValueError('Unproved native predicate expression')
++
++    body = list(method.body)
++    if not body or not isinstance(body[-1], u.ReturnStmt):
++        raise ValueError('Predicate must end in a return')
++    for stmt in body[:-1]:
++        if not (isinstance(stmt, u.IfStmt) and stmt.else_body is None and len(stmt.body) == 1
++                and isinstance(stmt.body[0], u.ReturnStmt)):
++            raise ValueError('Effectful native predicate')
++        boolean(py(stmt.condition))
++        boolean(py(stmt.body[0].expr))
++    boolean(py(body[-1].expr))
++    return dict(line=method.loc.first_line, args=['self', *local])
+diff --git a/jac/tests/runtimelib/test_ttg_visit_subset.py b/jac/tests/runtimelib/test_ttg_visit_subset.py
+new file mode 100644
+index 000000000..da76ea71d
+--- /dev/null
++++ b/jac/tests/runtimelib/test_ttg_visit_subset.py
+@@ -0,0 +1,81 @@
++"""Conservative filtered-visit proof. No application imports or DB needed."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from jaclang.compiler.driver.program import JacProgram
++from jaclang.compiler.frontend import unitree as u
++from jaclang.runtime.ttg_visit_dependencies import compile_visit_certificate
++
++SOURCE = """
++node Item { has id: str, blocked: bool, tags: list[str]; }
++edge Link {}
++walker Browse {
++    has enabled: bool, keys: list[str], state: dict[str, list[str] | None];
++    def keep(item: Item, tags: list[str] | None) -> bool {
++        if item.blocked and self.enabled { return False; }
++        if tags is None { return True; }
++        return any(t in self.keys for t in tags);
++    }
++    can read with Item entry {
++        prev = self.state.pop(here.id);
++        found = [->:Link:->[?:Item]];
++        subset: list[Item] = [];
++        for element in found {
++            tags = element.tags if element.blocked else prev;
++            if self.keep(element, tags) {
++                self.state[element.id] = tags;
++                subset.append(element);
++            }
++        }
++        if not subset { return; }
++        visit : 0 : subset;
++    }
++}
++"""
++
++
++class FilteredVisit(unittest.TestCase):
++    def compile(self, src):
++        with TemporaryDirectory() as tmp:
++            path = Path(tmp) / 'example.jac'
++            path.write_text(src)
++            c = JacProgram()
++            m = c.compile(str(path), no_cgen=True)
++            self.assertFalse(c.errors_had, [str(e) for e in c.errors_had])
++            arch = next(a for a in m.get_all_sub_nodes(u.Archetype) if a.name.value == 'Browse')
++            return compile_visit_certificate(arch)
++
++    def test_native_only(self):
++        cert = self.compile(SOURCE)
++        self.assertTrue(cert['conditional'])
++        self.assertTrue(cert['visits'][0]['filtered_subset'])
++        self.assertTrue(cert['visits'][0]['conditional'])
++        self.assertEqual(cert['primitive_fields']['Item']['tags'], 'list[str]')
++        self.assertEqual(cert['rules'][0]['source_guards'], [])
++        self.assertEqual(cert['rules'][0]['predicates'], [])
++        self.assertEqual(cert['native_predicates']['keep']['args'], ['self','item','tags'])
++        self.assertIn('any',cert['builtins'])
++
++    def test_unsafe_predicate(self):
++        for change in ('item.blocked = True;', 'self.enabled = False;', 'tmp = [->:Link:->[?:Item]];'):
++            with self.subTest(change=change):
++                self.assertIsNone(self.compile(SOURCE.replace('if item.blocked', change+' if item.blocked')))
++
++    def test_unsafe_subset(self):
++        for replacement in ('subset.append(here);', 'subset.append(element); subset.append(element);',
++                            'element = here; subset.append(element);', 'copy_list = subset; subset.append(element);'):
++            with self.subTest(replacement=replacement):
++                self.assertIsNone(self.compile(SOURCE.replace('subset.append(element);', replacement)))
++
++    def test_modified_before_visit(self):
++        for change in ('subset.pop();', 'other = subset;', 'subset = found;'):
++            with self.subTest(change=change):
++                self.assertIsNone(self.compile(SOURCE.replace('visit :', change+' visit :')))
++
++    def test_no_borrowed_mutation(self):
++        for change in ("if tags is not None { tags.pop(); }", "alias = self.state[element.id]; if alias is not None { alias.append('other'); }"):
++            self.assertIsNone(self.compile(SOURCE.replace('subset.append', change + ' subset.append')))
++
++    def test_arbitrary_callback(self):
++        self.assertIsNone(self.compile(SOURCE.replace('t in self.keys','t.upper() in self.keys')))
